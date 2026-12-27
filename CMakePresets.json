@@ -1,0 +1,118 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 28,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "win-base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "cl",
+        "CMAKE_CXX_COMPILER": "cl",
+        "BUILD_TESTING": "ON"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "win-debug",
+      "displayName": "Windows Debug (MSVC + Ninja)",
+      "description": "Debug build with paragliding and test sports enabled",
+      "inherits": "win-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "WINDSIM_WITH_PARAGLIDING": "ON",
+        "WINDSIM_WITH_TEST_SPORTS": "ON"
+      }
+    },
+    {
+      "name": "win-release",
+      "displayName": "Windows Release (MSVC + Ninja)",
+      "description": "Release build with paragliding enabled and test sports disabled",
+      "inherits": "win-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "WINDSIM_WITH_PARAGLIDING": "ON",
+        "WINDSIM_WITH_TEST_SPORTS": "OFF"
+      }
+    },
+    {
+      "name": "win-dev",
+      "displayName": "Windows Dev Release-CRT (MSVC + Ninja)",
+      "description": "Release CRT (/MD) build with both paragliding and test.drift_point enabled for UE Development/Editor testing",
+      "inherits": "win-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "WINDSIM_WITH_PARAGLIDING": "ON",
+        "WINDSIM_WITH_TEST_SPORTS": "ON"
+      }
+    },
+    {
+      "name": "win-release-core",
+      "displayName": "Windows Release Core-Only (MSVC + Ninja)",
+      "description": "Release architecture test build with paragliding disabled and drift_point test fixture enabled",
+      "inherits": "win-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "WINDSIM_WITH_PARAGLIDING": "OFF",
+        "WINDSIM_WITH_TEST_SPORTS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "win-debug",
+      "configurePreset": "win-debug"
+    },
+    {
+      "name": "win-release",
+      "configurePreset": "win-release"
+    },
+    {
+      "name": "win-dev",
+      "configurePreset": "win-dev"
+    },
+    {
+      "name": "win-release-core",
+      "configurePreset": "win-release-core"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "win-debug",
+      "configurePreset": "win-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "win-release",
+      "configurePreset": "win-release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "win-dev",
+      "configurePreset": "win-dev",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "win-release-core",
+      "configurePreset": "win-release-core",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

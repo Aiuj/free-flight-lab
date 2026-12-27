@@ -1,0 +1,188 @@
+{
+  "schema_version": 0,
+  "id": "annecy-planfait",
+  "name": "Annecy - Planfait",
+  "region": "Haute-Savoie, France",
+  "max_plant_height_m": 50.0,
+  "launch": {
+    "name": "Planfait (FFVL 1175)",
+    "short_name": "Planfait",
+    "ffvl_id": 1175,
+    "lat_deg": 45.8532,
+    "lon_deg": 6.223,
+    "elevation_ffvl_m": 916.0,
+    "elevation_note": "FFVL lists 916 m; a 2012 pilot map lists 960 m. Pilot confirmation pending.",
+    "heading_deg": 260.0,
+    "wind_from_deg": 260.0,
+    "wind_sector_deg": [225.0, 315.0]
+  },
+  "landing": {
+    "name": "Perroix (FFVL 1157)",
+    "short_name": "Perroix",
+    "ffvl_id": 1157,
+    "lat_deg": 45.8487,
+    "lon_deg": 6.2142,
+    "elevation_ffvl_m": 553.0
+  },
+  "excluded_ffvl_records": [1159],
+  "launches": [
+    {"name": "Col de la Forclaz - Montmin", "short_name": "Forclaz", "lat_deg": 45.814097, "lon_deg": 6.246906, "elevation_listed_m": 1240.0, "heading_deg": 285.0, "wind_from_deg": 285.0, "wind_sector_deg": [247.5, 337.5]},
+    {"name": "Semnoz - Viuz-la-Chiesaz", "short_name": "Semnoz", "lat_deg": 45.804859, "lon_deg": 6.095001, "elevation_listed_m": 1480.0, "heading_deg": 270.0, "wind_from_deg": 270.0, "wind_sector_deg": [225.0, 315.0]},
+    {"name": "Entrevernes", "short_name": "Entrevernes", "lat_deg": 45.788922, "lon_deg": 6.193832, "elevation_listed_m": 850.0, "heading_deg": 110.0, "wind_from_deg": 110.0, "wind_sector_deg": [67.5, 112.5]}
+  ],
+  "landings": [
+    {"name": "Doussard - Bout du Lac", "short_name": "Doussard", "lat_deg": 45.780833, "lon_deg": 6.221944, "elevation_listed_m": 460.0},
+    {"name": "Lathuile", "short_name": "Lathuile", "lat_deg": 45.791944, "lon_deg": 6.201944, "elevation_listed_m": 490.0}
+  ],
+  "vegetation": "alpine",
+  "far": {
+    "blocks_west": 2,
+    "blocks_east": 1,
+    "blocks_south": 2,
+    "blocks_north": 1,
+    "lake": "Lac d'Annecy"
+  },
+  "thermal_top_m": 2700.0,
+  "thermal_places": [
+    {"id": "planfait", "name": "Planfait", "east_m": -140.0, "north_m": 60.0, "snap_m": 45.0},
+    {"id": "dents-de-lanfon", "name": "Dents de Lanfon", "east_m": 1100.0, "north_m": 850.0, "snap_m": 120.0},
+    {"id": "lanfonnet", "name": "Lanfonnet", "east_m": 2150.0, "north_m": -450.0, "snap_m": 90.0},
+    {"id": "talloires", "name": "Talloires - versant ouest", "east_m": 1100.0, "north_m": -1900.0},
+    {"id": "rocher-du-roux", "name": "Rocher du Roux", "east_m": 2450.0, "north_m": -3040.0},
+    {"id": "forclaz", "name": "Col de la Forclaz", "east_m": 1950.0, "north_m": -4350.0},
+    {"id": "tournette", "name": "Tournette - epaule de Varo", "east_m": 4000.0, "north_m": -2330.0},
+    {"id": "crete-montmin", "name": "Crete au sud de la Forclaz", "east_m": 1950.0, "north_m": -6160.0},
+    {"id": "taillefer", "name": "Taillefer", "east_m": -1950.0, "north_m": -4300.0},
+    {"id": "roc-des-boeufs-nord", "name": "Roc des Boeufs nord", "east_m": -2900.0, "north_m": -6000.0},
+    {"id": "roc-des-boeufs", "name": "Roc des Boeufs", "east_m": -4250.0, "north_m": -9500.0},
+    {"id": "entrevernes", "name": "Entrevernes", "east_m": -2300.0, "north_m": -7300.0},
+    {"id": "semnoz", "name": "Semnoz - Cret de Chatillon", "east_m": -9100.0, "north_m": -6240.0},
+    {"id": "semnoz-centre", "name": "Semnoz - crete centrale", "east_m": -9000.0, "north_m": -2500.0},
+    {"id": "semnoz-nord", "name": "Semnoz nord", "east_m": -8000.0, "north_m": 1500.0},
+    {"id": "mont-veyrier", "name": "Mont Veyrier", "east_m": -2950.0, "north_m": 4700.0},
+    {"id": "forclaz-bas", "name": "Versant ouest de la Forclaz", "east_m": 1200.0, "north_m": -5100.0, "snap_m": 150.0},
+    {"id": "semnoz-est", "name": "Semnoz - versant de Leschaux", "east_m": -7300.0, "north_m": -4600.0, "snap_m": 60.0},
+    {"id": "mont-veyrier-bas", "name": "Mont Veyrier - versant du lac", "east_m": -3450.0, "north_m": 3950.0, "snap_m": 150.0},
+    {"id": "mont-baron", "name": "Mont Baron", "east_m": -2200.0, "north_m": 2700.0}
+  ],
+  "open_fields": [
+    {"name": "Leschaux", "east_m": -5500.0, "north_m": -5480.0},
+    {"name": "Saint-Jorioz", "east_m": -5420.0, "north_m": -1640.0},
+    {"name": "Quintal", "east_m": -10400.0, "north_m": -880.0},
+    {"name": "Veyrier", "east_m": -3120.0, "north_m": 2900.0},
+    {"name": "Menthon", "east_m": -1480.0, "north_m": 560.0}
+  ],
+  "routes": [
+    {
+      "id": "petit-tour-du-lac",
+      "name": "Petit tour du lac",
+      "landing": "Perroix",
+      "description": "Dents de Lanfon, traversee du lac, Roc des Boeufs, Forclaz et retour par le Lanfonnet. Reglementation reelle non verifiee.",
+      "turnpoints": [
+        {
+          "name": "Dents de Lanfon",
+          "thermal": "dents-de-lanfon",
+          "radius_m": 250.0
+        },
+        {
+          "name": "Taillefer",
+          "thermal": "taillefer",
+          "radius_m": 300.0
+        },
+        {
+          "name": "Roc des Boeufs",
+          "thermal": "roc-des-boeufs-nord",
+          "radius_m": 300.0
+        },
+        {
+          "name": "Entrevernes",
+          "thermal": "entrevernes",
+          "radius_m": 300.0
+        },
+        {
+          "name": "Versant de la Forclaz",
+          "thermal": "forclaz-bas",
+          "radius_m": 300.0
+        },
+        {
+          "name": "Col de la Forclaz",
+          "thermal": "forclaz",
+          "radius_m": 300.0
+        },
+        {
+          "name": "Rocher du Roux",
+          "thermal": "rocher-du-roux",
+          "radius_m": 300.0
+        },
+        {
+          "name": "Lanfonnet",
+          "thermal": "lanfonnet",
+          "radius_m": 300.0
+        }
+      ]
+    },
+    {
+      "id": "grand-tour-du-lac",
+      "name": "Grand tour du lac",
+      "landing": "Perroix",
+      "description": "Le lac en entier : Forclaz, Roc des Boeufs, Semnoz, Annecy et Mont Veyrier. En vrai, la zone aerienne d'Annecy est reglementee.",
+      "turnpoints": [
+        {
+          "name": "Dents de Lanfon",
+          "thermal": "dents-de-lanfon",
+          "radius_m": 250.0
+        },
+        {
+          "name": "Lanfonnet",
+          "thermal": "lanfonnet",
+          "radius_m": 300.0
+        },
+        {
+          "name": "Rocher du Roux",
+          "thermal": "rocher-du-roux",
+          "radius_m": 300.0
+        },
+        {
+          "name": "Col de la Forclaz",
+          "thermal": "forclaz",
+          "radius_m": 300.0
+        },
+        {
+          "name": "Entrevernes",
+          "thermal": "entrevernes",
+          "radius_m": 300.0
+        },
+        {
+          "name": "Roc des Boeufs",
+          "thermal": "roc-des-boeufs-nord",
+          "radius_m": 300.0
+        },
+        {
+          "name": "Semnoz est",
+          "thermal": "semnoz-est",
+          "radius_m": 300.0
+        },
+        {
+          "name": "Semnoz",
+          "thermal": "semnoz-centre",
+          "radius_m": 400.0
+        },
+        {
+          "name": "Semnoz nord",
+          "thermal": "semnoz-nord",
+          "radius_m": 400.0
+        },
+        {
+          "name": "Mont Veyrier",
+          "thermal": "mont-veyrier-bas",
+          "radius_m": 300.0
+        },
+        {
+          "name": "Mont Baron",
+          "thermal": "mont-baron",
+          "radius_m": 300.0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+# Player guide
+
+How to install and fly Free Flight Lab on a Windows PC, on the screen or in a VR headset. No programming tool is needed.
+
+> **This is only a simulator, with an educational purpose.** The sites, the air and the wing are estimates. Never rely on it for a flight at a real site. Read the [disclaimer](../DISCLAIMER.md).
+
+The game is in French and in English. On the first start it follows the language of Windows. To change it, use the row *Langue / Language* of the main menu. This guide gives the English labels in *italics*.
+
+## 1. Get the game
+
+**There is no public download yet.** The game is in a closed trial: testers receive a folder from the maintainer. Public versions will appear on the [releases page](https://github.com/Aiuj/free-flight-lab/releases).
+
+To build it yourself, follow [Building from source](setup/building-from-source.md).
+
+## 2. What you need
+
+| | Screen | VR |
+|---|---|---|
+| System | Windows 10 or 11, 64-bit | Same |
+| Graphics card | DirectX 12. Aimed at an RTX 4070, only measured on an RTX 5080 | Same. VR needs more power |
+| Disk | About 1.5 GB | Same |
+| Controls | Keyboard, or an Xbox-type gamepad | The two Touch controllers |
+| Headset | None | Meta Quest 3, connected to the PC with Meta Horizon Link |
+| Network | Not needed | Not needed by the game. Air Link uses your Wi-Fi |
+
+- The game does not run on the Quest alone: the PC does the work.
+- Other OpenXR headsets have not been tried, and their buttons may not work.
+- Tell us how your graphics card does. This table will improve with your reports.
+
+## 3. Install
+
+1. Unzip the whole folder where you can write, for example in *Documents*. Not in *Program Files*.
+2. Nothing else to install.
+3. On the first start, Windows may say that it protected your PC, because the program is not signed. If you got the folder from the maintainer, choose **More info**, then **Run anyway**.
+4. If the firewall asks, refuse. The game does not need the network.
+
+To remove the game, delete the folder. Your settings are in it.
+
+## 4. Play on the screen
+
+Double-click **WindSimUE.exe**. The game opens in full screen on the map. **F** switches to a window.
+
+It always opens on the screen this way, even with a headset plugged in.
+
+## 5. Play in VR (Quest 3)
+
+1. Install **Meta Horizon Link** on the PC and connect the Quest 3. A USB 3 Link cable is the most stable. Air Link works over Wi-Fi, best with the PC on Ethernet.
+2. In the Link app, under **Settings → General**, make Meta Horizon Link the active **OpenXR Runtime**.
+3. Start Link in the headset, so that you see the Link home.
+4. On the PC, double-click **LANCER-EN-VR.bat**. It starts the game with the option `-vr`.
+5. Put the headset on, sit down, and press **Y** on the left controller to recentre the view.
+
+If your folder has no `LANCER-EN-VR.bat`, make a shortcut to `WindSimUE.exe` and add ` -vr` at the end of its *Target*.
+
+**In the menus**, point the right controller at a row or at a pin on the map and pull the trigger. The stick and A also work. **B** goes back.
+
+**For comfort:**
+
+- Play seated, and start with short flights in calm air.
+- The game starts at 72 Hz with a darker edge in turns. For 90 Hz on a strong PC, add ` -WindSimProfile=VrQuality90Hz` after `-vr`.
+- Spirals, stalls and the outside view are the most likely to make you sick.
+- Stop at the first discomfort. Forcing makes it last longer.
+
+If the headset loses the link, the flight pauses and waits for it in the menu. With no headset for 3 minutes, the game closes.
+
+## 6. Your first flight
+
+1. On the map, click a site, then a launch. **Planfait** at Annecy is a good first one.
+2. The page of the site opens. Set *Guided flight* to *YES*, and leave the wind as proposed.
+3. Open *Show controllers and keyboard* to see every button.
+4. Choose *GO TO THE LAUNCH*, and follow the instructions on the screen, one at a time, down to the landing.
+
+What happens in short:
+
+| Step | What to do |
+|---|---|
+| Raise the wing | Hold **I** (gamepad **X**, or both grips in VR) until it is above you |
+| Run | Hold **Space** (or push the stick forward) until your feet leave the ground |
+| Turn | Pull the brake on the side you want to go, and lean the same way |
+| Stay up | Fly along the slope that faces the wind, or circle where the vario beeps |
+| Land | Face the wind, hands up, then pull both brakes fully just above the ground |
+
+For an easy start, choose the *Type of day* called *Calm morning*. At *Start*, *In flight* skips the take-off, and *High up* gives room to try manoeuvres.
+
+## 7. Controls
+
+The game shows them on a picture: *Show controllers and keyboard*, in every menu.
+
+| Action | Keyboard | Gamepad | Quest 3 |
+|---|---|---|---|
+| Left, right brake | Q, E (S for both) | LT, RT | Left, right trigger |
+| Lean in the harness | Left, right arrows | Left stick, sideways | Either stick, sideways |
+| Run, then speed bar | Space | Left stick, forward | Either stick, forward |
+| Raise the wing | Hold I | Hold X | Hold both grips |
+| Big ears | Page Down | LB | Right A |
+| B-stall | Hold End | Hold RB | Take the risers up high with both grips, squeeze both triggers, pull down |
+| Reserve parachute | Hold Delete for 1 s | Hold both stick clicks for 1 s | Take the red handle at your right hip with the grip, pull it away |
+| Pilot or outside view | X | Y | Click the right stick |
+| Look around | Mouse | Right stick | Your head |
+| Recentre the view | V | | Left Y |
+| See the air: thermals, wind, rotors | Y (O adds your track) | | Left X |
+| Vario: zoom | F3 | | Click the left stick |
+| Vario sound | M | | In the menu |
+| Flight menu | Tab | Back or Start | Right B, or left Menu |
+
+- **Big ears:** a short press keeps them folded, the next one opens them. A long press folds them only while you hold it. Add the speed bar and lean at the same time to go down and steer.
+- **R** goes back to the take-off. **Esc** goes back in the menus. **In flight, Esc closes the game.**
+- The letters are those printed on your keys, on AZERTY and QWERTY.
+- In VR, *Brakes* on the page of the site chooses between the triggers and pulling the handles by hand. *Lean* lets you lean with your body. It is off at first.
+
+## 8. Sites, air and wing
+
+| Site | Launches | In the trial folder |
+|---|---|---|
+| La Romanière – Barres Rouges (Provence) | 1 | Yes |
+| Annecy (Planfait, Forclaz, Semnoz, Entrevernes) | 4 | Yes |
+| Moustiers (Verdon) | 4 | No, built from source only |
+| Aiguines (Verdon) | 4 | No, built from source only |
+
+The page of the site sets the wind, hour, month, sky and thermals. A compass shows whether the wind suits the launch: green is good, orange is difficult, red is no. *Route* adds a route with beacons. *Rotor alert* warns of rotors behind the relief. A real pilot sees none of these aids.
+
+The wings are generic. They copy no commercial product.
+
+Your choices are kept in `WindSimUE\Saved\WindSim\settings.json`. **R** on a menu page gives the default values and keeps the language. Deleting the file resets everything.
+
+## 9. When something goes wrong
+
+| Problem | Try |
+|---|---|
+| The game opens on the screen, not in the headset | Start it with `LANCER-EN-VR.bat`, after Link is running in the headset |
+| Still nothing in the headset | In Link, check that Meta is the active OpenXR runtime, then restart Link and the game |
+| VR stops after a few minutes | Use a USB cable instead of Air Link. Turn a VPN off. Close programs that use the graphics card |
+| The picture stutters | Close other programs. In VR, stay at 72 Hz. Choose a day without clouds |
+| The wing does not rise or falls back | Look at the compass on the page of the site: the wind must come from the front |
+| The game is in the wrong language | In the main menu, change *Langue / Language* |
+| The game starts straight on the launch | In the main menu, set *At start-up* to *Map and menu* |
+| Windows reports a missing file | Unzip the whole folder again. Do not move `WindSimUE.exe` alone |
+| The game crashes | Send `WindSimUE\Saved\Logs\WindSimUE.log` and the folder `WindSimUE\Saved\Crashes`. They can contain the name of your Windows account and PC |
+
+## 10. Tell us what you think
+
+- **In the game:** flight menu, *Give my opinion*. Seven short questions, saved with the trace of your flight in `WindSimUE\Saved\WindSim\feedback`. Nothing is sent by itself: you choose to send the folder.
+- **Testers** fill in `COMPTE-RENDU.txt` in the folder of the game and return it to the maintainer.
+- **On GitHub:** a [flight feel report or a bug report](https://github.com/Aiuj/free-flight-lab/issues/new/choose), once the repository is public.
+
+What helps most is what does not feel like a real wing, a real thermal or a site you know.

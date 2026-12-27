@@ -1,0 +1,51 @@
+name: Bug Report
+description: Report a crash, visual glitch, input issue, or simulation mismatch.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: release
+    attributes:
+      label: Release / build version
+      placeholder: e.g. v0.1.0-alpha (or commit hash)
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Packaged game (Windows flat-screen)
+        - Packaged game (PCVR / OpenXR)
+        - Simulation library (libwindsim / CLI)
+        - Python tools / site pipeline
+        - Docs / setup
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Launch ...
+        2. Select site ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: System details (OS, GPU, driver, headset)
+      placeholder: e.g. Windows 11, RTX 4070, Quest 3 over Link
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log output or diagnostic trace
+      description: Do NOT attach private IGC tracks or personal data.
+      render: text

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "open-progression",
+  "display_name": "Open Progression",
+  "style": "open",
+  "notes": "Classic open seated progression harness with padded seat board, leg loops, side bolsters, front cockpit deck, right-hand reserve handle, and 2-step speed-bar stirrup.",
+  "geometry": {
+    "pod_length_m": 0.52,
+    "pod_width_m": 0.46,
+    "back_fairing_length_m": 0.24,
+    "seat_depth_below_eye_m": 0.72,
+    "cockpit_forward_m": 0.40,
+    "cockpit_below_eye_m": 0.45,
+    "carabiner_width_m": 0.76
+  },
+  "palette": {
+    "shell_primary_rgb": [34, 38, 46],
+    "shell_secondary_rgb": [62, 68, 78],
+    "accent_stripe_rgb": [232, 46, 114],
+    "accent_piping_rgb": [244, 184, 12],
+    "webbing_rgb": [40, 42, 48],
+    "reserve_handle_rgb": [232, 38, 28],
+    "carbon_rgb": [30, 32, 36],
+    "hardware_rgb": [196, 202, 212],
+    "instrument_bezel_rgb": [24, 26, 30],
+    "instrument_screen_rgb": [24, 46, 58]
+  }
+}

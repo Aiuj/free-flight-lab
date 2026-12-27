@@ -1,0 +1,74 @@
+{
+  "schema_version": 0,
+  "id": "aiguines-verdon-p1-ridge",
+  "description": "P1 airborne start over the launch slope of Les Vernis with synthetic slope lift in a 250 deg, 5 m/s wind. Training estimates only.",
+  "sport_id": "paragliding",
+  "start_mode": "airborne",
+  "site": {
+    "id": "aiguines-verdon",
+    "manifest": "sites/aiguines-verdon/manifest.json"
+  },
+  "equipment": {
+    "id": "generic-en-b-p0",
+    "file": "equipment/paragliding/generic-en-b-p0.json",
+    "pilot_harness_mass_kg": 85.0
+  },
+  "simulation": {
+    "tick_rate_hz": 1000,
+    "integrator": "rk4",
+    "duration_s": 60.0,
+    "stop_on_touchdown": true,
+    "seed": 20261220
+  },
+  "atmosphere": {
+    "model": "isa",
+    "temperature_offset_c": 0.0
+  },
+  "wind": {
+    "type": "synthetic_soaring",
+    "from_deg": 250.0,
+    "speed_ms": 5.0,
+    "slope": {
+      "upwind_m": 100.0,
+      "downwind_m": 20.0,
+      "gain": 2.5,
+      "min": -0.15,
+      "max": 0.7,
+      "decay_height_m": 160.0
+    },
+    "thermal": {
+      "center_enu_m": [
+        486.9,
+        -436.6
+      ],
+      "reference_alt_m": 1009,
+      "radius_m": 68.0,
+      "mean_ms": 0.0,
+      "variation_ms": 0.0,
+      "cycle_s": 69.81,
+      "drift_ratio": 0.5,
+      "decay_height_m": 350.0
+    }
+  },
+  "initial_state": {
+    "frame": "site_enu_m",
+    "position_m": [
+      428.16,
+      -483.48,
+      1064.0
+    ],
+    "heading_deg": 250.0,
+    "pitch_deg": 0.0,
+    "roll_deg": 0.0,
+    "airspeed_ms": 10.5
+  },
+  "commands": [
+    {
+      "time_s": 0.0,
+      "brake_left": 0.15,
+      "brake_right": 0.15,
+      "weight_shift": 0.0,
+      "speed_bar": 0.0
+    }
+  ]
+}

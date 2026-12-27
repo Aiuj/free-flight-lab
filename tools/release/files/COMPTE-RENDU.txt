@@ -1,0 +1,40 @@
+COMPTE-RENDU D'ESSAI - FREE FLIGHT LAB
+
+Date :
+Version (ligne "build" de package.json) :
+Processeur, mémoire, carte graphique :
+Casque (ou "sans") :
+Expérience en parapente (aucune / élève / pilote, nombre d'années) :
+Connaissez-vous Planfait ou La Romanière en vrai ?
+
+
+1. SUR ÉCRAN
+
+Répondez OUI, NON ou PAS ESSAYÉ. Si c'est NON, dites ce qui s'est passé.
+
+Le jeu démarre sans aide :
+Le jeu marche sans réseau (Wi-Fi coupé) :
+J'ai décollé de Planfait en suivant le guide :
+Je me suis posé à Perroix :
+J'ai pu donner mon avis dans le jeu :
+"Revoir le dernier vol" va au bout et affiche "IDENTIQUE" :
+J'ai pu passer à La Romanière et y voler :
+J'ai eu besoin d'aide (à quel moment) :
+
+Fluidité (fluide / quelques à-coups / saccadé) :
+Ce qui m'a gêné en premier :
+Ce qui ne ressemble pas au vrai :
+
+
+2. EN CASQUE (laisser vide sans casque)
+
+Le jeu démarre dans le casque :
+J'ai décollé et je me suis posé en suivant le guide :
+Les textes sont lisibles :
+"Revoir le dernier vol" marche :
+Confort, de 0 (aucune gêne) à 10 (j'ai dû arrêter) :
+Durée en casque :
+Ce qui m'a gêné en premier :
+
+
+3. AUTRES REMARQUES

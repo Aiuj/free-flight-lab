@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "light-pod-xc",
+  "display_name": "Light Pod XC",
+  "style": "pod",
+  "notes": "Lightweight Hike & Fly / XC streamlined pod harness. Transitions from tucked standing leg stance during launch/landing to full streamlined speedbag cocoon in flight.",
+  "geometry": {
+    "pod_length_m": 1.32,
+    "pod_width_m": 0.44,
+    "back_fairing_length_m": 0.54,
+    "seat_depth_below_eye_m": 0.72,
+    "cockpit_forward_m": 0.44,
+    "cockpit_below_eye_m": 0.44,
+    "carabiner_width_m": 0.76
+  },
+  "palette": {
+    "shell_primary_rgb": [28, 30, 36],
+    "shell_secondary_rgb": [46, 50, 58],
+    "accent_stripe_rgb": [242, 92, 38],
+    "accent_piping_rgb": [228, 28, 106],
+    "webbing_rgb": [38, 40, 46],
+    "reserve_handle_rgb": [232, 38, 28],
+    "carbon_rgb": [26, 28, 32],
+    "hardware_rgb": [196, 202, 212],
+    "instrument_bezel_rgb": [24, 26, 30],
+    "instrument_screen_rgb": [24, 46, 58]
+  }
+}

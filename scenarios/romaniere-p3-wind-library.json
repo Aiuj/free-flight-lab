@@ -1,0 +1,90 @@
+{
+  "schema_version": 0,
+  "id": "romaniere-p3-wind-library",
+  "description": "P3 WindNinja library of the site: the wind swings slowly around south-south-west and the solved grids blend without a jump. Needs sites/romaniere-barres-rouges/wind/library.json (tools.windninja.library). Estimate.",
+  "sport_id": "paragliding",
+  "start_mode": "ground_launch",
+  "site": {
+    "id": "romaniere-barres-rouges",
+    "manifest": "sites/romaniere-barres-rouges/manifest.json"
+  },
+  "equipment": {
+    "id": "generic-en-b-p0",
+    "file": "equipment/paragliding/generic-en-b-p0.json",
+    "pilot_harness_mass_kg": 85.0
+  },
+  "simulation": {
+    "tick_rate_hz": 1000,
+    "integrator": "rk4",
+    "duration_s": 60,
+    "stop_on_touchdown": true,
+    "seed": 20261220
+  },
+  "atmosphere": {
+    "model": "isa",
+    "temperature_offset_c": 0.0
+  },
+  "wind": {
+    "type": "directional_library",
+    "index": "wind/library.json",
+    "from_deg": 200.0,
+    "speed_ms": 5.0,
+    "direction_swing_deg": 30.0,
+    "direction_cycle_s": 60.0,
+    "speed_swing_ms": 0.8,
+    "speed_cycle_s": 47.0
+  },
+  "initial_state": {
+    "frame": "site_enu_m",
+    "position_m": [
+      0.0,
+      0.0,
+      251.16
+    ],
+    "heading_deg": 171.5,
+    "pitch_deg": 0.0,
+    "roll_deg": 0.0
+  },
+  "commands": [
+    {
+      "time_s": 0.0,
+      "brake_left": 0.1,
+      "brake_right": 0.1,
+      "weight_shift": 0.0,
+      "speed_bar": 0,
+      "riser_a": 1.0,
+      "run_throttle": 1,
+      "ground_yaw_rate": 0.0
+    },
+    {
+      "time_s": 6,
+      "brake_left": 0.1,
+      "brake_right": 0.1,
+      "weight_shift": 0.0,
+      "speed_bar": 0.0,
+      "riser_a": 0.0,
+      "run_throttle": 0.0,
+      "ground_yaw_rate": 0.0
+    },
+    {
+      "time_s": 20,
+      "brake_left": 0.1,
+      "brake_right": 0.55,
+      "weight_shift": 0.4,
+      "speed_bar": 0.0,
+      "riser_a": 0.0,
+      "run_throttle": 0.0,
+      "ground_yaw_rate": 0.0
+    },
+    {
+      "time_s": 27,
+      "brake_left": 0.1,
+      "brake_right": 0.1,
+      "weight_shift": 0.0,
+      "speed_bar": 0.0,
+      "riser_a": 0.0,
+      "run_throttle": 0.0,
+      "ground_yaw_rate": 0.0
+    }
+  ]
+}

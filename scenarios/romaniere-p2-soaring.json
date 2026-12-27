@@ -1,0 +1,105 @@
+{
+  "schema_version": 0,
+  "id": "romaniere-p2-soaring",
+  "description": "Synthetic La Romaniere slope lift and a cycling thermal west of launch. Training estimates only.",
+  "sport_id": "paragliding",
+  "start_mode": "ground_launch",
+  "site": {
+    "id": "romaniere-barres-rouges",
+    "manifest": "sites/romaniere-barres-rouges/manifest.json"
+  },
+  "equipment": {
+    "id": "generic-en-b-p0",
+    "file": "equipment/paragliding/generic-en-b-p0.json",
+    "pilot_harness_mass_kg": 85.0
+  },
+  "simulation": {
+    "tick_rate_hz": 1000,
+    "integrator": "rk4",
+    "duration_s": 60,
+    "stop_on_touchdown": true,
+    "seed": 20261220
+  },
+  "atmosphere": {
+    "model": "isa",
+    "temperature_offset_c": 0.0
+  },
+  "wind": {
+    "type": "synthetic_soaring",
+    "from_deg": 171.5,
+    "speed_ms": 3.55,
+    "speed_variation_ms": 0.25,
+    "speed_cycle_s": 52.36,
+    "slope": {
+      "upwind_m": 100.0,
+      "downwind_m": 20.0,
+      "gain": 2.5,
+      "min": -0.15,
+      "max": 0.7,
+      "decay_height_m": 160.0
+    },
+    "thermal": {
+      "center_enu_m": [-180.0, -80.0],
+      "reference_alt_m": 250.0,
+      "radius_m": 68.0,
+      "mean_ms": 1.55,
+      "variation_ms": 0.55,
+      "cycle_s": 69.81,
+      "drift_ratio": 0.5,
+      "decay_height_m": 350.0
+    }
+  },
+  "initial_state": {
+    "frame": "site_enu_m",
+    "position_m": [
+      0.0,
+      0.0,
+      251.16
+    ],
+    "heading_deg": 171.5,
+    "pitch_deg": 0.0,
+    "roll_deg": 0.0
+  },
+  "commands": [
+    {
+      "time_s": 0.0,
+      "brake_left": 0.1,
+      "brake_right": 0.1,
+      "weight_shift": 0.0,
+      "speed_bar": 0,
+      "riser_a": 1.0,
+      "run_throttle": 1,
+      "ground_yaw_rate": 0.0
+    },
+    {
+      "time_s": 6,
+      "brake_left": 0.1,
+      "brake_right": 0.1,
+      "weight_shift": 0.0,
+      "speed_bar": 0.0,
+      "riser_a": 0.0,
+      "run_throttle": 0.0,
+      "ground_yaw_rate": 0.0
+    },
+    {
+      "time_s": 20,
+      "brake_left": 0.1,
+      "brake_right": 0.55,
+      "weight_shift": 0.4,
+      "speed_bar": 0.0,
+      "riser_a": 0.0,
+      "run_throttle": 0.0,
+      "ground_yaw_rate": 0.0
+    },
+    {
+      "time_s": 27,
+      "brake_left": 0.1,
+      "brake_right": 0.1,
+      "weight_shift": 0.0,
+      "speed_bar": 0.0,
+      "riser_a": 0.0,
+      "run_throttle": 0.0,
+      "ground_yaw_rate": 0.0
+    }
+  ]
+}

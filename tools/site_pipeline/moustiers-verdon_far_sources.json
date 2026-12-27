@@ -1,0 +1,905 @@
+{
+  "schema_version": 0,
+  "site_id": "moustiers-verdon",
+  "dataset": "IGN LiDAR HD 2 m, BD ORTHO 1 m, RGE ALTI 50 m, BD Foret V2, BD TOPO",
+  "source_url": [
+    "https://data.geopf.fr/wms-r/wms",
+    "https://data.geopf.fr/wfs/ows"
+  ],
+  "crs": "EPSG:2154",
+  "licence": "Licence Ouverte v2.0 (Etalab) — IGN LiDAR HD, BD ORTHO, RGE ALTI, BD Foret V2, BD TOPO",
+  "acquired_utc": "2026-12-26T10:19:35Z",
+  "files": [
+    {
+      "name": "mnt_2m_l93_952000_6297000.tif",
+      "product": "mnt",
+      "bbox_epsg2154": [
+        952000,
+        6297000,
+        960000,
+        6305000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 2.0,
+      "size_bytes": 64000513,
+      "sha256": "2c577b4977aaae9f70464a1ae5c5843e36f526741ad120b94072be9a518f055f"
+    },
+    {
+      "name": "mnt_2m_l93_960000_6297000.tif",
+      "product": "mnt",
+      "bbox_epsg2154": [
+        960000,
+        6297000,
+        968000,
+        6305000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 2.0,
+      "size_bytes": 64000513,
+      "sha256": "4f2bd5e0b932a23233834f00f419f236af6054d3ac1030e7c51becc65fadac05"
+    },
+    {
+      "name": "mnt_2m_l93_968000_6297000.tif",
+      "product": "mnt",
+      "bbox_epsg2154": [
+        968000,
+        6297000,
+        976000,
+        6305000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 2.0,
+      "size_bytes": 64000513,
+      "sha256": "e7e9654382f0d76d57b65ccf8f928a94374dc7e1c57f7e4d1d0eba0542e50f53"
+    },
+    {
+      "name": "mnt_2m_l93_952000_6305000.tif",
+      "product": "mnt",
+      "bbox_epsg2154": [
+        952000,
+        6305000,
+        960000,
+        6313000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 2.0,
+      "size_bytes": 64000513,
+      "sha256": "caeb99dc1e3f628f2d617854414711a79fc8f6043662dd2a5b37c63dcfe4ecc8"
+    },
+    {
+      "name": "mnt_2m_l93_960000_6305000.tif",
+      "product": "mnt",
+      "bbox_epsg2154": [
+        960000,
+        6305000,
+        968000,
+        6313000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 2.0,
+      "size_bytes": 64000513,
+      "sha256": "6a455d6634180ad80eda61695c3347dc2a9d8a5b1ed0769ac71b14266d334c80"
+    },
+    {
+      "name": "mnt_2m_l93_968000_6305000.tif",
+      "product": "mnt",
+      "bbox_epsg2154": [
+        968000,
+        6305000,
+        976000,
+        6313000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 2.0,
+      "size_bytes": 64000513,
+      "sha256": "5dbed3d44d75a5896b915bc44d61d4e5f302df825b7393937b83ba066188573d"
+    },
+    {
+      "name": "mnt_2m_l93_952000_6313000.tif",
+      "product": "mnt",
+      "bbox_epsg2154": [
+        952000,
+        6313000,
+        960000,
+        6321000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 2.0,
+      "size_bytes": 64000513,
+      "sha256": "070a229160a80e500110e73a241f14f780b935b4de54566d7df7cddf88b05ad7"
+    },
+    {
+      "name": "mnt_2m_l93_960000_6313000.tif",
+      "product": "mnt",
+      "bbox_epsg2154": [
+        960000,
+        6313000,
+        968000,
+        6321000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 2.0,
+      "size_bytes": 64000513,
+      "sha256": "f3aae25eb0c49949ef0a0d532e7f1167b471a150ee72a65b0360f38133960c8d"
+    },
+    {
+      "name": "mnt_2m_l93_968000_6313000.tif",
+      "product": "mnt",
+      "bbox_epsg2154": [
+        968000,
+        6313000,
+        976000,
+        6321000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 2.0,
+      "size_bytes": 64000513,
+      "sha256": "63879ac830e3e308b2e718e65d09a24e2f4f590a5bd422521c2d311334e908fd"
+    },
+    {
+      "name": "mnh_2m_l93_952000_6297000.tif",
+      "product": "mnh",
+      "bbox_epsg2154": [
+        952000,
+        6297000,
+        960000,
+        6305000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 2.0,
+      "size_bytes": 64000513,
+      "sha256": "7dbf8131f3970f2bd14a3c783616c4ddd23d3e073d1e4d83e13a09de6ebc5333"
+    },
+    {
+      "name": "mnh_2m_l93_960000_6297000.tif",
+      "product": "mnh",
+      "bbox_epsg2154": [
+        960000,
+        6297000,
+        968000,
+        6305000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 2.0,
+      "size_bytes": 64000513,
+      "sha256": "80a4a786260e35c2764086d92e0a80fc70cd4bbf2031a1069a7b40c69ef05e24"
+    },
+    {
+      "name": "mnh_2m_l93_968000_6297000.tif",
+      "product": "mnh",
+      "bbox_epsg2154": [
+        968000,
+        6297000,
+        976000,
+        6305000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 2.0,
+      "size_bytes": 64000513,
+      "sha256": "028a51f093a0c8dd56b165d07457261a8168a13ee4f7f684938dabde9b67b583"
+    },
+    {
+      "name": "mnh_2m_l93_952000_6305000.tif",
+      "product": "mnh",
+      "bbox_epsg2154": [
+        952000,
+        6305000,
+        960000,
+        6313000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 2.0,
+      "size_bytes": 64000513,
+      "sha256": "dd257183776e9bd91fbcb9dac54743559b980d75df64d13e70605303d58a2314"
+    },
+    {
+      "name": "mnh_2m_l93_960000_6305000.tif",
+      "product": "mnh",
+      "bbox_epsg2154": [
+        960000,
+        6305000,
+        968000,
+        6313000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 2.0,
+      "size_bytes": 64000513,
+      "sha256": "c8e6860030a35a4f939037f02379550d460a35cda1eb809cf6fa0648ee6aea65"
+    },
+    {
+      "name": "mnh_2m_l93_968000_6305000.tif",
+      "product": "mnh",
+      "bbox_epsg2154": [
+        968000,
+        6305000,
+        976000,
+        6313000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 2.0,
+      "size_bytes": 64000513,
+      "sha256": "df864adf754a2b769fcdffa4ebfa2c1b4261051de313562b30b0cca2944d9455"
+    },
+    {
+      "name": "mnh_2m_l93_952000_6313000.tif",
+      "product": "mnh",
+      "bbox_epsg2154": [
+        952000,
+        6313000,
+        960000,
+        6321000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 2.0,
+      "size_bytes": 64000513,
+      "sha256": "4ae82e95f3d2bb95666aec5c0ed6ecdd13bd2a1d472ea906fb8da2ad95d1345e"
+    },
+    {
+      "name": "mnh_2m_l93_960000_6313000.tif",
+      "product": "mnh",
+      "bbox_epsg2154": [
+        960000,
+        6313000,
+        968000,
+        6321000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 2.0,
+      "size_bytes": 64000513,
+      "sha256": "8c395507b8160837cf4b2664fe9869e50b9480d7b5e5d3a617b575dda636bcfa"
+    },
+    {
+      "name": "mnh_2m_l93_968000_6313000.tif",
+      "product": "mnh",
+      "bbox_epsg2154": [
+        968000,
+        6313000,
+        976000,
+        6321000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 2.0,
+      "size_bytes": 64000513,
+      "sha256": "d8459cd151deccff164152cb40ddec505a8f0af424d9d6447d5fad5c2a6f23db"
+    },
+    {
+      "name": "photo_1m_l93_952000_6297000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        952000,
+        6297000,
+        956000,
+        6301000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 2003832,
+      "sha256": "2012e3fa3ae70a34484874eae90dafe5017b53187044a1c39fbfc4b5ab01f721"
+    },
+    {
+      "name": "photo_1m_l93_956000_6297000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        956000,
+        6297000,
+        960000,
+        6301000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 3578751,
+      "sha256": "696f341b00d8b76202064e1a08dd1edfc89e19bbb8f9f773e2eaf051f2b72a33"
+    },
+    {
+      "name": "photo_1m_l93_960000_6297000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        960000,
+        6297000,
+        964000,
+        6301000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 3500512,
+      "sha256": "1bdb6c97a2a630305252d9ed0a3bc1baaccc87e9d492977fe9f92c12c5142456"
+    },
+    {
+      "name": "photo_1m_l93_964000_6297000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        964000,
+        6297000,
+        968000,
+        6301000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 3699029,
+      "sha256": "0e12f69e47e906f084adc0720d706b95b1bb1129f5a4565351a4c07215e79924"
+    },
+    {
+      "name": "photo_1m_l93_968000_6297000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        968000,
+        6297000,
+        972000,
+        6301000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 3686830,
+      "sha256": "f8f110b4dd219f37a0dc0f4f605cadedc1b03c1b7a22ce460ce95e0e35956e82"
+    },
+    {
+      "name": "photo_1m_l93_972000_6297000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        972000,
+        6297000,
+        976000,
+        6301000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 3625781,
+      "sha256": "bbdce7383d96f986d4dd337be09288d68e352c09448453e1d3cb35c48d8ab78c"
+    },
+    {
+      "name": "photo_1m_l93_952000_6301000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        952000,
+        6301000,
+        956000,
+        6305000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 2558022,
+      "sha256": "e7ce61fda65d9dffff9205ccef98a7e3a9f8ecde21f824a9a460db0c1e5d498c"
+    },
+    {
+      "name": "photo_1m_l93_956000_6301000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        956000,
+        6301000,
+        960000,
+        6305000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 2041316,
+      "sha256": "7be2adde3925c9115149cfa5d8ec394a5d74148075addeb45d12f134fdf17119"
+    },
+    {
+      "name": "photo_1m_l93_960000_6301000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        960000,
+        6301000,
+        964000,
+        6305000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 3823628,
+      "sha256": "9a6a2c1dd4a04e7ba63285ff87e284ba3d3c6fd1d68a98dd71e7745415c04a30"
+    },
+    {
+      "name": "photo_1m_l93_964000_6301000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        964000,
+        6301000,
+        968000,
+        6305000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 3508203,
+      "sha256": "8a1c6f47faeead2fad6dd24a2a12043c44f27b324cb06b14b969c46e2e258024"
+    },
+    {
+      "name": "photo_1m_l93_968000_6301000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        968000,
+        6301000,
+        972000,
+        6305000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 3217896,
+      "sha256": "bb8d24582ad0f9d84f87e0ae4782949c6cb8637ea3e4ddc55080e3ee89d22915"
+    },
+    {
+      "name": "photo_1m_l93_972000_6301000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        972000,
+        6301000,
+        976000,
+        6305000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 3278993,
+      "sha256": "48fd819a60c6e68f1a9722b71697454e791c0861cbe0c89043e79f1838399bf6"
+    },
+    {
+      "name": "photo_1m_l93_952000_6305000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        952000,
+        6305000,
+        956000,
+        6309000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 2712836,
+      "sha256": "f726a7b87c720b961dd874761edaee1a17a898dadf0a0a97aeaeff5e6d07ab44"
+    },
+    {
+      "name": "photo_1m_l93_956000_6305000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        956000,
+        6305000,
+        960000,
+        6309000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 2843188,
+      "sha256": "3a963840b89b6863b173f3ca6aa3eb1c67e7473fc5530d9e10c416d5b719597a"
+    },
+    {
+      "name": "photo_1m_l93_960000_6305000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        960000,
+        6305000,
+        964000,
+        6309000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 3045537,
+      "sha256": "afdddd9ec4674dc5d3c4065abf29499777e1668fe26b3bdb15dbfed8a87d9c3f"
+    },
+    {
+      "name": "photo_1m_l93_964000_6305000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        964000,
+        6305000,
+        968000,
+        6309000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 3278295,
+      "sha256": "6410da49bb7967b68284f6cc7385a71df605747b5517d26d72594826e0f1ac04"
+    },
+    {
+      "name": "photo_1m_l93_968000_6305000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        968000,
+        6305000,
+        972000,
+        6309000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 3017228,
+      "sha256": "f2067ef1faf0ca690f0893f01f7200adfdece1bd2fde164e79b99dee86a5e13f"
+    },
+    {
+      "name": "photo_1m_l93_972000_6305000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        972000,
+        6305000,
+        976000,
+        6309000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 3334547,
+      "sha256": "6f37702979f36ba4cf5cc31819697ab0d7bf5b4a8fb748ea5f86448e00b4ec78"
+    },
+    {
+      "name": "photo_1m_l93_952000_6309000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        952000,
+        6309000,
+        956000,
+        6313000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 2770454,
+      "sha256": "a2fc8ac52eaa258fa13b3480c0042c011938d07c2e99fdabb21df67bd2e4a233"
+    },
+    {
+      "name": "photo_1m_l93_956000_6309000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        956000,
+        6309000,
+        960000,
+        6313000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 3113059,
+      "sha256": "bc46c239e5ea8a57f0b709d0ed1885cbfc7a3bcdabb35b738207e8c0a752c70d"
+    },
+    {
+      "name": "photo_1m_l93_960000_6309000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        960000,
+        6309000,
+        964000,
+        6313000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 3229611,
+      "sha256": "cd269126117875045ad8c5bfde17766b2b209d12933572ba7e2aa1310265b0ae"
+    },
+    {
+      "name": "photo_1m_l93_964000_6309000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        964000,
+        6309000,
+        968000,
+        6313000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 3026843,
+      "sha256": "b02d327ab60f1fcb9d183b93a1ecf4e6b2363c2d1812caa848dc79a29e6d12b8"
+    },
+    {
+      "name": "photo_1m_l93_968000_6309000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        968000,
+        6309000,
+        972000,
+        6313000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 3027035,
+      "sha256": "cfa8f7c40156e76504eb80a2ee72cb6495648b6ef2f91c56a0f698e86cce3227"
+    },
+    {
+      "name": "photo_1m_l93_972000_6309000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        972000,
+        6309000,
+        976000,
+        6313000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 3332994,
+      "sha256": "505904d39f87a67249855a4e439d2dc2372fdb6b8c9eda2833d5f22378085b5a"
+    },
+    {
+      "name": "photo_1m_l93_952000_6313000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        952000,
+        6313000,
+        956000,
+        6317000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 2801633,
+      "sha256": "191c6ea5803617e70c0785839e00de76d29a593e50afdec8630d7ef41d594625"
+    },
+    {
+      "name": "photo_1m_l93_956000_6313000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        956000,
+        6313000,
+        960000,
+        6317000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 3045300,
+      "sha256": "12649256068347d717a5309fa89699fb8647d9eb6fdbc356ee67852eefb58fd1"
+    },
+    {
+      "name": "photo_1m_l93_960000_6313000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        960000,
+        6313000,
+        964000,
+        6317000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 2729969,
+      "sha256": "180244ffff70949e123515e9a94a8f817ef18c80575c46af919df9b52b307e5b"
+    },
+    {
+      "name": "photo_1m_l93_964000_6313000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        964000,
+        6313000,
+        968000,
+        6317000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 2938127,
+      "sha256": "cf82606817969d4975d5e51b56d30482155fe32c35d1a65f89e4857d7ac870ba"
+    },
+    {
+      "name": "photo_1m_l93_968000_6313000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        968000,
+        6313000,
+        972000,
+        6317000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 3097473,
+      "sha256": "88118f0ad175c4fc4503022a3d302555d5ede23f21a80b1ff92904d9d5bfea4e"
+    },
+    {
+      "name": "photo_1m_l93_972000_6313000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        972000,
+        6313000,
+        976000,
+        6317000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 2939374,
+      "sha256": "fc7ba90b647de579ad6b85c1567258e5bba01c0fbd59405ce1a27ac602b4c817"
+    },
+    {
+      "name": "photo_1m_l93_952000_6317000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        952000,
+        6317000,
+        956000,
+        6321000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 2916565,
+      "sha256": "f99d0e85b134d315cbe516d3ac21e31ae0b8efc803f2c2834e1e88ef5171a846"
+    },
+    {
+      "name": "photo_1m_l93_956000_6317000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        956000,
+        6317000,
+        960000,
+        6321000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 2827165,
+      "sha256": "714d5eecb86a6c546d6c4637f5d1992f2b052e4806ac5b4ab6c7732f5444f912"
+    },
+    {
+      "name": "photo_1m_l93_960000_6317000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        960000,
+        6317000,
+        964000,
+        6321000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 2899251,
+      "sha256": "7dbbb3b6a29f81845bc65213a2e35f5cff216f7d21bb6e937ba945c8b2db995f"
+    },
+    {
+      "name": "photo_1m_l93_964000_6317000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        964000,
+        6317000,
+        968000,
+        6321000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 2884612,
+      "sha256": "5d733f55cdd581f75abfbc55d64bb147c8e68fd3738ed3277de6b38f84b5b934"
+    },
+    {
+      "name": "photo_1m_l93_968000_6317000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        968000,
+        6317000,
+        972000,
+        6321000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 2928969,
+      "sha256": "7cd1a4b8fd79750431adeb546b0f77328489c01b73f6c8ee9add888fbb0706a0"
+    },
+    {
+      "name": "photo_1m_l93_972000_6317000.jpg",
+      "product": "photo",
+      "bbox_epsg2154": [
+        972000,
+        6317000,
+        976000,
+        6321000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 1.0,
+      "size_bytes": 2937058,
+      "sha256": "c09294d6943fe9c25796fd99349f1c1ba8eaa43b5cdb9a28835285f4a625c453"
+    },
+    {
+      "name": "horizon_50m_l93_910000_6260000.tif",
+      "product": "horizon",
+      "bbox_epsg2154": [
+        910000,
+        6260000,
+        1110000,
+        6460000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 50.0,
+      "size_bytes": 64000514,
+      "sha256": "32a9ac7648b629aec2aefb0941daa58dd642359f0711f836380174ae1675cf46"
+    },
+    {
+      "name": "horizon_photo_25m_l93_910000_6260000.jpg",
+      "product": "horizon_photo",
+      "bbox_epsg2154": [
+        910000,
+        6260000,
+        1010000,
+        6360000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 25.0,
+      "size_bytes": 3624970,
+      "sha256": "a5b9c60904a54d2628f98ed7ecd271759b219aeda01ca4fdb1ea8da2a3d1b93f"
+    },
+    {
+      "name": "horizon_photo_25m_l93_1010000_6260000.jpg",
+      "product": "horizon_photo",
+      "bbox_epsg2154": [
+        1010000,
+        6260000,
+        1110000,
+        6360000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 25.0,
+      "size_bytes": 2202443,
+      "sha256": "bf66567043151311eeac4c838f7b573c4d87b86815255408c83c4c0445db6616"
+    },
+    {
+      "name": "forest.geojson",
+      "product": "forest",
+      "size_bytes": 30982285,
+      "sha256": "fc31dea191a77317fd68158d219d36adeec15c61c42f18d41f1cdb9f4a887ede"
+    },
+    {
+      "name": "buildings.geojson",
+      "product": "buildings",
+      "size_bytes": 2854009,
+      "sha256": "b9cc68608e95c0d1c232d5ade2b5f06e009e4c4cfd56f7ff6a417f88f0776482"
+    },
+    {
+      "name": "lake.geojson",
+      "product": "lake",
+      "size_bytes": 188375,
+      "sha256": "7223b8e5e5509afd9449eb2afdd8d717a5d4d6a5a5881f2c2fe89a5603c2fbbc"
+    },
+    {
+      "name": "lake_arm.geojson",
+      "product": "lake_arm",
+      "size_bytes": 123525,
+      "sha256": "7eb89c1340ea3118b7ea3a5af18cc36523342ae5d5241973cb4be821d4fad7af"
+    },
+    {
+      "name": "bridge.geojson",
+      "product": "bridge",
+      "size_bytes": 945,
+      "sha256": "6f4968a38a43f14334e02c612ba640d6a1bc197ae064b7f719309af75a789ae7"
+    },
+    {
+      "name": "campsite.geojson",
+      "product": "campsite",
+      "size_bytes": 1529,
+      "sha256": "bc9d2ccafc255359ab3ccd365e4c4bb3dd42bf04c23caf9e20e68c66c4b0cdfb"
+    }
+  ]
+}

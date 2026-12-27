@@ -1,0 +1,13 @@
+Data and Documentation License
+=============================
+
+Unless otherwise noted, original documentation, equipment sheets, and scenario
+definitions authored for Free Flight Lab (primarily under `docs/`, `equipment/`,
+and `scenarios/`) are licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0).
+
+Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Source code and scripts are licensed separately under the Apache License 2.0
+(see `LICENSE`). Third-party datasets, assets, and dependencies remain under
+their own respective licenses (see `NOTICE` and `docs/dependencies.md`).

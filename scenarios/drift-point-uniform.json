@@ -1,0 +1,39 @@
+{
+  "schema_version": 0,
+  "id": "drift-point-uniform",
+  "description": "P0-B9 architecture test scenario for the test-only sport test.drift_point in uniform wind (general-design.md §3.2, p0-prove-the-inputs.md §6.1). Requires only wind.mean; no wing, harness, or launch data.",
+  "sport_id": "test.drift_point",
+  "start_mode": "airborne",
+  "site": {
+    "id": "minimal-wind-only",
+    "required_layers": ["wind.mean"]
+  },
+  "simulation": {
+    "tick_rate_hz": 1000,
+    "duration_s": 10.0,
+    "seed": 42
+  },
+  "wind": {
+    "type": "uniform",
+    "from_deg": 270.0,
+    "speed_ms": 5.0
+  },
+  "initial_state": {
+    "frame": "site_enu_m",
+    "position_m": [0.0, 0.0, 100.0]
+  },
+  "commands": [
+    {
+      "time_s": 0.0,
+      "gain": 1.0,
+      "nudge_east": 0.0,
+      "nudge_north": 0.0
+    },
+    {
+      "time_s": 5.0,
+      "gain": 1.0,
+      "nudge_east": 0.5,
+      "nudge_north": -1.0
+    }
+  ]
+}

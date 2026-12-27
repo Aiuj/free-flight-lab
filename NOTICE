@@ -1,0 +1,41 @@
+Free Flight Lab
+Copyright 2026 Julien Nadaud
+
+This product includes software developed for the Free Flight Lab project.
+Source code is licensed under the Apache License, Version 2.0 (see LICENSE).
+Original documentation, equipment sheets, and scenarios are licensed under
+Creative Commons Attribution 4.0 International (see LICENSE-DATA).
+
+Third-Party Notices and Data Attributions
+-----------------------------------------
+
+This repository does NOT redistribute Unreal Engine source code, MetaHuman
+assets, Fab/Megascans assets, private flight tracks, or raw IGN downloads.
+Users who build or run Free Flight Lab locally obtain those dependencies and
+datasets directly from their original sources under their respective terms.
+Full versions, pins, and review status are tracked in `docs/dependencies.md`.
+
+Key attributions:
+
+- **Eigen** (MPL-2.0, compiled with `EIGEN_MPL2_ONLY`):
+  https://gitlab.com/libeigen/eigen
+- **Catch2** (BSL-1.0): https://github.com/catchorg/Catch2
+- **nlohmann/json** (MIT): https://github.com/nlohmann/json
+- **pybind11** (BSD-3-Clause): https://github.com/pybind/pybind11
+- **WindNinja** (USFS / MIT): https://github.com/firelab/windninja
+- **IGN RGE ALTI 1 m** (Licence Ouverte / Open Licence v2.0 — Etalab):
+  Attribution required when used: `IGN — RGE ALTI 1 m` (with edition and date)
+- **IGN BD ORTHO 20 cm** (Licence Ouverte / Open Licence v2.0 — Etalab):
+  Attribution required when used: `IGN — BD ORTHO®, <image year>`
+- **IGN LiDAR HD** (Licence Ouverte / Open Licence v2.0 — Etalab):
+  Attribution required when used: `IGN — LiDAR HD`
+- **Poly Haven 2K Terrain PBR Textures** (CC0 1.0 Universal):
+  https://polyhaven.com/textures
+- **Unreal Engine 5.8** (Unreal Engine EULA, Epic Games)
+- **MetaHuman Creator** (Unreal Engine EULA / MetaHuman terms, Epic Games)
+
+Note on third-party flight tracks & commercial names:
+- Private pilot IGC tracks are never committed or distributed.
+- thermal.kk7.ch data is not committed or shipped.
+- Generic wing models are the default; any commercial product name requires
+  explicit manufacturer permission.

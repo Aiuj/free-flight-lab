@@ -1,0 +1,36 @@
+name: Site Request
+description: Propose a real flying site for Free Flight Lab using open elevation/imagery data.
+title: "[Site] "
+labels: ["site-request"]
+body:
+  - type: input
+    id: site_name
+    attributes:
+      label: Site name and country
+      placeholder: e.g. Planfait / Annecy, France
+    validations:
+      required: true
+  - type: input
+    id: coordinates
+    attributes:
+      label: Launch and landing coordinates (lat, lon)
+      placeholder: Launch 45.8532, 6.2230 / Landing 45.8487, 6.2142
+    validations:
+      required: true
+  - type: textarea
+    id: open_data
+    attributes:
+      label: Known open terrain / imagery sources
+      description: e.g. IGN LiDAR HD / BD ORTHO (France), swissALTI3D, Copernicus DEM GLO-30. Note license if known.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Why this site? Typical wind directions & local details
+    validations:
+      required: true
+  - type: checkboxes
+    id: pilot_contact
+    attributes:
+      label: Local testing
+      options:
+        - label: I have flown this site and can test/review it once generated.

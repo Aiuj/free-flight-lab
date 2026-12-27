@@ -1,0 +1,241 @@
+# P4 Task Board
+
+Live status of [P4 — Planfait / Annecy and external alpha](p4-planfait-annecy.md). Keep each line short.
+
+The history of this repository starts on 2026-12-27. Commits and branches named before that date are in a private archive.
+
+**Status values:** `todo` · `in progress` · `review` · `done` · `blocked` · `pending evidence`
+
+| ID | Task | By | Status | Agent, date | Notes |
+|---|---|---|---|---|---|
+| P4-A1 | Places and rules | A→O | pending evidence | Claude, 2026-12-24 | Four launches, three landings, with sources. Local pilot confirmation missing |
+| P4-A2 | Site data and far area | A | review | Claude, 2026-12-24 | [ADR-0022](../../decisions/0022-large-sites-and-site-choice.md). 20.8 km square, lake of 26.8 km², horizon |
+| P4-A3 | Alpine vegetation | A | review | Claude, 2026-12-24 | 813,020 trees in the far area, species from BD Forêt and height (*estimate*) |
+| P4-A4 | Thermals and routes | A | review | Claude, 2026-12-24 | 50 terrain thermals (*estimate*, no flight confirms them), five routes |
+| P4-A5 | Large terrain in Unreal | A | review | Claude, 2026-12-24 | Second landscape, lake, horizon, forest streamed around the camera |
+| P4-A6 | Site choice, launches, map, scenarios | A | review | Claude, 2026-12-24 | Start menu rows for site and launch, nine scenarios |
+| P4-A7 | Owner and pilot check | A→O | todo | Prepared by Claude, 2026-12-24 | [Checklist](../../setup/flight-handling.md#checklist-for-planfait-and-the-lake-owner) |
+| P4-A8 | Realistic windsocks and wind sound (owner request) | A→O | review | Claude, 2026-12-24 | Visual and audio only. `ci.ps1` passed, Unreal 40 of 40. Not listened to, not packaged. [Checklist](../../setup/flight-handling.md#checklist-for-windsocks-and-wind-sound-owner) for the owner |
+| P4-A9 | Moustiers (Montdenier, Courchon) and Aiguines, over the Verdon gorge (owner request) | A→O | review | Claude, 2026-12-24 | Branch `p4/moustiers-aiguines`. Two sites, four launches, 11 routes ([ADR-0023](../../decisions/0023-sites-with-several-launches.md)). [Checklist](../../setup/flight-handling.md#checklist-for-the-verdon-owner) for the owner |
+| P4-A10 | Rotors behind small relief, one-sided collapses, danger display (owner request) | A→O | review | Claude, 2026-12-24 | Branch `p4/start-map-rotors-link`. [ADR-0024](../../decisions/0024-rotors-behind-small-relief-and-danger-display.md). All values are *estimates* |
+| P4-A11 | Full-screen start page over a relief map, saved choices, direct start (owner request) | A→O | review | Claude, 2026-12-24 | Same branch. [ADR-0025](../../decisions/0025-start-page-region-map-and-saved-choices.md) |
+| P4-A12 | Name and card in the app list of Meta Quest Link (owner request) | A→O | review | Claude, 2026-12-24 | Same branch. `scripts/link-card.ps1`. Installed here, not seen in Link yet |
+| P4-A13 | Realistic clouds at the right height (owner request) | A→O | review | Claude, 2026-12-24 | Branch `p4/A13-volumetric-clouds`. Volumetric cumulus on the thermals, with shadows on the ground. The old ones stood at a fixed 760 m, inside the relief of Annecy. Visual only |
+| P4-A14 | Launch directions checked against published winds, places shown with the wind (owner request) | A→O | review | Claude, 2026-12-26 | Branch `p4/A14-launch-wind-landmarks`. [Table](p4-planfait-annecy.md#launch-directions-p4-a14). Three launches moved, Semnoz was on the wrong side |
+| P4-A15 | Aiguines: launch on the crest first, entrance of the Verdon gorge recognisable (owner request) | A→O | review | Claude, 2026-12-26 | Branch `p4/A15-verdon-gorge-entrance`, on top of A14. [What was added](p4-planfait-annecy.md#entrance-of-the-gorge-p4-a15) |
+| P4-A16 | Map first, then a menu for each site, controller page, ears with speed bar and weight shift (owner request) | A→O | review | Claude, 2026-12-27 | Branch `p4/A16-site-menu-and-controls`. Map, then a page for each site with the air, guide and controllers. A short press keeps the ears folded, so the bar and the harness work with them ([ADR-0028](../../decisions/0028-map-first-menus-and-latched-ears.md)). Human step 16 |
+| P4-A17 | Choice of French or English in the main menu (owner request) | A→O | review | Claude, 2026-12-27 | Branch `p4/A17-language`, on top of B5. Menus, instructions in flight, vario and headset ([ADR-0029](../../decisions/0029-french-and-english.md)). Human step 18 |
+| P4-A18 | Generic name and original livery for the reference wing (owner request) | A→O | review | Claude, 2026-12-27 | Branch `p4/A18-generic-wing-name`, merged at the owner's request. `light-en-b-24`, shown as *Voile plume EN-B 24 — Relief*. Same physics. The livery is a relief map with contour lines ([ADR-0019](../../decisions/0019-open-source-with-donations.md), items 2 and 2b). Human step 19 |
+| P4-B1 | Terrain wind and lake breeze | A | review | Claude, 2026-12-26 | Branch `p4/B-external-alpha`. [ADR-0026](../../decisions/0026-lake-and-slope-breeze.md). 16 WindNinja directions. Breeze off by default, all values *estimates* |
+| P4-B2 | Comparison with local tracks | A→O | pending evidence | Claude, 2026-12-26 | Same branch. [Tool ready](p4-planfait-annecy.md#comparison-with-real-flights-p4-b2), tested on made-up flights only. No consented track yet |
+| P4-B3 | Guided route, feedback form, trace | A→O | review | Claude, 2026-12-26 | Same branch. [ADR-0027](../../decisions/0027-flight-trace-and-standalone-package.md). A pilot that follows only the guide lands at Perroix, La Romanière and Lathuile |
+| P4-B4 | Standalone package and external tester | A→O | pending evidence | Claude, 2026-12-26 | Same branch and ADR. `scripts/unreal.ps1 package -Standalone`, 1.49 GB. Flown outside the repository on this PC, not on a clean machine |
+| P4-B5 | Documentation for players and contributors, disclaimer, VR launcher in the package (owner request) | A→O | review | Claude, 2026-12-27 | Branch `p4/B5-player-docs`, on top of A16. [Player guide](../../player-guide.md), [building from source](../../setup/building-from-source.md), [disclaimer](../../../DISCLAIMER.md). Human step 17 |
+
+## Next step
+
+Updated 2026-12-27. The agent work of P4 is built. **The stage now needs people, starting with one external tester (P4-B4).** In order:
+
+| # | Step | By | Unlocks |
+|---|---|---|---|
+| 1 | Another agent reviews P4-A16 to A18 and P4-B5. P4-B1 to B4 were reviewed on 2026-12-26 | A | Merged before this review, so findings go in a new branch |
+| 2 | Try the new menus on the desktop, with a gamepad and in the headset (human steps 16 and 18) | O | The trial |
+| 3 | Check the Fab, MetaHuman and Unreal terms for a free build (human step 13) | O | Giving the package to anyone |
+| 4 | Trial on a clean PC by someone outside the project (human step 14) | O | **Exit test of P4** |
+
+`p4/A17-language` (B1 to B5, the new name, A16 and A17) was merged into `main` on 2026-12-27 at the owner's request.
+
+Both packages were built again on 2026-12-27 from `b14b708` ([checks](#checks-for-p4-a18-2026-12-27-ryzen-9-9950x-rtx-5080)). Only `build\standalone\Windows` is for testers.
+
+Start in parallel, because they take the longest: consented flights from Annecy (human step 15) and a pilot who flies there (human step 2). They also close the open evidence of P0, P2 and P3.
+
+Before the repository goes public: the open rows of [ADR-0019](../../decisions/0019-open-source-with-donations.md#before-making-the-repository-public), mainly the terms of item 8 and the review of item 9. P5, the public release, comes after the trial.
+
+## Routes flown by an autopilot (Stable mode)
+
+| Route | Level | Distance | Time | Climbs used |
+|---|---|---|---|---|
+| La pente et retour | 1 | 0.8 km | 2 min | 0 |
+| Le thermique du coin | 2 | 3.2 km | 25 min | 1 |
+| Le petit triangle | 3 | 5.5 km | 30 min | 1 |
+| Petit tour du lac | 4 | 21.0 km | 1 h 59 | 7 |
+| Grand tour du lac | 4 | 33.1 km | 3 h 19 | 9 |
+
+An autopilot finishing a route shows that it is possible in this simulation, not that it matches a real day.
+
+## Checks (2026-12-24, Ryzen 9 9950X, RTX 5080)
+
+- `scripts/ci.ps1`: passed on every preset. The lake tours are flown in the optimised presets and skipped in `win-debug`, where they take too long.
+- `scripts/unreal.ps1 test`: 39 of 39.
+- `scripts/unreal.ps1 package`: built. Both sites start from it.
+- Median frame time of the packaged desktop game (RTX 5080, 1600 × 900 requested, offscreen, one eye): 2.6 ms low over the forest, 2.2 ms low over the lake, 2.4 ms above Talloires. This says nothing about VR or an RTX 4070/5070.
+- `r.HZBOcclusion=1` is now set for both sites. Without it the forest view took 10.5 ms.
+- Not checked by an agent: headset, comfort, handling, a tour finished by a person, switching site by hand in the menu.
+- Unreal slot released.
+
+## Checks for the Verdon, P4-A9 (2026-12-24, Ryzen 9 9950X, RTX 5080)
+
+- `scripts/ci.ps1`: passed on every preset. An autopilot finished all 11 routes in Stable mode in `win-release` and `win-dev`. `win-debug` skips them.
+- `scripts/unreal.ps1 test`: 41 of 41. `scripts/unreal.ps1 package`: built, and both sites start from it.
+- Site detail check: PASS for both. No gap in LiDAR HD.
+- Frame time of the packaged desktop game (RTX 5080, 1600 × 900 requested, offscreen, one eye, 2400 frames):
+
+  | View | Median | 99th percentile | Longest |
+  |---|---|---|---|
+  | In the gorge | 2.3 ms | 11.2 ms | 22.8 ms |
+  | Low over the forest at Aiguines | 2.6 ms | 3.6 ms | 5.3 ms |
+  | Bowl of Moustiers | 2.6 ms | 3.8 ms | 12.8 ms |
+
+  This says nothing about VR or an RTX 4070/5070. The peaks in the gorge are not explained yet.
+- Not checked by an agent: headset, comfort, handling, a route finished by a person.
+- Unreal slot released.
+
+## Checks for P4-A10 to A12 (2026-12-24, Ryzen 9 9950X, RTX 5080)
+
+- `scripts/ci.ps1`: passed on every preset, 96 Python tests.
+- `scripts/unreal.ps1 test`: 45 of 45.
+- `scripts/unreal.ps1 package`: built. The packaged game opens in full screen at 2560 × 1440 on the map, writes the choices, and with *start direct* goes to the Forclaz launch at Annecy.
+- Screenshots of a lee flight at La Romanière in 5.5 m/s: coils, red edge, banner, lee zones on the moving map, collapse.
+- `scripts/link-card.ps1 -Restore` on a copy of the Link folder gives back identical files.
+- Not checked by an agent: headset, comfort, handling, the card in the Link app, frame time of the start page.
+- Unreal slot released.
+
+## Checks for P4-A13 (2026-12-24, Ryzen 9 9950X, RTX 5080)
+
+- `scripts/ci.ps1`: passed on every preset, 96 Python tests.
+- `scripts/unreal.ps1 test`: 46 of 46.
+- `scripts/unreal.ps1 package`: built. The packaged game shows the clouds over Annecy.
+- Usual base: 2559 m at Annecy, about 2840 m in the Verdon, 1379 m at La Romanière (*estimate*). The test `WindSim.P4.CloudsAboveTheGround` checks every site: no cloud in the ground, and no distant cloud near a thermal.
+- GPU time in the editor build, one 4128 × 2208 view (about the pixels of two eyes), above Annecy: 4.1 ms with cumulus, 3.2 ms with a clear sky. This says nothing about stereo in the headset or an RTX 4070/5070.
+- Not checked by an agent: headset, clouds in motion, flying into a cloud.
+
+## Checks for P4-A14 (2026-12-26, Ryzen 9 9950X, RTX 5080)
+
+- `scripts/ci.ps1`: passed on every preset, 106 Python tests. An autopilot finished every route of the four sites in `win-release` and `win-dev`. `win-debug` skips those of Annecy and the Verdon.
+- `scripts/unreal.ps1 test`: 47 of 47, with `WindSim.P4.PlaceMarkers`. Every launch at Annecy and in the Verdon starts downhill, with the wind within 15° of the run.
+- Screenshots at Planfait, Forclaz, Semnoz and Montdenier: signs, poles and rings.
+- `scripts/unreal.ps1 package`: built. Not flown by an agent. The screenshots are from the editor build.
+- Not checked by an agent: headset, readability of the signs in VR, frame time.
+- Unreal slot released.
+
+## Checks for P4-A15 (2026-12-26, Ryzen 9 9950X, RTX 5080)
+
+- `scripts/ci.ps1`: passed on every preset, 111 Python tests. An autopilot finished the six routes of Moustiers and the six of Aiguines in `win-release` and `win-dev`. `win-debug` skips them.
+- `scripts/unreal.ps1 test`: 47 of 47. Both Verdon levels were regenerated first.
+- Screenshots at Les Vernis, over the crest, at Galetas, before the bridge and in the gorge.
+- The thermal *Falaises d'Illoire* of the Aiguines site moved from the crest to the face below Les Vernis. From the crest no route from there could be flown.
+- `scripts/unreal.ps1 package`: built. Not flown by an agent.
+- Not checked by an agent: headset, likeness to the real place, frame time.
+- Unreal slot released.
+
+## Checks for the external alpha, P4-B1 to B4 (2026-12-26, Ryzen 9 9950X, RTX 5080)
+
+- `scripts/ci.ps1`: passed on every preset, with 135 Python tests.
+- Unreal automation: 51 of 51.
+- Guided flight, by a test that follows only the words of the guide:
+
+  | Flight | Time | From the centre of the field | Impact |
+  |---|---|---|---|
+  | La Romanière | 4 min 11 | 105 m | 2.4 m/s |
+  | Planfait to Perroix | 6 min 02 | 123 m | 2.0 m/s |
+  | Entrevernes to Lathuile | 5 min 37 | 67 m | 1.8 m/s |
+- Standalone package, copied out of the repository and started without the `WINDSIM_*` variables, offscreen on the desktop: both sites start and fly in the wind solved over their relief. The Annecy flight, replayed in the game, gives 30 equal states of 30. `windsim-cli` gives the same for both flights.
+- The first copy lacked the descriptions of the wind grids. Packaging now opens every scenario from the package alone.
+- No commercial wing name, flight track or path of this machine in the files added to the package. The program itself still holds the source folder and internal names of the reference wing.
+- Not checked by an agent: a clean machine, the network off, the start page by hand, the headset, comfort, and whether the guide is clear to a person.
+- Unreal slot released.
+
+## Review of p4/B-external-alpha at 62b16e4 and fixes (Codex, 2026-12-26)
+
+All five findings reproduced with local fixtures and covered by 12 new regression cases. `scripts/ci.ps1` passed on all four presets with 147 Python tests. The three P4 route tests skipped in Debug passed in Release and Dev.
+
+- B4 (P1). A foreign `package.json` allowed deletion of unrelated files. Reuse now requires a WindSim marker and matching file hashes. Staging replaces individual files and preserves the previous data if validation fails.
+- B4 (P1). Old traces could ship with a new build. The archive check and staging both refuse a game with a `Saved` folder. Choose a fresh `-ArchiveDir` for older packages too.
+- B3 (P2). Trailing whitespace hid a mismatching end hash. The CLI now checks that record and rejects damaged interior lines.
+- B2 (P2). Copies of a trace counted as separate days. The report now groups by the recorded day seed and omits the interval when a contributing day is unknown.
+- B4 (P2). A failed scenario check left a complete package marker. The marker now stays incomplete until all requested checks pass.
+
+Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the existing package and checked 160 files and 21 scenarios in a temporary staging run. This did not rebuild the Unreal game or test a clean PC.
+
+## Checks for P4-A16 (2026-12-27, Ryzen 9 9950X, RTX 5080)
+
+- `scripts/ci.ps1`: passed on every preset.
+- Unreal automation: 54 of 54, with 3 new tests for the pages, the descent on ears and the saved lean setting.
+- Tests changed because the menu changed: rows are named instead of numbered, the take-off goes through the page of the site, and the second-press check covers take-off, replay and quit, since the wing and start rows left the flight menu.
+- Offscreen shots on the desktop at 1600 x 900 and 1280 x 720: map, launches, page of the site and the three devices. Choosing Forclaz from La Romanière loads the level and opens its page.
+- Not checked by an agent: mouse, gamepad and Touch by hand, the pages and the beam in the headset, comfort, and the feel of the descent.
+- The game was not packaged again.
+- Unreal slot released.
+
+## Checks for P4-A17 (2026-12-27, Ryzen 9 9950X, RTX 5080)
+
+- `scripts/ci.ps1`: passed on every preset. The last label corrections in Unreal came after it and were covered by the Unreal tests.
+- Unreal automation: 57 of 57, with 3 new tests for the choice, the missing translations and the state of the flight.
+- One test changed: the warning of lost tracking now has a French version, so its test asks for English first.
+- Offscreen shots in English: map, page of the site, gamepad and Quest pages, and the take-off in both languages.
+- Not checked by an agent: the choice by hand, the headset, the other messages in flight on the screen, and the wording by an English-speaking pilot.
+- The game was packaged afterwards, see below.
+- Unreal slot released.
+
+## Checks for the packages of 2026-12-27 (Ryzen 9 9950X, RTX 5080)
+
+- `scripts/unreal.ps1 package`: built from `be44c34`, 2.6 GB. Offscreen on the desktop, the map opens in French and the page of Moustiers in English.
+- `scripts/unreal.ps1 package -Standalone`: built from `be44c34`, 1.49 GB, 161 files added, `package.json` complete. It holds La Romanière and Annecy, not the Verdon.
+- Standalone package, copied out of the repository and started without the `WINDSIM_*` variables, offscreen: the map opens in English and the page of Annecy in French.
+- No commercial wing name or path of this machine in its text files, and no `Saved` folder.
+- The old standalone package had no marker, so the script refused to replace it. It was renamed `build\standalone-2026-12-26` and can be deleted.
+- Not checked by an agent: a flight in these packages, `LANCER-EN-VR.bat`, the headset, a clean PC.
+- Unreal slot released.
+
+## Checks for P4-A18 (2026-12-27, Ryzen 9 9950X, RTX 5080)
+
+- `scripts/ci.ps1`: passed on every preset. Unreal automation: 57 of 57.
+- No number of the wing sheet changed. A test still compares its physics with the wing of the standalone package.
+- The commercial name is left only in the check that keeps it out of packages, in the tests of that check, and in the git history.
+- Livery: seen offscreen from above, from below and above Annecy. The picture of the Link card shows it too, since the old one had the former livery.
+- Both packages built from `b14b708`. Offscreen, the full one opens on the map with the new wing as default, and the standalone one starts in the air above Annecy with its own default wing. The standalone one now offers the light wing too. No file in them, the program included, holds the commercial name. Not flown, not tried in the headset.
+- Traces recorded before this change name the old wing file, so *Revoir le dernier vol* cannot open them. Saved choices with the old wing fall back to the default, which is the same wing.
+
+## Human Steps Pending (Owner)
+
+1. Fly the [checklist](../../setup/flight-handling.md#checklist-for-planfait-and-the-lake-owner) on the desktop, then in the headset (P4-A7).
+2. Show the thermals, launches and landings to a pilot who flies Annecy. The Planfait launch is 950 m by LiDAR HD and 916 m in the FFVL record.
+3. Confirm two added sources, IGN BD Forêt V2 and BD TOPO ([register](../../dependencies.md)). Both are under Licence Ouverte 2.0.
+4. Decide when Planfait becomes the default site. The design asks for the route test and a local comparison first.
+5. Fly the [Verdon checklist](../../setup/flight-handling.md#checklist-for-the-verdon-owner), and show the launches and thermals to a pilot who flies there (P4-A9). Montdenier is 1403 m by LiDAR HD and listed at 1450 m.
+6. Fly the [checklist for the start page and rotors](../../setup/flight-handling.md#checklist-for-the-start-page-and-rotors-owner) (P4-A10, A11).
+7. The card was installed again on 2026-12-27, because it still had the old name. Restart Meta Quest Link and look for *Free Flight Lab* with its picture in the app list (P4-A12). Undo with `scripts/link-card.ps1 -Restore`.
+8. Confirm the added IGN data for the map ([register](../../dependencies.md)), under Licence Ouverte 2.0.
+9. Look at the clouds in flight, on the desktop and then in the headset: shape, growth, shadows on the ground, and the edge of the lines and the wing in front of a cloud (P4-A13).
+
+10. Take off from every launch of Annecy and the Verdon with the wind shown (Y), on the desktop and then in the headset. Are the signs easy to read, and do they lead to the landing (P4-A14)?
+11. Take off from Les Vernis and land at Galetas. Is this the launch you know, and do you recognise the bridge, the beach and the campsite (P4-A15)? The height of the bridge comes from BD TOPO, its shape is an estimate.
+12. Fly the [checklist of the guided flight and the alpha package](../../setup/flight-handling.md#checklist-for-the-guided-flight-and-the-alpha-package-owner), on the desktop and then in the headset (P4-B1, B3).
+13. Before giving the package to anyone, check the Fab, MetaHuman and Unreal terms for a free build ([ADR-0019](../../decisions/0019-open-source-with-donations.md), item 8), and read `ATTRIBUTIONS.txt`.
+14. Copy `build\standalone\Windows` to a clean PC, give it to an external tester with `LISEZ-MOI.txt`, and collect `COMPTE-RENDU.txt` and the feedback folder. This is the exit test of P4 (P4-B4).
+15. Collect consented IGC tracks of Annecy, from about twelve flying days, and run the comparison (P4-B2).
+16. Go through the [checklist of the menus and the descent on ears](../../setup/flight-handling.md#checklist-for-the-menus-and-the-descent-on-ears-owner), on the desktop, with a gamepad, then in the headset (P4-A16).
+17. Read the [disclaimer](../../../DISCLAIMER.md) and the [player guide](../../player-guide.md) as if you did not know the game. Start the game in the headset with `LANCER-EN-VR.bat` (P4-B5). It was not tried with a headset.
+18. Fly once in each language, on the desktop and in the headset (P4-A17). Are the English words those that pilots use?
+19. Look at the new livery in flight, from the harness and from outside, on the desktop and in the headset (P4-A18). Do the lines stay clean when the wing moves?
+
+## Follow-ups
+
+- Build the game from a fresh clone on another machine. It was never done (`P0-H1`), so [building from source](../../setup/building-from-source.md) is not proven at level 3.
+- The disclaimer shows on the page of the site only in one line. Consider showing it on the main menu too.
+- Sink and speed on accelerated ears: find published or measured values. The model gains 0.3 m/s on the reference wing and loses 0.3 m/s on the generic one (P4-A16).
+- Landing for the Semnoz: move the site area west by one block, or add a landing with a source.
+- Grand tour du lac: the autopilot finishes it with wind from 260° and 270°, but circles near the Forclaz until the time limit from 255° and 265°.
+
+- Rotors in computed WindNinja fields. They have none, so flights in them show no rollers.
+- Terrain wind of Annecy beyond the 2.4 km solved around Planfait.
+- Signed program, so that Windows shows no warning.
+- 20 cm photo and 1 m ground around Doussard and the Forclaz launch.
+- Simple 3D buildings from BD TOPO, including the château of Menthon and Duingt.
+- Cloud layer for the overcast sky, which is still an empty blue sky.
+- Airspace and reserve limits shown on the vario map.
+- Verdon: buildings of Aiguines and Moustiers, with the BD TOPO outlines already downloaded.
+- Verdon: the photo is stretched on vertical cliffs, because the ground is a height map seen from above.
+- Verdon: the lake shore is blocky beyond the far area, where the horizon has 208 m cells.
+- Verdon: explain the frame time peaks in the gorge.
+- Verdon: airspace, nature reserve and site rules, from an official source.

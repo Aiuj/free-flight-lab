@@ -1,0 +1,85 @@
+{
+  "schema_version": 0,
+  "region_id": "south-france",
+  "source_url": "https://data.geopf.fr/wms-r/wms",
+  "crs": "EPSG:2154",
+  "licence": "Licence Ouverte v2.0 (Etalab) — IGN RGE ALTI, BD ORTHO",
+  "acquired_utc": "2026-12-24T18:13:08Z",
+  "files": [
+    {
+      "name": "height_200m.tif",
+      "product": "height",
+      "layer": "ELEVATION.ELEVATIONGRIDCOVERAGE",
+      "bbox_epsg2154": [
+        700000,
+        6190000,
+        1100000,
+        6590000
+      ],
+      "width_px": 2000,
+      "height_px": 2000,
+      "size_bytes": 16000514,
+      "sha256": "9d5baff131f217da04f06e3fb765484a5677b8591c90615004d6a70b9d4bb76a"
+    },
+    {
+      "name": "photo_50m_l93_700000_6190000.jpg",
+      "product": "photo",
+      "layer": "ORTHOIMAGERY.ORTHOPHOTOS",
+      "bbox_epsg2154": [
+        700000,
+        6190000,
+        900000,
+        6390000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "size_bytes": 2741937,
+      "sha256": "fb8a2ca80ae0bf09cf421957100ffe08b841decb6c9b3439c910c4bfd017f79d"
+    },
+    {
+      "name": "photo_50m_l93_900000_6190000.jpg",
+      "product": "photo",
+      "layer": "ORTHOIMAGERY.ORTHOPHOTOS",
+      "bbox_epsg2154": [
+        900000,
+        6190000,
+        1100000,
+        6390000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "size_bytes": 2412530,
+      "sha256": "4774f130bdc5ee9b8b9e3fa0271055a395d0bdfa0b6f4b30fb2d8eb8ad15b5cf"
+    },
+    {
+      "name": "photo_50m_l93_700000_6390000.jpg",
+      "product": "photo",
+      "layer": "ORTHOIMAGERY.ORTHOPHOTOS",
+      "bbox_epsg2154": [
+        700000,
+        6390000,
+        900000,
+        6590000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "size_bytes": 3778162,
+      "sha256": "83ceb9cd230e292c38b7a39169946e0be3e3b13346b04156a241febfbac88cd4"
+    },
+    {
+      "name": "photo_50m_l93_900000_6390000.jpg",
+      "product": "photo",
+      "layer": "ORTHOIMAGERY.ORTHOPHOTOS",
+      "bbox_epsg2154": [
+        900000,
+        6390000,
+        1100000,
+        6590000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "size_bytes": 3607776,
+      "sha256": "4a299092c52a0bc324a0e7335bb67da0dd3128d2193c714f88910bed02698792"
+    }
+  ]
+}

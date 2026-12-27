@@ -1,0 +1,72 @@
+# Build outputs
+/build/
+unreal/WindSimUE/Build/Windows/FileOpenOrder/
+out/
+cmake-build-*/
+CMakeUserPresets.json
+
+# Python / uv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Generated site packages (git-ignored until X6 licence review approves committing)
+sites/*/
+
+# Unreal Engine 5.8 generated and local files (AGENTS.md §6, dependencies.md §6.1)
+unreal/WindSimUE/Binaries/
+unreal/WindSimUE/Intermediate/
+unreal/WindSimUE/Saved/
+unreal/WindSimUE/DerivedDataCache/
+unreal/WindSimUE/Content/Generated/
+unreal/WindSimUE/Content/Assets/Terrain/
+unreal/WindSimUE/Content/Assets/Pilot/
+unreal/WindSimUE/Content/Fab/
+unreal/WindSimUE/Content/Maps/P1_Romaniere.umap
+unreal/WindSimUE/Content/Maps/P1_Romaniere_BuiltData.uasset
+unreal/WindSimUE/Content/Maps/Site_*
+unreal/WindSimUE/.vs/
+unreal/WindSimUE/*.sln
+unreal/WindSimUE/*.vcxproj*
+unreal/WindSimUE/*.DotSettings*
+**/Binaries/
+**/Intermediate/
+**/Saved/
+**/DerivedDataCache/
+
+# Visual Studio / IDEs / OS
+.vs/
+.idea/
+*.suo
+*.user
+*.sln.docstates
+*.VC.db
+*.VC.opendb
+*.pdb
+*.ilk
+*.obj
+*.o
+*.exp
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Private data safety net (real tracks, pilot notes, consent live ONLY in %WINDSIM_PRIVATE%)
+/private/
+*.private.*
+*.igc
+*.IGC
+!tests/fixtures/**/*.igc
+!tests/fixtures/**/*.IGC
+consent-*.pdf
+consent-*.txt
+pilot-notes*
+*.local.ps1

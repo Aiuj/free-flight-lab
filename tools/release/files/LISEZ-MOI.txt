@@ -1,0 +1,119 @@
+FREE FLIGHT LAB - version d'essai
+
+Simulateur de parapente pour PC, avec ou sans casque VR.
+
+
+CE N'EST QU'UN SIMULATEUR
+
+Son but est surtout pédagogique : comprendre comment le vent, le relief et les
+thermiques portent une voile. NE VOUS Y FIEZ JAMAIS POUR VOLER SUR UN VRAI SITE.
+
+- Les sites, l'air, la voile et les thermiques sont des estimations. Aucun vol
+  réel ne les a encore validés.
+- Un air calme dans le jeu ne dit rien du vrai site. Des obstacles, des câbles
+  et les autres pilotes manquent.
+- L'espace aérien, les réserves naturelles et les consignes locales n'y sont pas.
+- Le jeu ne remplace ni une école, ni un moniteur, ni la météo du jour, ni votre
+  jugement. N'essayez pas en vrai une manoeuvre réussie ici.
+
+
+INSTALLER
+
+1. Décompressez tout le dossier à un endroit où vous pouvez écrire, par exemple
+   Documents. Pas dans "Program Files".
+2. Double-cliquez sur WindSimUE.exe.
+3. Windows peut afficher "Windows a protégé votre ordinateur", car le programme
+   n'est pas signé. Cliquez sur "Informations complémentaires", puis sur
+   "Exécuter quand même".
+4. Si le pare-feu pose une question, refusez : le jeu n'a pas besoin du réseau.
+
+Rien d'autre à installer. Il faut Windows 10 ou 11 en 64 bits et une carte
+graphique DirectX 12. Le jeu vise une RTX 4070, mais il n'a été mesuré que sur
+une RTX 5080. Dites-nous ce que donne la vôtre.
+
+
+CHOISIR LA LANGUE
+
+Le jeu est en français ou en anglais. Au premier lancement, il suit la langue de
+Windows. Pour changer : menu principal, ligne "Langue / Language". Les noms de
+menus cités ici sont ceux de la version française.
+
+
+JOUER SUR L'ÉCRAN
+
+Double-cliquez sur WindSimUE.exe. Clavier, ou manette de type Xbox. Le jeu
+s'ouvre toujours sur l'écran de cette façon, même avec un casque branché.
+
+
+JOUER EN CASQUE (Meta Quest 3)
+
+1. Installez Meta Horizon Link sur le PC et branchez le casque, par câble USB 3
+   de préférence.
+2. Dans Link, Paramètres, Général : choisissez Meta Horizon Link comme moteur
+   d'exécution OpenXR.
+3. Ouvrez Link dans le casque.
+4. Sur le PC, double-cliquez sur LANCER-EN-VR.bat.
+5. Asseyez-vous, mettez le casque et appuyez sur Y pour recentrer la vue.
+
+Dans les menus, visez avec la manette droite et appuyez sur la gâchette.
+Le bouton B revient en arrière.
+Arrêtez-vous à la première gêne : insister la fait durer.
+
+
+L'ESSAI, 30 MINUTES ENVIRON
+
+Notez vos réponses dans COMPTE-RENDU.txt au fur et à mesure.
+
+1. Vol guidé, Annecy
+   Sur la carte, cliquez sur Annecy, puis sur le décollage de Planfait.
+   Sur la page du site, mettez "Vol guide" sur OUI, puis cliquez sur
+   "ALLER AU DECOLLAGE".
+   Suivez les consignes affichées jusqu'à l'atterrissage à Perroix.
+
+2. Votre avis
+   Tab ouvre le menu de vol. Choisissez "Donner mon avis (1 minute)".
+
+3. Revoir le vol
+   Dans le même menu, choisissez "Revoir le dernier vol". Le jeu refait votre
+   vol à l'identique. Laissez-le aller au bout : il doit afficher "IDENTIQUE".
+
+4. Changer de site
+   Revenez au menu principal depuis le menu de vol. Choisissez La Romanière et
+   volez comme vous voulez, avec ou sans guide.
+
+5. En casque, si vous en avez un, refaites les étapes 1 à 3. Arrêtez-vous dès
+   que vous vous sentez mal, et notez-le.
+
+
+COMMANDES AU CLAVIER
+
+  I (maintenir)          gonfler la voile
+  Espace                 courir au décollage, accélérer en vol
+  Q et E                 frein gauche et frein droit
+  S                      les deux freins, pour se poser
+  Flèches gauche/droite  se pencher dans la sellette
+  X                      vue du pilote ou vue extérieure
+  Pg Suiv                replier les oreilles, puis les rouvrir
+  Tab                    menu, avec toutes les commandes
+
+Les lettres sont celles marquées sur les touches.
+
+
+NOUS ENVOYER LE RÉSULTAT
+
+Envoyez COMPTE-RENDU.txt et le dossier :
+
+  WindSimUE\Saved\WindSim\feedback
+
+Il contient votre avis et la trace du vol : commandes, vent et position dans le
+jeu. Il ne contient ni votre nom, ni celui de l'ordinateur, sauf si vous les
+écrivez vous-même. Le jeu n'envoie rien tout seul.
+
+Si le jeu plante, ajoutez le dossier WindSimUE\Saved\Crashes et le fichier
+WindSimUE\Saved\Logs\WindSimUE.log. Ces deux-là peuvent contenir le nom de votre
+compte Windows et de votre ordinateur.
+
+
+DÉSINSTALLER
+
+Supprimez le dossier.

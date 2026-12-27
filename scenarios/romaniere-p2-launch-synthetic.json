@@ -1,0 +1,75 @@
+{
+  "schema_version": 0,
+  "id": "romaniere-p2-launch-synthetic",
+  "description": "P2 ground launch from synthetic Barres Rouges (FFVL 1875) with synthetic southerly ridge wind: inflation, ground handling, liftoff, flight, and touchdown for CI verification.",
+  "sport_id": "paragliding",
+  "start_mode": "ground_launch",
+  "site": {
+    "id": "romaniere-synthetic",
+    "manifest": "tests/fixtures/sites/romaniere-synthetic/manifest.json"
+  },
+  "equipment": {
+    "id": "generic-en-b-p0",
+    "file": "equipment/paragliding/generic-en-b-p0.json",
+    "pilot_harness_mass_kg": 85.0
+  },
+  "simulation": {
+    "tick_rate_hz": 1000,
+    "integrator": "rk4",
+    "duration_s": 120.0,
+    "stop_on_touchdown": true,
+    "seed": 20261220
+  },
+  "atmosphere": {
+    "model": "isa",
+    "temperature_offset_c": 0.0
+  },
+  "wind": {
+    "type": "synthetic_ridge",
+    "generator": "synthetic",
+    "from_deg": 180.0,
+    "speed_ms": 6.0,
+    "ref_height_agl_m": 10.0,
+    "stability": "neutral",
+    "estimate": true
+  },
+  "initial_state": {
+    "frame": "site_enu_m",
+    "position_m": [0.0, 0.0, 251.0],
+    "heading_deg": 180.0,
+    "pitch_deg": 0.0,
+    "roll_deg": 0.0
+  },
+  "commands": [
+    {
+      "time_s": 0.0,
+      "brake_left": 0.0,
+      "brake_right": 0.0,
+      "weight_shift": 0.0,
+      "speed_bar": 0.0,
+      "riser_a": 1.0,
+      "run_throttle": 0.25,
+      "ground_yaw_rate": 0.0
+    },
+    {
+      "time_s": 2.0,
+      "brake_left": 0.15,
+      "brake_right": 0.15,
+      "weight_shift": 0.0,
+      "speed_bar": 0.0,
+      "riser_a": 0.0,
+      "run_throttle": 0.9,
+      "ground_yaw_rate": 0.0
+    },
+    {
+      "time_s": 5.0,
+      "brake_left": 0.0,
+      "brake_right": 0.0,
+      "weight_shift": 0.0,
+      "speed_bar": 0.7,
+      "riser_a": 0.0,
+      "run_throttle": 0.0,
+      "ground_yaw_rate": 0.0
+    }
+  ]
+}

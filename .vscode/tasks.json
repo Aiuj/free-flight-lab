@@ -1,0 +1,98 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Launch WindSimUE (Desktop, No VR)",
+      "type": "shell",
+      "command": "${workspaceFolder}/build/packages/Windows/WindSimUE.exe",
+      "args": [
+        "-windowed",
+        "-ResX=1600",
+        "-ResY=900",
+        "-nohmd",
+        "-log"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/build/packages/Windows"
+      },
+      "presentation": {
+        "reveal": "silent"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Launch WindSimUE (VR — Quest 3 / OpenXR)",
+      "type": "shell",
+      "command": "${workspaceFolder}/build/packages/Windows/WindSimUE.exe",
+      "args": [
+        "-vr",
+        "-log"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/build/packages/Windows"
+      },
+      "presentation": {
+        "reveal": "silent"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Unreal: Build Editor",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/scripts/unreal.ps1",
+        "build"
+      ],
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Unreal: Package Win64 Development",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/scripts/unreal.ps1",
+        "package"
+      ],
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Demo: Run Phase 0 Python Demo",
+      "type": "shell",
+      "command": "uv",
+      "args": [
+        "run",
+        "python",
+        "-m",
+        "tools.analysis.demo",
+        "--out",
+        "build/demo"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "CI: Run Full Local CI",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/scripts/ci.ps1"
+      ],
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}

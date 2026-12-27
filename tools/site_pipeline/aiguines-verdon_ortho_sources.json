@@ -1,0 +1,1040 @@
+{
+  "schema_version": 0,
+  "site_id": "aiguines-verdon",
+  "dataset": "IGN BD ORTHO 20 cm (RGB)",
+  "edition": "Geoplateforme WMS-R ORTHOPHOTOS (live)",
+  "layer": "ORTHOIMAGERY.ORTHOPHOTOS",
+  "source_url": "https://data.geopf.fr/wms-r/wms",
+  "crs": "EPSG:2154",
+  "resolution_m": 0.2,
+  "format": "image/jpeg",
+  "licence": "Licence Ouverte v2.0 (Etalab) \u2014 IGN BD ORTHO 20 cm",
+  "attribution": "IGN \u2014 BD ORTHO\u00ae (20 cm, Licence Ouverte v2.0)",
+  "acquired_utc": "2026-12-24T16:54:09Z",
+  "files": [
+    {
+      "name": "bdortho_20cm_l93_958800_6300800.jpg",
+      "tx": 0,
+      "ty": 0,
+      "bbox_epsg2154": [
+        958800,
+        6300800,
+        959600,
+        6301600
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3022405,
+      "sha256": "b0920c9cdc5f5f516493304f97c5cdd5ddf9229afc8096db765dfa8938d01f1f"
+    },
+    {
+      "name": "bdortho_20cm_l93_959600_6300800.jpg",
+      "tx": 1,
+      "ty": 0,
+      "bbox_epsg2154": [
+        959600,
+        6300800,
+        960400,
+        6301600
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3132487,
+      "sha256": "653bff813f1e823a918bdffb651e6baabdbeff7486a8005f56536b1fa4df1e51"
+    },
+    {
+      "name": "bdortho_20cm_l93_960400_6300800.jpg",
+      "tx": 2,
+      "ty": 0,
+      "bbox_epsg2154": [
+        960400,
+        6300800,
+        961200,
+        6301600
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3288069,
+      "sha256": "2663ac8a12f56badde9a42c8e0fa3ab797593862b995aac81bec110172dd6485"
+    },
+    {
+      "name": "bdortho_20cm_l93_961200_6300800.jpg",
+      "tx": 3,
+      "ty": 0,
+      "bbox_epsg2154": [
+        961200,
+        6300800,
+        962000,
+        6301600
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3202676,
+      "sha256": "d8e05f4ad877a43d17b0ffcef69ae29026ee532c284eef3924ba0e90aa1db3a2"
+    },
+    {
+      "name": "bdortho_20cm_l93_962000_6300800.jpg",
+      "tx": 4,
+      "ty": 0,
+      "bbox_epsg2154": [
+        962000,
+        6300800,
+        962800,
+        6301600
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3227457,
+      "sha256": "846f07e8721617cbb5ab05305e1ac9930e1195406d1e92457a23fe3cb9d142f9"
+    },
+    {
+      "name": "bdortho_20cm_l93_962800_6300800.jpg",
+      "tx": 5,
+      "ty": 0,
+      "bbox_epsg2154": [
+        962800,
+        6300800,
+        963600,
+        6301600
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3026506,
+      "sha256": "af14023422eaecd4420a5bdc89a241f06549bf93e406eeba90d4bf68a9b37a69"
+    },
+    {
+      "name": "bdortho_20cm_l93_963600_6300800.jpg",
+      "tx": 6,
+      "ty": 0,
+      "bbox_epsg2154": [
+        963600,
+        6300800,
+        964400,
+        6301600
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3363947,
+      "sha256": "38fb2526a571fc65ebc8ba4954fd9a274d5dd7fcce608dd2373f7d0175260be8"
+    },
+    {
+      "name": "bdortho_20cm_l93_964400_6300800.jpg",
+      "tx": 7,
+      "ty": 0,
+      "bbox_epsg2154": [
+        964400,
+        6300800,
+        965200,
+        6301600
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3182580,
+      "sha256": "dd998ba46653fb91bf9ebe945a5a7374e643daf2c77f7416838151c178fd3a65"
+    },
+    {
+      "name": "bdortho_20cm_l93_958800_6301600.jpg",
+      "tx": 0,
+      "ty": 1,
+      "bbox_epsg2154": [
+        958800,
+        6301600,
+        959600,
+        6302400
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2952713,
+      "sha256": "e85fd00f3a34071410cf4fcdc5aa39cbe0da4843d8dae356a9e1534fa6f57829"
+    },
+    {
+      "name": "bdortho_20cm_l93_959600_6301600.jpg",
+      "tx": 1,
+      "ty": 1,
+      "bbox_epsg2154": [
+        959600,
+        6301600,
+        960400,
+        6302400
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3240805,
+      "sha256": "2a73416a3aa16b06b84dcbfe5db39ba31337ead30249e3fa1b7d179d92ab3b5b"
+    },
+    {
+      "name": "bdortho_20cm_l93_960400_6301600.jpg",
+      "tx": 2,
+      "ty": 1,
+      "bbox_epsg2154": [
+        960400,
+        6301600,
+        961200,
+        6302400
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3255049,
+      "sha256": "2c9c9d55a723248baed0cfa286fc552488d73f06609d1d177783081dc62cd18c"
+    },
+    {
+      "name": "bdortho_20cm_l93_961200_6301600.jpg",
+      "tx": 3,
+      "ty": 1,
+      "bbox_epsg2154": [
+        961200,
+        6301600,
+        962000,
+        6302400
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3066475,
+      "sha256": "a4a31729f8164b5faf43476dc3fffaa1052e7553de25316f683fea561f97725d"
+    },
+    {
+      "name": "bdortho_20cm_l93_962000_6301600.jpg",
+      "tx": 4,
+      "ty": 1,
+      "bbox_epsg2154": [
+        962000,
+        6301600,
+        962800,
+        6302400
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3116870,
+      "sha256": "96031a064a3bfdf83d01ed5928a44814bb494ae963dd172ea270be0b88484036"
+    },
+    {
+      "name": "bdortho_20cm_l93_962800_6301600.jpg",
+      "tx": 5,
+      "ty": 1,
+      "bbox_epsg2154": [
+        962800,
+        6301600,
+        963600,
+        6302400
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2742857,
+      "sha256": "ab8c6cc611265614df6eb68ffce0e23b4cdb6a4431030e846377d622ef8bc08f"
+    },
+    {
+      "name": "bdortho_20cm_l93_963600_6301600.jpg",
+      "tx": 6,
+      "ty": 1,
+      "bbox_epsg2154": [
+        963600,
+        6301600,
+        964400,
+        6302400
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3392419,
+      "sha256": "2570c5b1bfba7dd69c382fe6e991b31eb4925dd01419b9e961e0cc90d3e33f95"
+    },
+    {
+      "name": "bdortho_20cm_l93_964400_6301600.jpg",
+      "tx": 7,
+      "ty": 1,
+      "bbox_epsg2154": [
+        964400,
+        6301600,
+        965200,
+        6302400
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2827708,
+      "sha256": "4b95e25e38ad323986bb192aa134851585fb1b47e88b3eed92356f475dab812b"
+    },
+    {
+      "name": "bdortho_20cm_l93_958800_6302400.jpg",
+      "tx": 0,
+      "ty": 2,
+      "bbox_epsg2154": [
+        958800,
+        6302400,
+        959600,
+        6303200
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3118080,
+      "sha256": "9947680b983a001cacc460c5b7d2d10021faac7b4ffc148241bedf59b54edbb4"
+    },
+    {
+      "name": "bdortho_20cm_l93_959600_6302400.jpg",
+      "tx": 1,
+      "ty": 2,
+      "bbox_epsg2154": [
+        959600,
+        6302400,
+        960400,
+        6303200
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3010294,
+      "sha256": "b78eb78dab66343d2a425fb6b3777e07a581450ce1637b9f4e4bfb511703fffe"
+    },
+    {
+      "name": "bdortho_20cm_l93_960400_6302400.jpg",
+      "tx": 2,
+      "ty": 2,
+      "bbox_epsg2154": [
+        960400,
+        6302400,
+        961200,
+        6303200
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2947411,
+      "sha256": "6d0a2b1eea053e0253b1142debfe059581e25b8fa4fe9ff40cdfb79947cdd506"
+    },
+    {
+      "name": "bdortho_20cm_l93_961200_6302400.jpg",
+      "tx": 3,
+      "ty": 2,
+      "bbox_epsg2154": [
+        961200,
+        6302400,
+        962000,
+        6303200
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2914708,
+      "sha256": "19b6c4d16c8eee44d820a4ce74f754e40f66c1b4c5c6b0b28b62e3e0a27e41a7"
+    },
+    {
+      "name": "bdortho_20cm_l93_962000_6302400.jpg",
+      "tx": 4,
+      "ty": 2,
+      "bbox_epsg2154": [
+        962000,
+        6302400,
+        962800,
+        6303200
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3156746,
+      "sha256": "4466477bc739713d0c58ace1ac22b5aaa87f22cb2985bf11fb20e5e78fc2fe64"
+    },
+    {
+      "name": "bdortho_20cm_l93_962800_6302400.jpg",
+      "tx": 5,
+      "ty": 2,
+      "bbox_epsg2154": [
+        962800,
+        6302400,
+        963600,
+        6303200
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2663208,
+      "sha256": "0e86b97c24ec740c6b0bc47b97490243ed556c60c37bf60aeb625611d3b3e9e2"
+    },
+    {
+      "name": "bdortho_20cm_l93_963600_6302400.jpg",
+      "tx": 6,
+      "ty": 2,
+      "bbox_epsg2154": [
+        963600,
+        6302400,
+        964400,
+        6303200
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2777593,
+      "sha256": "023d8ef082bd3f6eed40788092818720a6e61c8c034119fbebc0eb69c7f77df1"
+    },
+    {
+      "name": "bdortho_20cm_l93_964400_6302400.jpg",
+      "tx": 7,
+      "ty": 2,
+      "bbox_epsg2154": [
+        964400,
+        6302400,
+        965200,
+        6303200
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2808336,
+      "sha256": "18e154fdd5e5679606124edd73760a0d58d24c97dc24b883553a5703aeb0078d"
+    },
+    {
+      "name": "bdortho_20cm_l93_958800_6303200.jpg",
+      "tx": 0,
+      "ty": 3,
+      "bbox_epsg2154": [
+        958800,
+        6303200,
+        959600,
+        6304000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2954941,
+      "sha256": "d945792f97fead55edf829fc4181c7ffad9e62d221c3e05de71829e5da8002bf"
+    },
+    {
+      "name": "bdortho_20cm_l93_959600_6303200.jpg",
+      "tx": 1,
+      "ty": 3,
+      "bbox_epsg2154": [
+        959600,
+        6303200,
+        960400,
+        6304000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2775812,
+      "sha256": "a754b75aba21dba8f4b4fe5470255baae8ea027a953104295ba1f14e561f125c"
+    },
+    {
+      "name": "bdortho_20cm_l93_960400_6303200.jpg",
+      "tx": 2,
+      "ty": 3,
+      "bbox_epsg2154": [
+        960400,
+        6303200,
+        961200,
+        6304000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3077733,
+      "sha256": "5b5b051221dcfd091dad9a2e9752f86b698658651defab1b61499cd345805fc2"
+    },
+    {
+      "name": "bdortho_20cm_l93_961200_6303200.jpg",
+      "tx": 3,
+      "ty": 3,
+      "bbox_epsg2154": [
+        961200,
+        6303200,
+        962000,
+        6304000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3197046,
+      "sha256": "0c6fbb842f958ecbc03011f95acf6ca3d6abc4954c57605152045bac6043acbb"
+    },
+    {
+      "name": "bdortho_20cm_l93_962000_6303200.jpg",
+      "tx": 4,
+      "ty": 3,
+      "bbox_epsg2154": [
+        962000,
+        6303200,
+        962800,
+        6304000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2957780,
+      "sha256": "b8b132cc84fe42375296c942886d6e9e25aa253e3fa62680655e43fc7f2a7d3c"
+    },
+    {
+      "name": "bdortho_20cm_l93_962800_6303200.jpg",
+      "tx": 5,
+      "ty": 3,
+      "bbox_epsg2154": [
+        962800,
+        6303200,
+        963600,
+        6304000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3059787,
+      "sha256": "d6b5cd32af0ffe00ed02983799b37c6fa0fa696a1c3ce4c940b32f0e6714bca2"
+    },
+    {
+      "name": "bdortho_20cm_l93_963600_6303200.jpg",
+      "tx": 6,
+      "ty": 3,
+      "bbox_epsg2154": [
+        963600,
+        6303200,
+        964400,
+        6304000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2770619,
+      "sha256": "238a73f6908ea2844adeb95324b6a2386dd08f6e12afab2d28c324c5cd6a945e"
+    },
+    {
+      "name": "bdortho_20cm_l93_964400_6303200.jpg",
+      "tx": 7,
+      "ty": 3,
+      "bbox_epsg2154": [
+        964400,
+        6303200,
+        965200,
+        6304000
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2083861,
+      "sha256": "8cbd1e95c8cd5de1248dd99997f0dc07ba7b76accd3b0e167ea288ff2eb1ade8"
+    },
+    {
+      "name": "bdortho_20cm_l93_958800_6304000.jpg",
+      "tx": 0,
+      "ty": 4,
+      "bbox_epsg2154": [
+        958800,
+        6304000,
+        959600,
+        6304800
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 1566593,
+      "sha256": "7a8ce22767e2239af9f4f2eeeedf836aa0d8346571531c4c4091f489cb28533f"
+    },
+    {
+      "name": "bdortho_20cm_l93_959600_6304000.jpg",
+      "tx": 1,
+      "ty": 4,
+      "bbox_epsg2154": [
+        959600,
+        6304000,
+        960400,
+        6304800
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3080513,
+      "sha256": "43b444d8da739e63649a47f6a8db7bbc219ede659d9d7735f2d3030778d742bb"
+    },
+    {
+      "name": "bdortho_20cm_l93_960400_6304000.jpg",
+      "tx": 2,
+      "ty": 4,
+      "bbox_epsg2154": [
+        960400,
+        6304000,
+        961200,
+        6304800
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3127505,
+      "sha256": "cc78bc087ddcdeb77513b85f26c016e86a9f86b1582c36dd8d51aebf90426152"
+    },
+    {
+      "name": "bdortho_20cm_l93_961200_6304000.jpg",
+      "tx": 3,
+      "ty": 4,
+      "bbox_epsg2154": [
+        961200,
+        6304000,
+        962000,
+        6304800
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 3017080,
+      "sha256": "8d8a189a39edfbab7892d39d3f2476e9826915a00a133f828375b43cb9a2dc97"
+    },
+    {
+      "name": "bdortho_20cm_l93_962000_6304000.jpg",
+      "tx": 4,
+      "ty": 4,
+      "bbox_epsg2154": [
+        962000,
+        6304000,
+        962800,
+        6304800
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2711061,
+      "sha256": "46426391388cfc1d5627ad6a07e22cebd7b537ff56f279e902f82b5bd631a9ec"
+    },
+    {
+      "name": "bdortho_20cm_l93_962800_6304000.jpg",
+      "tx": 5,
+      "ty": 4,
+      "bbox_epsg2154": [
+        962800,
+        6304000,
+        963600,
+        6304800
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 1714742,
+      "sha256": "f391ccf07a872b069ec5128334a852f4a0b6835f913bb3c2255487c191163d5a"
+    },
+    {
+      "name": "bdortho_20cm_l93_963600_6304000.jpg",
+      "tx": 6,
+      "ty": 4,
+      "bbox_epsg2154": [
+        963600,
+        6304000,
+        964400,
+        6304800
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2271544,
+      "sha256": "1b2cef7326ade5e6870d09fcb0d582969993e51649532f3dd2c319ef38e034ee"
+    },
+    {
+      "name": "bdortho_20cm_l93_964400_6304000.jpg",
+      "tx": 7,
+      "ty": 4,
+      "bbox_epsg2154": [
+        964400,
+        6304000,
+        965200,
+        6304800
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2305142,
+      "sha256": "b546ae795a6b51a62d80469aebb39b0e4cdc35a40ad7960f73544f0536a88df5"
+    },
+    {
+      "name": "bdortho_20cm_l93_958800_6304800.jpg",
+      "tx": 0,
+      "ty": 5,
+      "bbox_epsg2154": [
+        958800,
+        6304800,
+        959600,
+        6305600
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 433750,
+      "sha256": "b6ff32f66f5a057594659e11c8e8f7af2323f868ed2640df4659806fff1b3934"
+    },
+    {
+      "name": "bdortho_20cm_l93_959600_6304800.jpg",
+      "tx": 1,
+      "ty": 5,
+      "bbox_epsg2154": [
+        959600,
+        6304800,
+        960400,
+        6305600
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 1460918,
+      "sha256": "5b20c93cd5101d2303eb6057c0d390b697bae78d7f8a89ffdeb27a393cf9646c"
+    },
+    {
+      "name": "bdortho_20cm_l93_960400_6304800.jpg",
+      "tx": 2,
+      "ty": 5,
+      "bbox_epsg2154": [
+        960400,
+        6304800,
+        961200,
+        6305600
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2220897,
+      "sha256": "b3a4db5596d8758f2a2417a5d7842a8d3d10231953fd6559faa76fc66c310335"
+    },
+    {
+      "name": "bdortho_20cm_l93_961200_6304800.jpg",
+      "tx": 3,
+      "ty": 5,
+      "bbox_epsg2154": [
+        961200,
+        6304800,
+        962000,
+        6305600
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2997047,
+      "sha256": "c941cf642f9ba9c424c15b05d46bb4c35300170018f1efa64e64e8d227288c10"
+    },
+    {
+      "name": "bdortho_20cm_l93_962000_6304800.jpg",
+      "tx": 4,
+      "ty": 5,
+      "bbox_epsg2154": [
+        962000,
+        6304800,
+        962800,
+        6305600
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2477639,
+      "sha256": "baea9d49ccc2955aee80771e5b0dc0124b71c1db46d572d64f36819e0474db5d"
+    },
+    {
+      "name": "bdortho_20cm_l93_962800_6304800.jpg",
+      "tx": 5,
+      "ty": 5,
+      "bbox_epsg2154": [
+        962800,
+        6304800,
+        963600,
+        6305600
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 1804736,
+      "sha256": "df882e1427b3e49131f0cb8f1c3fdb34ba0457b3b22fa348a087b22c58091bbb"
+    },
+    {
+      "name": "bdortho_20cm_l93_963600_6304800.jpg",
+      "tx": 6,
+      "ty": 5,
+      "bbox_epsg2154": [
+        963600,
+        6304800,
+        964400,
+        6305600
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2201390,
+      "sha256": "1912cdc2c4d5455eea859bb0945851f09f1d3b21475f8a09c398282cce2d2c5b"
+    },
+    {
+      "name": "bdortho_20cm_l93_964400_6304800.jpg",
+      "tx": 7,
+      "ty": 5,
+      "bbox_epsg2154": [
+        964400,
+        6304800,
+        965200,
+        6305600
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2526712,
+      "sha256": "f0f0dccdcaee84ea9ced9ac3ff982eafe7dec101dcf526c2f6778680ad4fcfe7"
+    },
+    {
+      "name": "bdortho_20cm_l93_958800_6305600.jpg",
+      "tx": 0,
+      "ty": 6,
+      "bbox_epsg2154": [
+        958800,
+        6305600,
+        959600,
+        6306400
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 1390080,
+      "sha256": "6e1ef799def69edca524ef70cfda5a45ca2b2a9aaa0e6e1ba983a5dd4b940df9"
+    },
+    {
+      "name": "bdortho_20cm_l93_959600_6305600.jpg",
+      "tx": 1,
+      "ty": 6,
+      "bbox_epsg2154": [
+        959600,
+        6305600,
+        960400,
+        6306400
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2263777,
+      "sha256": "3d731696dd37426ce6e18b791b0123a7ff57c1f0feaeb8c3cd6e1d09bc0de267"
+    },
+    {
+      "name": "bdortho_20cm_l93_960400_6305600.jpg",
+      "tx": 2,
+      "ty": 6,
+      "bbox_epsg2154": [
+        960400,
+        6305600,
+        961200,
+        6306400
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 1954145,
+      "sha256": "a91a90118b601437a83545981b43643ddefe9fdefa0549ee70a4c712b3d0e3cd"
+    },
+    {
+      "name": "bdortho_20cm_l93_961200_6305600.jpg",
+      "tx": 3,
+      "ty": 6,
+      "bbox_epsg2154": [
+        961200,
+        6305600,
+        962000,
+        6306400
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2258255,
+      "sha256": "e6e6a97a0e574ca6f0c69e4f3ec4f3e51019961458d59e56cdc93d19e0027f71"
+    },
+    {
+      "name": "bdortho_20cm_l93_962000_6305600.jpg",
+      "tx": 4,
+      "ty": 6,
+      "bbox_epsg2154": [
+        962000,
+        6305600,
+        962800,
+        6306400
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2061964,
+      "sha256": "2ab170967b95910b00dc28abb6110d5084612e17a4c3d7410a05b52804493f4d"
+    },
+    {
+      "name": "bdortho_20cm_l93_962800_6305600.jpg",
+      "tx": 5,
+      "ty": 6,
+      "bbox_epsg2154": [
+        962800,
+        6305600,
+        963600,
+        6306400
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2604952,
+      "sha256": "ad7f53a69169ad91eb338e011a95bd90bbcde1e997b4cd8e1a072507ef3e5443"
+    },
+    {
+      "name": "bdortho_20cm_l93_963600_6305600.jpg",
+      "tx": 6,
+      "ty": 6,
+      "bbox_epsg2154": [
+        963600,
+        6305600,
+        964400,
+        6306400
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2397635,
+      "sha256": "eb25ce574ceb0e86600177d967ac1798003ddf1812db45ff1bda8f56c078d88d"
+    },
+    {
+      "name": "bdortho_20cm_l93_964400_6305600.jpg",
+      "tx": 7,
+      "ty": 6,
+      "bbox_epsg2154": [
+        964400,
+        6305600,
+        965200,
+        6306400
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2422247,
+      "sha256": "df2aa0730599c8304b8745a6a27a84a9a20144a1ae6bc5949465bbfc0425f799"
+    },
+    {
+      "name": "bdortho_20cm_l93_958800_6306400.jpg",
+      "tx": 0,
+      "ty": 7,
+      "bbox_epsg2154": [
+        958800,
+        6306400,
+        959600,
+        6307200
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2413096,
+      "sha256": "1f251894c80cdf3a19b5838d75200f4d340b9b4b7baa3d19b132965b5cb6a457"
+    },
+    {
+      "name": "bdortho_20cm_l93_959600_6306400.jpg",
+      "tx": 1,
+      "ty": 7,
+      "bbox_epsg2154": [
+        959600,
+        6306400,
+        960400,
+        6307200
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2833830,
+      "sha256": "585c8e8941796225a52c9fbfdc86ef914dd9e40708fe01545616b1a9d87cddea"
+    },
+    {
+      "name": "bdortho_20cm_l93_960400_6306400.jpg",
+      "tx": 2,
+      "ty": 7,
+      "bbox_epsg2154": [
+        960400,
+        6306400,
+        961200,
+        6307200
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2216389,
+      "sha256": "7e1343cba0309023226d928b340c8bdc61707c42340dd014e342c6bc3ad49bde"
+    },
+    {
+      "name": "bdortho_20cm_l93_961200_6306400.jpg",
+      "tx": 3,
+      "ty": 7,
+      "bbox_epsg2154": [
+        961200,
+        6306400,
+        962000,
+        6307200
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2181118,
+      "sha256": "c45be577d75becb82e1501349d8c4e1206deb833d2b146e671760d1b550312db"
+    },
+    {
+      "name": "bdortho_20cm_l93_962000_6306400.jpg",
+      "tx": 4,
+      "ty": 7,
+      "bbox_epsg2154": [
+        962000,
+        6306400,
+        962800,
+        6307200
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 1638773,
+      "sha256": "04018dd129971d9f7844e8941d876553269064607dbc9b9de4c89c091b4b8f5e"
+    },
+    {
+      "name": "bdortho_20cm_l93_962800_6306400.jpg",
+      "tx": 5,
+      "ty": 7,
+      "bbox_epsg2154": [
+        962800,
+        6306400,
+        963600,
+        6307200
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2220507,
+      "sha256": "b3860314aef0a586e1c50d8652940c23841d96f77ad61d79c3d26cea46155753"
+    },
+    {
+      "name": "bdortho_20cm_l93_963600_6306400.jpg",
+      "tx": 6,
+      "ty": 7,
+      "bbox_epsg2154": [
+        963600,
+        6306400,
+        964400,
+        6307200
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2033733,
+      "sha256": "81fb7e6c4e7edf63b1f948672941a5143a4a1f2081d423d071268117e2b5602c"
+    },
+    {
+      "name": "bdortho_20cm_l93_964400_6306400.jpg",
+      "tx": 7,
+      "ty": 7,
+      "bbox_epsg2154": [
+        964400,
+        6306400,
+        965200,
+        6307200
+      ],
+      "width_px": 4000,
+      "height_px": 4000,
+      "resolution_m": 0.2,
+      "size_bytes": 2081300,
+      "sha256": "733ab8700a32917cf6be38a353d899d0f46d201f16ddd0948abd5d4de1ba1879"
+    }
+  ]
+}

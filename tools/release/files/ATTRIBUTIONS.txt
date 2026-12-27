@@ -1,0 +1,20 @@
+FREE FLIGHT LAB - CREDITS AND LICENCES
+
+This free game uses Unreal® Engine. Unreal® is a trademark or registered
+trademark of Epic Games, Inc. in the United States of America and elsewhere.
+Unreal® Engine, Copyright 1998 - 2026, Epic Games, Inc. All rights reserved.
+The engine, the MetaHuman body of the pilot and the plants from Fab (Megascans)
+stay under the terms of Epic Games. They may not be taken out of this game.
+Notices of the engine's own libraries: NOTICES.txt.
+
+The simulation code is under the Apache License 2.0 (LICENSE.txt). Scenarios,
+equipment sheets and texts are under CC BY 4.0 (LICENSE-DATA.txt).
+
+Data
+- IGN: LiDAR HD, RGE ALTI, BD ORTHO, BD Forêt V2, BD TOPO. Licence Ouverte /
+  Open Licence v2.0 (Etalab). Changed: resampled, merged and recoloured.
+- Ground surfaces: Poly Haven, CC0 1.0.
+- Wind fields computed with WindNinja 4.0.0 (US Forest Service). Estimates.
+
+The wing is generic. It stands for no commercial product. Launch and landing
+positions are estimates and no advice for real flying.

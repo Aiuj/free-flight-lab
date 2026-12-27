@@ -1,0 +1,50 @@
+{
+  "schema_version": 0,
+  "id": "romaniere-glide-still",
+  "description": "P0 airborne start at FFVL launch 1875 over synthetic La Romaniere terrain in still air: 120 s hands-up trim glide towards landing 1876 until touchdown.",
+  "sport_id": "paragliding",
+  "start_mode": "airborne",
+  "site": {
+    "id": "romaniere-synthetic",
+    "manifest": "tests/fixtures/sites/romaniere-synthetic/manifest.json"
+  },
+  "equipment": {
+    "id": "generic-en-b-p0",
+    "file": "equipment/paragliding/generic-en-b-p0.json",
+    "pilot_harness_mass_kg": 85.0
+  },
+  "simulation": {
+    "tick_rate_hz": 1000,
+    "integrator": "rk4",
+    "duration_s": 120.0,
+    "stop_on_touchdown": true,
+    "seed": 20261219
+  },
+  "atmosphere": {
+    "model": "isa",
+    "temperature_offset_c": 0.0
+  },
+  "wind": {
+    "type": "uniform",
+    "from_deg": 0.0,
+    "speed_ms": 0.0
+  },
+  "initial_state": {
+    "frame": "site_enu_m",
+    "position_m": [0.0, 0.0, 261.0],
+    "height_agl_m_note": "Approximately 10 m above FFVL 1875 synthetic launch height (251 m)",
+    "heading_deg": 171.0,
+    "pitch_deg": 0.0,
+    "roll_deg": 0.0,
+    "airspeed_ms": 10.5
+  },
+  "commands": [
+    {
+      "time_s": 0.0,
+      "brake_left": 0.0,
+      "brake_right": 0.0,
+      "weight_shift": 0.0,
+      "speed_bar": 0.0
+    }
+  ]
+}

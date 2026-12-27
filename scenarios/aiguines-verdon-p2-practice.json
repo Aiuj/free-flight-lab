@@ -1,0 +1,69 @@
+{
+  "schema_version": 0,
+  "id": "aiguines-verdon-p2-practice",
+  "description": "Assisted practice towards Galetas. Synthetic 3.5 m/s headwind and constant 0.43 m/s lift above a surface layer with a wind gradient, not measured weather.",
+  "sport_id": "paragliding",
+  "start_mode": "ground_launch",
+  "site": {
+    "id": "aiguines-verdon",
+    "manifest": "sites/aiguines-verdon/manifest.json"
+  },
+  "equipment": {
+    "id": "generic-en-b-p0",
+    "file": "equipment/paragliding/generic-en-b-p0.json",
+    "pilot_harness_mass_kg": 85.0
+  },
+  "simulation": {
+    "tick_rate_hz": 1000,
+    "integrator": "rk4",
+    "duration_s": 240,
+    "stop_on_touchdown": true,
+    "seed": 20261220
+  },
+  "atmosphere": {
+    "model": "isa",
+    "temperature_offset_c": 0.0
+  },
+  "wind": {
+    "type": "uniform",
+    "surface_layer": true,
+    "velocity_enu": [
+      3.288924,
+      1.197071,
+      0.43
+    ]
+  },
+  "initial_state": {
+    "frame": "site_enu_m",
+    "position_m": [
+      446.95,
+      -476.64,
+      1009.46
+    ],
+    "heading_deg": 250.0,
+    "pitch_deg": 0.0,
+    "roll_deg": 0.0
+  },
+  "commands": [
+    {
+      "time_s": 0.0,
+      "brake_left": 0.1,
+      "brake_right": 0.1,
+      "weight_shift": 0.0,
+      "speed_bar": 0,
+      "riser_a": 1.0,
+      "run_throttle": 1,
+      "ground_yaw_rate": 0.0
+    },
+    {
+      "time_s": 6,
+      "brake_left": 0.1,
+      "brake_right": 0.1,
+      "weight_shift": 0.0,
+      "speed_bar": 0.0,
+      "riser_a": 0.0,
+      "run_throttle": 0.0,
+      "ground_yaw_rate": 0.0
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 0,
+  "id": "romaniere-barres-rouges",
+  "name": "La Romaniere - Barres Rouges",
+  "max_plant_height_m": 30.0,
+  "launch": {
+    "name": "La Romaniere - Barres Rouges (FFVL 1875)",
+    "ffvl_id": 1875,
+    "lat_deg": 43.7021,
+    "lon_deg": 4.9854,
+    "elevation_ffvl_m": 251.0,
+    "elevation_syride_m": 260.0,
+    "elevation_note": "FFVL lists 251 m; Syride lists 260 m. Pilot confirmation pending (X1)."
+  },
+  "landing": {
+    "name": "La Romaniere - Atterrissage (FFVL 1876)",
+    "ffvl_id": 1876,
+    "lat_deg": 43.6958,
+    "lon_deg": 4.9867,
+    "elevation_ffvl_m": 109.0
+  },
+  "excluded_ffvl_records": [432, 1159],
+  "sources": {
+    "lidar": "romaniere_lidar_sources.json",
+    "ortho": "romaniere_ortho_sources.json"
+  },
+  "unreal": {
+    "map": "/Game/Maps/P1_Romaniere",
+    "asset_dir": "/Game/Generated/Romaniere"
+  }
+}

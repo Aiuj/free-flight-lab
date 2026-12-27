@@ -1,0 +1,334 @@
+{
+  "schema_version": 0,
+  "id": "aiguines-verdon",
+  "name": "Aiguines - Gorges du Verdon",
+  "region": "Verdon, Provence-Alpes-Cote d'Azur, France",
+  "max_plant_height_m": 35.0,
+  "vegetation": "haute-provence",
+  "centre": {
+    "lat_deg": 43.7842,
+    "lon_deg": 6.2515
+  },
+  "launch": {
+    "name": "Aiguines - Les Vernis (FFVL 13699)",
+    "short_name": "Les Vernis",
+    "ffvl_id": 13699,
+    "lat_deg": 43.77991,
+    "lon_deg": 6.257052,
+    "elevation_ffvl_m": 1008.0,
+    "heading_deg": 250.0,
+    "wind_from_deg": 250.0,
+    "wind_sector_deg": [247.5, 337.5]
+  },
+  "landing": {
+    "name": "Plage du Galetas (FFVL 5179)",
+    "short_name": "Galetas",
+    "ffvl_id": 5179,
+    "lat_deg": 43.798825,
+    "lon_deg": 6.24306,
+    "elevation_ffvl_m": 477.0
+  },
+  "launches": [
+    {
+      "name": "Aiguines - Le Puits (FFVL 1638)",
+      "short_name": "Le Puits",
+      "ffvl_id": 1638,
+      "lat_deg": 43.769638,
+      "lon_deg": 6.253611,
+      "elevation_listed_m": 1090.0,
+      "heading_deg": 230.0,
+      "wind_from_deg": 230.0,
+      "wind_sector_deg": [180.0, 270.0]
+    },
+    {
+      "name": "Montdenier (Moustiers-Sainte-Marie)",
+      "short_name": "Montdenier",
+      "lat_deg": 43.854141,
+      "lon_deg": 6.267131,
+      "elevation_listed_m": 1450.0,
+      "heading_deg": 265.0,
+      "wind_from_deg": 265.0,
+      "wind_sector_deg": [180.0, 315.0]
+    },
+    {
+      "name": "Courchon (FFVL 1208)",
+      "short_name": "Courchon",
+      "ffvl_id": 1208,
+      "lat_deg": 43.843138,
+      "lon_deg": 6.230191,
+      "elevation_listed_m": 904.0,
+      "heading_deg": 245.0,
+      "wind_from_deg": 245.0,
+      "wind_sector_deg": [180.0, 315.0]
+    }
+  ],
+  "landings": [
+    {
+      "name": "La Reine Jeanne (FFVL 1206)",
+      "short_name": "Reine Jeanne",
+      "ffvl_id": 1206,
+      "lat_deg": 43.831659,
+      "lon_deg": 6.218793,
+      "elevation_listed_m": 520.0
+    },
+    {
+      "name": "Pente ecole de Vincel",
+      "short_name": "Vincel",
+      "lat_deg": 43.85316,
+      "lon_deg": 6.24781,
+      "elevation_listed_m": 1000.0
+    }
+  ],
+  "far": {
+    "blocks_west": 1,
+    "blocks_east": 2,
+    "blocks_south": 1,
+    "blocks_north": 2,
+    "lake": "Lac de Sainte-Croix",
+    "lake_arm": "SURF_EAU0000000358892709",
+    "bridge": "CONSLINE0000000037448294",
+    "campsite": "SURFACTI0000000212435018"
+  },
+  "thermal_top_m": 3000.0,
+  "thermal_places": [
+    {
+      "id": "montdenier",
+      "name": "Montdenier - face du decollage",
+      "east_m": 1120.0,
+      "north_m": 7740.0,
+      "snap_m": 40.0
+    },
+    {
+      "id": "belle-pierre",
+      "name": "Belle Pierre",
+      "east_m": 560.0,
+      "north_m": 8200.0,
+      "snap_m": 250.0
+    },
+    {
+      "id": "collet-quinson",
+      "name": "Collet de Quinson",
+      "east_m": -1680.0,
+      "north_m": 7690.0,
+      "snap_m": 250.0
+    },
+    {
+      "id": "courchon",
+      "name": "Falaises de Courchon",
+      "east_m": -1710.0,
+      "north_m": 6590.0,
+      "snap_m": 150.0
+    },
+    {
+      "id": "ourbes",
+      "name": "L'Ourbes",
+      "east_m": 570.0,
+      "north_m": 4710.0,
+      "snap_m": 250.0
+    },
+    {
+      "id": "pavillon",
+      "name": "Le Pavillon",
+      "east_m": 3070.0,
+      "north_m": 6740.0,
+      "snap_m": 300.0
+    },
+    {
+      "id": "chiran",
+      "name": "Le Chiran",
+      "east_m": 5570.0,
+      "north_m": 9440.0,
+      "snap_m": 350.0
+    },
+    {
+      "id": "grand-mourre",
+      "name": "Le Grand Mourre",
+      "east_m": 7220.0,
+      "north_m": 8240.0,
+      "snap_m": 300.0
+    },
+    {
+      "id": "mourre-de-chanier",
+      "name": "Mourre de Chanier",
+      "east_m": 8320.0,
+      "north_m": 6540.0,
+      "snap_m": 300.0
+    },
+    {
+      "id": "saint-jurs",
+      "name": "Sommet du Montdenier",
+      "east_m": 670.0,
+      "north_m": 12740.0,
+      "snap_m": 350.0
+    },
+    {
+      "id": "castillon",
+      "name": "Le Castillon",
+      "east_m": -3320.0,
+      "north_m": 10390.0,
+      "snap_m": 300.0
+    },
+    {
+      "id": "plein-voir",
+      "name": "Plein Voir",
+      "east_m": 1420.0,
+      "north_m": 2740.0,
+      "snap_m": 250.0
+    },
+    {
+      "id": "illoire",
+      "name": "Falaises d'Illoire",
+      "east_m": 370.0,
+      "north_m": -500.0,
+      "snap_m": 40.0
+    },
+    {
+      "id": "puits",
+      "name": "Aiguines - Le Puits",
+      "east_m": 40.0,
+      "north_m": -1600.0,
+      "snap_m": 40.0
+    },
+    {
+      "id": "petit-marges",
+      "name": "Le Petit Marges",
+      "east_m": 1670.0,
+      "north_m": -2610.0,
+      "snap_m": 250.0
+    },
+    {
+      "id": "grand-marges",
+      "name": "Le Grand Marges",
+      "east_m": 2570.0,
+      "north_m": -2790.0,
+      "snap_m": 250.0
+    },
+    {
+      "id": "barbin",
+      "name": "Cime de Barbin",
+      "east_m": 5320.0,
+      "north_m": -160.0,
+      "snap_m": 300.0
+    },
+    {
+      "id": "barris",
+      "name": "Les Barris",
+      "east_m": 7920.0,
+      "north_m": 1440.0,
+      "snap_m": 300.0
+    }
+  ],
+  "open_fields": [
+    {
+      "name": "Plaine de Moustiers",
+      "east_m": -2680.0,
+      "north_m": 5470.0
+    },
+    {
+      "name": "Venascle",
+      "east_m": 100.0,
+      "north_m": 6510.0
+    },
+    {
+      "name": "La Palud",
+      "east_m": 7580.0,
+      "north_m": -310.0
+    },
+    {
+      "name": "Chateauneuf",
+      "east_m": 6800.0,
+      "north_m": 5070.0
+    },
+    {
+      "name": "Les Salles",
+      "east_m": -2100.0,
+      "north_m": 50.0
+    },
+    {
+      "name": "Aiguines",
+      "east_m": -1420.0,
+      "north_m": -510.0
+    },
+    {
+      "name": "Saint-Jurs",
+      "east_m": -4940.0,
+      "north_m": 12910.0
+    },
+    {
+      "name": "Pres de Chateauneuf",
+      "east_m": 5900.0,
+      "north_m": 5470.0
+    }
+  ],
+  "routes": [
+    {
+      "id": "entree-des-gorges",
+      "name": "L'entree des gorges",
+      "landing": "Galetas",
+      "description": "Les falaises d'Illoire, puis Plein Voir par-dessus le Verdon. Reglementation reelle non verifiee.",
+      "turnpoints": [
+        {
+          "name": "Falaises d'Illoire",
+          "thermal": "illoire",
+          "radius_m": 300.0
+        },
+        {
+          "name": "Plein Voir",
+          "thermal": "plein-voir",
+          "radius_m": 300.0
+        }
+      ]
+    },
+    {
+      "id": "grand-canyon",
+      "name": "Le grand canyon",
+      "landing": "Galetas",
+      "description": "Rive gauche par les Marges, traversee du canyon vers Barbin, retour par Plein Voir. Reglementation reelle non verifiee.",
+      "turnpoints": [
+        {
+          "name": "Le Petit Marges",
+          "thermal": "petit-marges",
+          "radius_m": 300.0
+        },
+        {
+          "name": "Le Grand Marges",
+          "thermal": "grand-marges",
+          "radius_m": 300.0
+        },
+        {
+          "name": "Cime de Barbin",
+          "thermal": "barbin",
+          "radius_m": 300.0
+        },
+        {
+          "name": "Plein Voir",
+          "thermal": "plein-voir",
+          "radius_m": 300.0
+        }
+      ]
+    },
+    {
+      "id": "aiguines-moustiers",
+      "name": "D'Aiguines a Moustiers",
+      "landing": "Reine Jeanne",
+      "description": "Par-dessus l'entree des gorges, puis l'Ourbes et la plaine de Moustiers.",
+      "turnpoints": [
+        {
+          "name": "Falaises d'Illoire",
+          "thermal": "illoire",
+          "radius_m": 300.0
+        },
+        {
+          "name": "Plein Voir",
+          "thermal": "plein-voir",
+          "radius_m": 300.0
+        },
+        {
+          "name": "L'Ourbes",
+          "thermal": "ourbes",
+          "radius_m": 300.0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+name: Flight Feel / Handling Report
+description: Share pilot feedback on flight physics, wing handling, aerology, or VR comfort.
+title: "[Feel] "
+labels: ["feedback", "flight-feel"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for flying Free Flight Lab! Your feedback helps calibrate the simulator.
+        Remember: this is a game/simulator (*estimates*), not flight training.
+  - type: input
+    id: release
+    attributes:
+      label: Release / build version
+      placeholder: e.g. v0.1.0-alpha (or commit hash)
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - PCVR (Quest 3 / OpenXR)
+        - Flat screen (gamepad / keyboard)
+        - Headless CLI
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Site, wing, and weather preset
+      placeholder: e.g. La Romanière, default generic wing, ridge preset
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: GPU & headset (if VR)
+      placeholder: e.g. RTX 4070, Meta Quest 3 via Link (72 Hz)
+  - type: textarea
+    id: good
+    attributes:
+      label: What felt realistic or good?
+    validations:
+      required: false
+  - type: textarea
+    id: off
+    attributes:
+      label: What felt wrong or surprising?
+      description: Mention phase of flight (inflation, launch, ridge pass, thermal, turn, landing), brake/weight-shift response, or VR comfort.
+    validations:
+      required: true
+  - type: input
+    id: experience
+    attributes:
+      label: Your flying experience (optional)
+      placeholder: e.g. EN-B pilot, ~200 h, local at La Romanière

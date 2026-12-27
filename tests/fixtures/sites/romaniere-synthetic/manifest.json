@@ -1,0 +1,87 @@
+{
+  "schema_version": 0,
+  "id": "romaniere-synthetic",
+  "version": "0.1.0",
+  "generator": "synthetic",
+  "origin": {
+    "lat_deg": 43.7021,
+    "lon_deg": 4.9854,
+    "height_m": 0.0
+  },
+  "frame": {
+    "horizontal": "+proj=tmerc +lat_0=43.70210000 +lon_0=4.98540000 +k=1 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs",
+    "vertical_datum": "EPSG:5720 (NGF-IGN69)",
+    "axes": "x east, y north, z up",
+    "units": "m"
+  },
+  "bounds_m": {
+    "x_min": -1200.0,
+    "x_max": 1200.0,
+    "y_min": -1200.0,
+    "y_max": 1200.0
+  },
+  "layers": {
+    "terrain": {
+      "format": "heightmap-u16-tiles",
+      "cell_size_m": 10.0,
+      "height_scale_m": 0.01,
+      "height_offset_m": 0.0,
+      "row_order": "north-to-south",
+      "triangle_diagonal": "nw-se",
+      "tiles": [
+        {
+          "file": "terrain/t_0_0.r16",
+          "nx": 121,
+          "ny": 121,
+          "x_min": -1200.0,
+          "x_max": 0.0,
+          "y_min": -1200.0,
+          "y_max": 0.0,
+          "sha256": "f55cd9816c23a9a9ea2909a9e0016646c35923d1b61f6e936099b404636f8a32"
+        },
+        {
+          "file": "terrain/t_1_0.r16",
+          "nx": 121,
+          "ny": 121,
+          "x_min": 0.0,
+          "x_max": 1200.0,
+          "y_min": -1200.0,
+          "y_max": 0.0,
+          "sha256": "9319cca86f7236d7ddaa438c29f50b7808813810a08a8bf62ee4ad43aadf5b4f"
+        },
+        {
+          "file": "terrain/t_0_1.r16",
+          "nx": 121,
+          "ny": 121,
+          "x_min": -1200.0,
+          "x_max": 0.0,
+          "y_min": 0.0,
+          "y_max": 1200.0,
+          "sha256": "47c53fe75933c34c0d42aaaccc0c78293a314d20cdc362f154bb46973f6b8834"
+        },
+        {
+          "file": "terrain/t_1_1.r16",
+          "nx": 121,
+          "ny": 121,
+          "x_min": 0.0,
+          "x_max": 1200.0,
+          "y_min": 0.0,
+          "y_max": 1200.0,
+          "sha256": "b620977081d6bf22148e0afb90bfa55689bc840c3159e3d482a09317cce56f89"
+        }
+      ],
+      "sources": [
+        {
+          "dataset": "Synthetic La Romaniere ridge (analytic P0 CI fixture)",
+          "edition": "synthetic-v0",
+          "licence": "Project internal synthetic fixture",
+          "files": []
+        }
+      ],
+      "resampling": "analytic-direct"
+    }
+  },
+  "sports": {
+    "paragliding": "sports/paragliding/overlay.json"
+  }
+}

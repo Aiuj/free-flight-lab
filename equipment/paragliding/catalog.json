@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "default_glider_id": "light-en-b-24",
+  "default_harness_id": "light-pod-xc",
+  "notes": "Extensible paragliding equipment library. Add new gliders by placing a wing JSON sheet in equipment/paragliding/ and registering it here; add harnesses in equipment/paragliding/harnesses/.",
+  "gliders": [
+    {
+      "id": "light-en-b-24",
+      "display_name": "Voile plume EN-B 24 — Relief",
+      "manufacturer": "Generic",
+      "model": "Light EN-B",
+      "size": "24",
+      "color_scheme": "Relief",
+      "wing_class": "EN-B",
+      "file": "equipment/paragliding/light-en-b-24.json"
+    },
+    {
+      "id": "generic-en-b-24",
+      "display_name": "Voile EN-B 24 — Lagon",
+      "manufacturer": "Generic",
+      "model": "EN-B",
+      "size": "24",
+      "color_scheme": "Lagon",
+      "wing_class": "EN-B",
+      "file": "equipment/paragliding/generic-en-b-24.json"
+    },
+    {
+      "id": "generic-en-b-p0",
+      "display_name": "Generic EN-B P0 — Provence",
+      "manufacturer": "Generic",
+      "model": "EN-B P0",
+      "size": "M",
+      "color_scheme": "Provence",
+      "wing_class": "EN-B",
+      "file": "equipment/paragliding/generic-en-b-p0.json"
+    }
+  ],
+  "harnesses": [
+    {
+      "id": "light-pod-xc",
+      "display_name": "Light Pod XC",
+      "style": "pod",
+      "file": "equipment/paragliding/harnesses/light-pod-xc.json"
+    },
+    {
+      "id": "open-progression",
+      "display_name": "Open Progression",
+      "style": "open",
+      "file": "equipment/paragliding/harnesses/open-progression.json"
+    }
+  ]
+}

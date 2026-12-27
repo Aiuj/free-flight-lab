@@ -1,0 +1,50 @@
+{
+  "schema_version": 0,
+  "site_id": "romaniere-synthetic",
+  "status": "synthetic",
+  "note": "Hand-written test fixture.",
+  "routes": [
+    {
+      "id": "ridge-and-land",
+      "name": "Ridge and land",
+      "level": 1,
+      "description": "Test route: along the slope, then down.",
+      "distance_m": 1000.0,
+      "required_glide": 6.4,
+      "climbs_needed": 0,
+      "wind_sectors_deg": [
+        [
+          120.0,
+          240.0
+        ]
+      ],
+      "status": "synthetic",
+      "turnpoints": [
+        {
+          "name": "Launch",
+          "kind": "start",
+          "east_m": 0.0,
+          "north_m": 0.0,
+          "ground_m": 251.0,
+          "radius_m": 60.0
+        },
+        {
+          "name": "West spur",
+          "kind": "turnpoint",
+          "east_m": -180.0,
+          "north_m": -80.0,
+          "ground_m": 238.4,
+          "radius_m": 80.0
+        },
+        {
+          "name": "Landing",
+          "kind": "goal",
+          "east_m": 104.8,
+          "north_m": -700.0,
+          "ground_m": 109.0,
+          "radius_m": 120.0
+        }
+      ]
+    }
+  ]
+}

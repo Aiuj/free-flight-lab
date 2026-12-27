@@ -1,0 +1,187 @@
+{
+  "schema_version": 0,
+  "site_id": "romaniere-barres-rouges",
+  "dataset": "IGN RGE ALTI 1 m (MNT)",
+  "edition": "Geoservices WMS-R HIGHRES (live)",
+  "layer": "ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES",
+  "source_url": "https://data.geopf.fr/wms-r/wms",
+  "crs": "EPSG:2154",
+  "vertical_datum": "EPSG:5720 (NGF-IGN69)",
+  "licence": "Licence Ouverte v2.0 (Etalab) \u2014 IGN RGE ALTI 1 m",
+  "acquired_utc": "2026-12-19T14:52:02Z",
+  "rasterio_version": "1.5.2",
+  "gdal_version": "3.12.2",
+  "files": [
+    {
+      "name": "rgealti_1m_l93_857000_6288000.tif",
+      "tx": 0,
+      "ty": 0,
+      "bbox_epsg2154": [
+        857000,
+        6288000,
+        859000,
+        6290000
+      ],
+      "width_px": 2000,
+      "height_px": 2000,
+      "size_bytes": 16000514,
+      "sha256": "f651509ec7c1c28e5ac2f52a490f919d35ba222ed92f4f8b5e8d19aa52d9be3a",
+      "elevation_range_m": {
+        "min_m": 57.631,
+        "max_m": 93.047
+      }
+    },
+    {
+      "name": "rgealti_1m_l93_859000_6288000.tif",
+      "tx": 1,
+      "ty": 0,
+      "bbox_epsg2154": [
+        859000,
+        6288000,
+        861000,
+        6290000
+      ],
+      "width_px": 2000,
+      "height_px": 2000,
+      "size_bytes": 16000514,
+      "sha256": "0512968919ad4315cf28cfe9f39b92ef5ea03901eccb47e4dcd192fba40992ae",
+      "elevation_range_m": {
+        "min_m": 62.615,
+        "max_m": 96.029
+      }
+    },
+    {
+      "name": "rgealti_1m_l93_861000_6288000.tif",
+      "tx": 2,
+      "ty": 0,
+      "bbox_epsg2154": [
+        861000,
+        6288000,
+        863000,
+        6290000
+      ],
+      "width_px": 2000,
+      "height_px": 2000,
+      "size_bytes": 16000514,
+      "sha256": "1d4958172900abc2bb54414be20dd6d0c97cf6f8816025ee89cd2f68c16e2465",
+      "elevation_range_m": {
+        "min_m": 71.547,
+        "max_m": 106.029
+      }
+    },
+    {
+      "name": "rgealti_1m_l93_857000_6290000.tif",
+      "tx": 0,
+      "ty": 1,
+      "bbox_epsg2154": [
+        857000,
+        6290000,
+        859000,
+        6292000
+      ],
+      "width_px": 2000,
+      "height_px": 2000,
+      "size_bytes": 16000514,
+      "sha256": "1f8ae166b6d974bcbe98075c0dbabef8f99500e47af86fbfedad7d506b13eb53",
+      "elevation_range_m": {
+        "min_m": 86.548,
+        "max_m": 270.022
+      }
+    },
+    {
+      "name": "rgealti_1m_l93_859000_6290000.tif",
+      "tx": 1,
+      "ty": 1,
+      "bbox_epsg2154": [
+        859000,
+        6290000,
+        861000,
+        6292000
+      ],
+      "width_px": 2000,
+      "height_px": 2000,
+      "size_bytes": 16000514,
+      "sha256": "c126d877d4f72b2cb57401293e713fad6653df931c8a8cc0974400dbb6eeeca2",
+      "elevation_range_m": {
+        "min_m": 84.759,
+        "max_m": 385.883
+      }
+    },
+    {
+      "name": "rgealti_1m_l93_861000_6290000.tif",
+      "tx": 2,
+      "ty": 1,
+      "bbox_epsg2154": [
+        861000,
+        6290000,
+        863000,
+        6292000
+      ],
+      "width_px": 2000,
+      "height_px": 2000,
+      "size_bytes": 16000514,
+      "sha256": "b76ac0bc9a023f27deb2621403060d48373958e1efed1cf06b997bf2063a2d37",
+      "elevation_range_m": {
+        "min_m": 91.455,
+        "max_m": 289.386
+      }
+    },
+    {
+      "name": "rgealti_1m_l93_857000_6292000.tif",
+      "tx": 0,
+      "ty": 2,
+      "bbox_epsg2154": [
+        857000,
+        6292000,
+        859000,
+        6294000
+      ],
+      "width_px": 2000,
+      "height_px": 2000,
+      "size_bytes": 16000514,
+      "sha256": "8843e5cd832c9f80b5b460c4a721982f8268e4f012cf6e513c81b8d128f5284b",
+      "elevation_range_m": {
+        "min_m": 135.746,
+        "max_m": 422.157
+      }
+    },
+    {
+      "name": "rgealti_1m_l93_859000_6292000.tif",
+      "tx": 1,
+      "ty": 2,
+      "bbox_epsg2154": [
+        859000,
+        6292000,
+        861000,
+        6294000
+      ],
+      "width_px": 2000,
+      "height_px": 2000,
+      "size_bytes": 16000514,
+      "sha256": "0288553f52b41ab7271e4ecceddc765ea3d0300b4074878e628260b8f6922cf3",
+      "elevation_range_m": {
+        "min_m": 164.463,
+        "max_m": 493.146
+      }
+    },
+    {
+      "name": "rgealti_1m_l93_861000_6292000.tif",
+      "tx": 2,
+      "ty": 2,
+      "bbox_epsg2154": [
+        861000,
+        6292000,
+        863000,
+        6294000
+      ],
+      "width_px": 2000,
+      "height_px": 2000,
+      "size_bytes": 16000514,
+      "sha256": "88da6bea0475e1f2ffb387c6cd577149cd29ea01e804dabfc30012b2f9b79aa5",
+      "elevation_range_m": {
+        "min_m": 126.322,
+        "max_m": 306.14
+      }
+    }
+  ]
+}
