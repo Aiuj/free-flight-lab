@@ -19,17 +19,8 @@ thermiques portent une voile. NE VOUS Y FIEZ JAMAIS POUR VOLER SUR UN VRAI SITE.
 
 INSTALLER
 
-Avec le programme d'installation (FreeFlightLab-...-setup.exe), rien d'autre à
-faire : lancez le jeu depuis le menu Démarrer, "Free Flight Lab", ou
-"Free Flight Lab (casque VR)" pour le casque. Sinon, avec le dossier compressé :
-
-1. Décompressez tout le dossier à un endroit où vous pouvez écrire, par exemple
-   Documents. Pas dans "Program Files".
-2. Double-cliquez sur WindSimUE.exe.
-3. Windows peut afficher "Windows a protégé votre ordinateur", car le programme
-   n'est pas signé. Cliquez sur "Informations complémentaires", puis sur
-   "Exécuter quand même".
-4. Si le pare-feu pose une question, refusez : le jeu n'a pas besoin du réseau.
+Lancez le programme d'installation (FreeFlightLab-...-setup.exe), puis lancez le jeu depuis le menu Démarrer, "Free Flight Lab", ou
+"Free Flight Lab (casque VR)" pour le casque.
 
 Rien d'autre à installer. Il faut Windows 10 ou 11 en 64 bits et une carte
 graphique DirectX 12. Le jeu vise une RTX 4070, mais il n'a été mesuré que sur
@@ -120,8 +111,6 @@ compte Windows et de votre ordinateur.
 
 DÉSINSTALLER
 
-Avec le programme d'installation : Paramètres de Windows, Applications. Vos
+Paramètres de Windows, Applications. Vos
 réglages et vos vols restent dans le dossier
 %LOCALAPPDATA%\Programs\FreeFlightLab\WindSimUE\Saved, à supprimer à la main.
-
-Avec le dossier compressé : supprimez le dossier.

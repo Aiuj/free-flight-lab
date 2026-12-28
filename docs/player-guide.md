@@ -29,9 +29,7 @@ To build it yourself, follow [Building from source](setup/building-from-source.m
 
 ## 3. Install
 
-The game comes as an installer or as a zip. Both hold the same game.
-
-**With the installer** (`FreeFlightLab-<version>-win64-setup.exe`):
+The game comes as an installer, `FreeFlightLab-<version>-win64-setup.exe`.
 
 1. Run it. It asks for no administrator rights, and installs for your Windows account only, in `%LOCALAPPDATA%\Programs\FreeFlightLab`. Keep a folder where you can write.
 2. Windows may say that it protected your PC, because the installer is not signed. If you got it from the releases page, choose **More info**, then **Run anyway**.
@@ -39,16 +37,7 @@ The game comes as an installer or as a zip. Both hold the same game.
 
 To remove it, open **Settings → Apps** in Windows. Your settings and flights stay in `%LOCALAPPDATA%\Programs\FreeFlightLab\WindSimUE\Saved`: delete that folder if you do not want them. To update, run the newer installer over the old one.
 
-**With the zip:**
-
-1. Unzip the whole folder where you can write, for example in *Documents*. Not in *Program Files*.
-2. Nothing else to install.
-3. On the first start, Windows may say that it protected your PC, because the program is not signed. If you got the zip from the releases page, choose **More info**, then **Run anyway**.
-4. If the firewall asks, refuse. The game does not need the network.
-
-To remove the game, delete the folder. Your settings are in it.
-
-Below, paths such as `WindSimUE\Saved` start in the folder of the game.
+Below, paths such as `WindSimUE\Saved` start in the folder of the game, `%LOCALAPPDATA%\Programs\FreeFlightLab`.
 
 ## 4. Play on the screen
 
@@ -156,7 +145,7 @@ Your choices are kept in `WindSimUE\Saved\WindSim\settings.json`. **R** on a men
 | The wing does not rise or falls back | Look at the compass on the page of the site: the wind must come from the front |
 | The game is in the wrong language | In the main menu, change *Langue / Language* |
 | The game starts straight on the launch | In the main menu, set *At start-up* to *Map and menu* |
-| Windows reports a missing file | Unzip the whole folder again. Do not move `WindSimUE.exe` alone |
+| Windows reports a missing file | Run the installer again |
 | The game crashes | Send `WindSimUE\Saved\Logs\WindSimUE.log` and the folder `WindSimUE\Saved\Crashes`. They can contain the name of your Windows account and PC |
 
 ## 10. Tell us what you think
