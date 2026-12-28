@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Intent stated by the owner (2026-12-24). **Apache-2.0** (code) + **CC BY 4.0** (docs/data) added on 2026-12-24. Nothing published yet |
+| Status | Intent stated by the owner (2026-12-24). **Apache-2.0** (code) + **CC BY 4.0** (docs/data) added on 2026-12-24. The repository is public and `v0.1.0-alpha` is a pre-release (seen on 2026-12-28) |
 | Scope | The whole repository, packaged builds, third-party data |
 | Review date | Before the repository is made public |
 
@@ -41,8 +41,8 @@ The licence covers only our own work. Engine code is never included. Datasets ke
 | 5 | Remove the generated `SecurityToken` from `unreal/WindSimUE/Config/DefaultEngine.ini` | **Done** 2026-12-27. The Android file server plugin that generates it is off, so the editor does not write a new one. |
 | 6 | Add `.github/FUNDING.yml` (`buy_me_a_coffee: <username>`) and a README link | Template added (commented); fill in username before publish |
 | 7 | README: what can be built without the owner's machine, and a safety notice (a game, not flight training; not a guide to real routes or conditions) | **Done** (safety notice & pilot section added) |
-| 8 | Check the MetaHuman, Unreal Engine and FFVL coordinate terms for a public repository and free packaged builds | O |
-| 9 | Full review of every tracked file and of the history for private data | A, then O |
+| 8 | Check the MetaHuman, Unreal Engine and FFVL coordinate terms for a public repository and free packaged builds | **Done** 2026-12-28: checked by the owner |
+| 9 | Full review of every tracked file and of the history for private data | **Done** 2026-12-28: checked by the owner |
 
 ## Checked on 2026-12-24
 
