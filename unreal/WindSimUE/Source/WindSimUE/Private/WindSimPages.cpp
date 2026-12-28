@@ -174,7 +174,7 @@ namespace
         const FWindSimSiteOption& Site = Pawn.GetSelectedSite();
         const FWindSimPlace& Launch = Pawn.GetSelectedLaunch();
         P.Round(X, Y, W, H, 12.0f, Panel);
-        P.Text(Site.DisplayName, X + 18.0f, Y + 12.0f, W - 196.0f, 28.0f, White);
+        P.Text(Site.MenuName(), X + 18.0f, Y + 12.0f, W - 196.0f, 28.0f, White);
         P.Text(Site.RegionLabel, X + 18.0f, Y + 44.0f, W - 196.0f, 17.0f, Pale);
         const bool bOver = P.Hit(X + W - 168.0f, Y + 14.0f, 158.0f, 40.0f, EWindSimHit::WholeMap, 0);
         P.Round(X + W - 168.0f, Y + 14.0f, 158.0f, 40.0f, 8.0f, bOver ? FLinearColor(0.16f, 0.46f, 0.66f, 1.0f) : FLinearColor(0.05f, 0.12f, 0.19f, 1.0f));
@@ -305,7 +305,12 @@ namespace
     void DrawSites(const FWindSimPainter& P, const P4& Pawn, float X, float Y, float W)
     {
         const TArray<FWindSimSiteOption>& Sites = Pawn.GetAvailableSites();
-        const int32 Shown = FMath::Min(Sites.Num(), 7);
+        TArray<int32> Places; // One row for each place, even when it has several levels
+        for (int32 I = 0; I < Sites.Num(); ++I)
+        {
+            if (FWindSimSiteOption::PlaceHead(Sites, I) == I) Places.Add(I);
+        }
+        const int32 Shown = FMath::Min(Places.Num(), 7);
         const bool bPaused = Pawn.HasLaunchedOnce();
         P.Round(X, Y, W, 132.0f + 68.0f * Shown + (bPaused ? 48.0f : 0.0f) + 78.0f, 12.0f, Panel);
         P.Text(WsTr(TEXT("OU VOLER ?"), TEXT("WHERE TO FLY?")), X + 18.0f, Y + 14.0f, W - 36.0f, 28.0f, White);
@@ -313,13 +318,14 @@ namespace
                           : WsTr(TEXT("Cliquez un site sur la carte, ou son nom ci-dessous. Ses reglages s'ouvrent ici."), TEXT("Click a site on the map, or its name below. Its settings open here.")),
                     X + 18.0f, Y + 52.0f, W - 36.0f, 20.0f, Pale);
         Y += 116.0f;
-        for (int32 I = 0; I < Shown; ++I)
+        for (int32 Row = 0; Row < Shown; ++Row)
         {
-            const bool bOn = I == Pawn.GetSelectedSiteIndex();
+            const int32 I = Places[Row];
+            const bool bOn = I == FWindSimSiteOption::PlaceHead(Sites, Pawn.GetSelectedSiteIndex());
             const bool bOver = P.Hit(X + 10.0f, Y, W - 20.0f, 62.0f, EWindSimHit::Site, I);
             P.Round(X + 10.0f, Y, W - 20.0f, 62.0f, 8.0f, bOver ? FLinearColor(0.05f, 0.24f, 0.38f, 1.0f) : bOn ? FLinearColor(0.20f, 0.065f, 0.010f, 0.96f) : FLinearColor(0.026f, 0.048f, 0.080f, 0.92f));
             if (bOn) P.Box(X + 10.0f, Y + 8.0f, 5.0f, 46.0f, Orange);
-            P.Text(Sites[I].DisplayName, X + 28.0f, Y + 9.0f, W - 76.0f, 23.0f, White);
+            P.Text(Sites[I].MenuName(), X + 28.0f, Y + 9.0f, W - 76.0f, 23.0f, White);
             P.Text(WS_PRINTF(TEXT("%s  -  %d decollage%s"), TEXT("%s  -  %d launch%s"), *Sites[I].RegionLabel, Sites[I].Launches.Num(), Sites[I].Launches.Num() > 1 ? WsTr(TEXT("s"), TEXT("es")) : TEXT("")),
                    X + 28.0f, Y + 36.0f, W - 76.0f, 17.0f, Pale);
             P.Text(TEXT(">"), X + W - 44.0f, Y + 18.0f, 24.0f, 26.0f, bOver ? White : Dim, 0);
@@ -570,7 +576,7 @@ void WindSimPages::DrawHome(const FWindSimPainter& P, const AWindSimFlightPawn& 
 void WindSimPages::DrawSite(const FWindSimPainter& P, const AWindSimFlightPawn& Pawn)
 {
     const FWindSimSiteOption& Site = Pawn.GetSelectedSite();
-    DrawHeader(P, Site.DisplayName, Site.RegionLabel, 250.0f);
+    DrawHeader(P, Site.MenuName(), Site.RegionLabel, 250.0f);
     const bool bOver = P.Hit(Margin, 18.0f, 190.0f, 48.0f, EWindSimHit::Row, AWindSimFlightPawn::RowIntroMap);
     P.Box(Margin, 18.0f, 190.0f, 48.0f, bOver ? FLinearColor(0.16f, 0.46f, 0.66f, 1.0f) : FLinearColor(0.05f, 0.12f, 0.19f, 1.0f));
     P.Text(WsTr(TEXT("< Carte"), TEXT("< Map")), Margin + 10.0f, 32.0f, 170.0f, 21.0f, White, 0);

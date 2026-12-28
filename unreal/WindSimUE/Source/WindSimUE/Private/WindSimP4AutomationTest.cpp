@@ -220,6 +220,27 @@ bool FWindSimVerdonTest::RunTest(const FString& Parameters)
         }
         TestTrue(TEXT("Its routes"), Adapter.GetRoutes().Num() >= 4);
     }
+
+    // The menu shows one place with four launches, each opening the level that has it in detail.
+    const TArray<FWindSimSiteOption> All = FWindSimSiteOption::FindAll();
+    const int32 Moustiers = All.IndexOfByPredicate([](const FWindSimSiteOption& S) { return S.Id == TEXT("moustiers-verdon"); });
+    const int32 Aiguines = All.IndexOfByPredicate([](const FWindSimSiteOption& S) { return S.Id == TEXT("aiguines-verdon"); });
+    if (!TestTrue(TEXT("Both levels"), Moustiers != INDEX_NONE && Aiguines != INDEX_NONE)) return false;
+    TestEqual(TEXT("One place"), FWindSimSiteOption::PlaceHead(All, Aiguines), Moustiers);
+    TestEqual(TEXT("Stands for itself"), FWindSimSiteOption::PlaceHead(All, Moustiers), Moustiers);
+    TestEqual(TEXT("La Romaniere stays alone"), FWindSimSiteOption::PlaceHead(All, 0), 0);
+    TArray<FString> Names[2];
+    for (const int32 From : {Moustiers, Aiguines})
+    {
+        for (const int32 I : All[From].LaunchOrder())
+        {
+            const FString& Name = All[From].Launches[I].Name;
+            Names[From == Aiguines].Add(Name);
+            const bool bSouth = Name == TEXT("Les Vernis") || Name == TEXT("Le Puits");
+            TestEqual(*FString::Printf(TEXT("Level of %s"), *Name), FWindSimSiteOption::LevelFor(All, From, I), bSouth ? Aiguines : Moustiers);
+        }
+    }
+    TestTrue(TEXT("Same order from both levels"), Names[0] == Names[1]);
     return true;
 }
 
@@ -406,6 +427,49 @@ bool FWindSimSettingsFileTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Month"), B.Aerology.Month, Defaults.Aerology.Month);
     TestEqual(TEXT("The good value stays"), B.Aerology.BreezeFromDeg, 90.0f);
     TestFalse(TEXT("A later version is refused"), FWindSimSavedSettings::FromJson(TEXT("{\"version\":2}"), B));
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWindSimPlaceLevelsTest, "WindSim.P4.PlaceLevels", P4Flags)
+
+/** Two levels of one place: the launch that is chosen picks the level that has it in detail. */
+bool FWindSimPlaceLevelsTest::RunTest(const FString& Parameters)
+{
+    (void)Parameters;
+    const FSiteScope Scope;
+    FWindSimSiteOption::SetActive(FWindSimSiteOption::MakeRomaniereDefault());
+    FWindSimSiteOption North;
+    North.Id = North.ScenarioPrefix = TEXT("x-north");
+    North.DisplayName = TEXT("X North");
+    North.PlaceId = TEXT("x");
+    North.PlaceName = TEXT("X");
+    North.bPlaceMain = true;
+    North.bFar = true;
+    FWindSimSiteOption South = North;
+    South.Id = South.ScenarioPrefix = TEXT("x-south");
+    South.DisplayName = TEXT("X South");
+    South.bPlaceMain = false;
+    // The same two launches, 9 km apart, each in the frame of its level.
+    North.Launches = {{TEXT("Up"), 0.0, 0.0, 950.0, 270.0f, 270.0f}, {TEXT("Down"), 0.0, -9000.0, 900.0, 250.0f, 250.0f}};
+    South.Launches = {{TEXT("Down"), 0.0, 0.0, 900.0, 250.0f, 250.0f}, {TEXT("Up"), 0.0, 9000.0, 950.0, 270.0f, 270.0f}};
+    AWindSimFlightPawn* Pawn = NewObject<AWindSimFlightPawn>();
+    if (!TestTrue(TEXT("Session"), Pawn->GetSessionAdapter().CreateGroundLaunchSession())) return false;
+    // South first, as in the folder of the sites.
+    Pawn->SetAvailableSites({FWindSimSiteOption::MakeRomaniereDefault(), South, North});
+    Pawn->ActionOpenIntroPage();
+    Pawn->ActionSelectSite(2);
+    FWindSimAerologySettings Air = Pawn->GetAerologySettings();
+    Air.BreezeSpeedMs = 4.5f;
+    Pawn->ApplyAerologySettings(Air);
+
+    Pawn->ActionSelectLaunch(1);
+    TestEqual(TEXT("The level of the southern launch"), Pawn->GetSelectedSite().Id, South.Id);
+    TestEqual(TEXT("with that launch"), Pawn->GetSelectedLaunch().Name, FString(TEXT("Down")));
+    TestEqual(TEXT("its wind"), Pawn->GetAerologySettings().BreezeFromDeg, 250.0f);
+    TestEqual(TEXT("and the chosen speed"), Pawn->GetAerologySettings().BreezeSpeedMs, 4.5f);
+    Pawn->ActionSelectLaunch(1);
+    TestEqual(TEXT("Back north"), Pawn->GetSelectedSite().Id, North.Id);
+    TestEqual(TEXT("to its launch"), Pawn->GetSelectedLaunch().Name, FString(TEXT("Up")));
     return true;
 }
 

@@ -84,6 +84,8 @@ class SiteDefinition:
     open_fields: list[dict[str, Any]] = field(default_factory=list)
     # Middle of the detailed square, when several places must share it. Default: the launch.
     centre: dict[str, float] | None = None
+    # Levels that the menu shows as one place: {"id", "name", "main"}.
+    place: dict[str, Any] | None = None
 
     @property
     def wind_from_deg(self) -> float:
@@ -155,6 +157,7 @@ def load_site(site: str | Path = DEFAULT_SITE_ID) -> SiteDefinition:
         routes=list(data.get("routes", [])),
         open_fields=list(data.get("open_fields", [])),
         centre=data.get("centre"),
+        place=data.get("place"),
     )
     for key in ("launch", "landing"):
         place = data[key]

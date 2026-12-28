@@ -190,3 +190,13 @@ def test_failed_audit_preserves_previous_data(repo: Path) -> None:
     with pytest.raises(ValueError):
         run(repo)
     assert (repo.parent / "game" / name).read_text() == "x"
+
+
+def test_a_site_without_computed_wind_is_complete_only_when_listed(repo: Path) -> None:
+    site = repo / "sites" / SITE
+    (site / "wind/library.json").unlink()
+    with pytest.raises(FileNotFoundError, match="library"):
+        release.site_files(site)
+    listed = repo / "sites" / release.WITHOUT_WIND[0]
+    site.rename(listed)
+    assert "wind/library.json" not in release.site_files(listed)

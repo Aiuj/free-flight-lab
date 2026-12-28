@@ -43,3 +43,7 @@ uv run python -m tools.routes.propose --site moustiers-verdon
 ./scripts/unreal.ps1 build
 ./scripts/unreal.ps1 generate-site -Site moustiers-verdon
 ```
+
+## Amendment: one place in the menu (2026-12-28, P4-A22, owner request)
+
+The two levels of the Verdon have the same four launches, so the menu showed the same place twice. The data stays in two sites. A definition may add `place` (`id`, `name`, `main`): the map and the list show one entry for it, *Moustiers - Verdon*, and choosing a launch takes the level that has it in its detailed square. Saved choices and flight traces still name the level.

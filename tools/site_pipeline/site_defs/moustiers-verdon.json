@@ -1,6 +1,7 @@
 {
   "schema_version": 0,
   "id": "moustiers-verdon",
+  "place": { "id": "verdon", "name": "Moustiers - Verdon", "main": true },
   "name": "Moustiers - Verdon",
   "region": "Verdon, Provence-Alpes-Cote d'Azur, France",
   "max_plant_height_m": 35.0,

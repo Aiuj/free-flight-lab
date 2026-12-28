@@ -485,7 +485,8 @@ void AWindSimHUD::DrawMapLabels(const FWindSimPainter& P, AWindSimFlightPawn* Fl
     if (PC == nullptr || Map->GetMapCamera() == nullptr || PC->GetViewTarget() != Map->GetMapCamera()) return;
     const TArray<FWindSimSiteOption>& Sites = FlightPawn->GetAvailableSites();
     const bool bWhole = FlightPawn->IsWholeMapShown();
-    const int32 Selected = bWhole ? FlightPawn->GetSelectedSiteIndex() : FlightPawn->GetSelectedLaunchIndex();
+    const int32 Selected = bWhole ? FWindSimSiteOption::PlaceHead(Sites, FlightPawn->GetSelectedSiteIndex())
+                                  : FlightPawn->GetSelectedLaunchIndex();
     const TArray<FWindSimPlace>& Launches = FlightPawn->GetSelectedSite().Launches;
     const int32 Count = bWhole ? Sites.Num() : Launches.Num();
     TArray<int32> Order = {Selected}; // The selected one first, so that its label stays above its pin
@@ -494,6 +495,7 @@ void AWindSimHUD::DrawMapLabels(const FWindSimPainter& P, AWindSimFlightPawn* Fl
     for (const int32 I : Order)
     {
         if (I < 0 || I >= Count) continue;
+        if (bWhole && FWindSimSiteOption::PlaceHead(Sites, I) != I) continue;
         const FVector S = Canvas->Project(bWhole ? Map->GetPinTopCm(I) : Map->GetLaunchCm(I) + FVector(0.0, 0.0, 26.0));
         const FVector2D At(S.X / UiScale, S.Y / UiScale);
         if (S.Z <= 0.0 || At.X < 0.0 || At.X > P.Size.X || At.Y < 0.0 || At.Y > P.Size.Y) continue;
@@ -512,7 +514,7 @@ void AWindSimHUD::DrawMapLabels(const FWindSimPainter& P, AWindSimFlightPawn* Fl
         P.Round(Box.Min.X, Box.Min.Y, W, H, 8.0f, bHover ? FLinearColor(0.06f, 0.42f, 0.24f, 0.97f) : bOn ? FLinearColor(0.30f, 0.09f, 0.01f, 0.94f) : PanelColor);
         P.Box(Box.Min.X + 8.0f, Box.Max.Y - 3.0f, W - 16.0f, 3.0f, bOn ? Orange : Cyan);
         const int32 N = bWhole ? Sites[I].Launches.Num() : 0;
-        P.Text(bWhole ? Sites[I].DisplayName : Launches[I].Name, Box.Min.X + 10.0f, Box.Min.Y + 5.0f, W - 20.0f, 22.0f, FLinearColor::White);
+        P.Text(bWhole ? Sites[I].MenuName() : Launches[I].Name, Box.Min.X + 10.0f, Box.Min.Y + 5.0f, W - 20.0f, 22.0f, FLinearColor::White);
         P.Text(bWhole ? WS_PRINTF(TEXT("%d decollage%s"), TEXT("%d launch%s"), N, N > 1 ? WsTr(TEXT("s"), TEXT("es")) : TEXT(""))
                       : WS_PRINTF(TEXT("%.0f m"), TEXT("%.0f m"), Launches[I].UpM),
                Box.Min.X + 10.0f, Box.Min.Y + 30.0f, W - 20.0f, 17.0f, Amber);

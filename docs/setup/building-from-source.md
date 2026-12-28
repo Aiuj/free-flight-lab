@@ -103,7 +103,7 @@ Without the start map, the menu keeps a plain background. Better trees and rocks
 .\scripts\unreal.ps1 package -Standalone  # build\standalone, for a PC without the repository
 ```
 
-`-Standalone` needs La Romanière and `annecy-planfait`. It adds the site data, the generic wing, the tester texts and the VR launcher, and refuses a package with a missing file or private data.
+`-Standalone` needs La Romanière, `annecy-planfait`, `moustiers-verdon` and `aiguines-verdon`. It adds the site data, the generic wing, the tester texts and the VR launcher, and refuses a package with a missing file or private data.
 
 **The Windows installer** wraps that package. It needs Inno Setup 6, which installs for your account only:
 

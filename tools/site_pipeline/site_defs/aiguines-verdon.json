@@ -1,6 +1,7 @@
 {
   "schema_version": 0,
   "id": "aiguines-verdon",
+  "place": { "id": "verdon", "name": "Moustiers - Verdon", "main": false },
   "name": "Aiguines - Gorges du Verdon",
   "region": "Verdon, Provence-Alpes-Cote d'Azur, France",
   "max_plant_height_m": 35.0,

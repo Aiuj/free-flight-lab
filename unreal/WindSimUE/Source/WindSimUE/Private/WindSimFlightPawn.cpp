@@ -1595,8 +1595,33 @@ void AWindSimFlightPawn::ActionSelectStart(EWindSimStartKind Kind)
     bVrMenuDirty = true;
 }
 
+int32 AWindSimFlightPawn::SwitchToLevelOf(int32 LaunchIndex)
+{
+    const int32 Level = FWindSimSiteOption::LevelFor(AvailableSites, SelectedSiteIndex, LaunchIndex);
+    if (!bIntroPageOpen || bOpeningSite || Level == SelectedSiteIndex) return LaunchIndex;
+    const FString Name = GetSelectedSite().Launches[LaunchIndex].Name;
+    // Same place, same day: the air that was chosen stays.
+    FWindSimAerologySettings Air = AerologySettings;
+    if (IsSelectedSiteLoaded()) LoadedSiteAerology = Air;
+    if (bSitePage)
+    {
+        // The launch is in another level, which "continue" will open.
+        LeaveSitePage();
+        SetSiteSceneVisible(false);
+        bWholeMap = false;
+    }
+    SelectedSiteIndex = Level;
+    OtherSiteLaunch = 0;
+    const int32 There = FMath::Max(0, GetSelectedSite().Launches.IndexOfByPredicate(
+        [&](const FWindSimPlace& P) { return P.Name == Name; }));
+    Air.BreezeFromDeg = GetSelectedSite().Launches[There].WindFromDeg;
+    ApplyAerologySettings(Air);
+    return There;
+}
+
 void AWindSimFlightPawn::ActionSelectLaunch(int32 LaunchIndex)
 {
+    LaunchIndex = SwitchToLevelOf(LaunchIndex);
     SelectLaunch(LaunchIndex);
     if (LaunchIndex > 0 && IsSelectedSiteLoaded()) ActionSelectRoute(INDEX_NONE); // Routes start at the main launch
     bVrMenuDirty = true;
@@ -4654,11 +4679,11 @@ FString AWindSimFlightPawn::GetMenuItemValue(int32 Index) const
         {
             case RowIntroContinue: return bOpeningSite ? FString(WsTr(TEXT("Chargement du site..."), TEXT("Loading the site...")))
                 : bHasLaunchedOnce && !IsSelectedSiteLoaded() ? FString(WsTr(TEXT("Arrete le vol en pause"), TEXT("Ends the paused flight")))
-                : !bWholeMap ? FString(TEXT(">")) : bIntroGroundStart ? GetSelectedLaunch().Name : GetSelectedSite().DisplayName;
+                : !bWholeMap ? FString(TEXT(">")) : bIntroGroundStart ? GetSelectedLaunch().Name : GetSelectedSite().MenuName();
             case RowIntroPilot: return FString::Printf(TEXT("< %s >"), *GetPilotGenderLabel());
             case RowIntroGlider: return FString::Printf(TEXT("< %s >"), *WsName(GetIntroGliderDisplayName()));
             case RowIntroHarness: return FString::Printf(TEXT("< %s >"), *GetActiveHarnessDisplayName());
-            case RowIntroSite: return FString::Printf(TEXT("< %s >"), *GetSelectedSite().DisplayName);
+            case RowIntroSite: return FString::Printf(TEXT("< %s >"), *GetSelectedSite().MenuName());
             case RowIntroNextStart: return bStartDirect ? WsTr(TEXT("< Directement au decollage >"), TEXT("< Straight to the launch >")) : WsTr(TEXT("< Carte et menu >"), TEXT("< Map and menu >"));
             case RowIntroLanguage: return FString::Printf(TEXT("< %s >"), FWindSimLanguage::GetName(FWindSimLanguage::Get()));
             case RowIntroDefaults: return TEXT("[R]");
@@ -4930,19 +4955,29 @@ void AWindSimFlightPawn::AdjustIntroRow(int32 Delta)
     switch (MenuSelectedIndex)
     {
         case RowIntroSite:
-            if (AvailableSites.Num() > 1)
+        {
+            TArray<int32> Places;
+            for (int32 I = 0; I < AvailableSites.Num(); ++I)
             {
+                if (FWindSimSiteOption::PlaceHead(AvailableSites, I) == I) Places.Add(I);
+            }
+            if (Places.Num() > 1)
+            {
+                const int32 At = Places.IndexOfByKey(FWindSimSiteOption::PlaceHead(AvailableSites, SelectedSiteIndex));
                 bWholeMap = false;
-                ActionSelectSite((SelectedSiteIndex + Delta + AvailableSites.Num()) % AvailableSites.Num());
+                ActionSelectSite(Places[(FMath::Max(At, 0) + Delta + Places.Num()) % Places.Num()]);
             }
             break;
+        }
         case RowIntroStart:
         {
             // Each launch of the site, then in flight, then high.
             const int32 Launches = GetSelectedSite().Launches.Num();
-            const int32 Current = bIntroGroundStart ? GetSelectedLaunchIndex() : bIntroHighStart ? Launches + 1 : Launches;
+            const TArray<int32> Order = GetSelectedSite().LaunchOrder();
+            const int32 Current = bIntroGroundStart ? Order.IndexOfByKey(GetSelectedLaunchIndex())
+                : bIntroHighStart ? Launches + 1 : Launches;
             const int32 Chosen = (Current + (Delta < 0 ? Launches + 1 : 1)) % (Launches + 2);
-            ActionSelectLaunch(Chosen < Launches ? Chosen : 0);
+            ActionSelectLaunch(Chosen < Launches ? Order[Chosen] : 0);
             ActionSelectStart(Chosen < Launches ? EWindSimStartKind::Launch
                 : Chosen == Launches ? EWindSimStartKind::InFlight : EWindSimStartKind::High);
             if (bSitePage) ShowChosenLaunch();
@@ -4999,7 +5034,12 @@ void AWindSimFlightPawn::HandlePageHit(const FWindSimHit& Hit)
             return;
         case EWindSimHit::Site:
             bWholeMap = false;
-            ActionSelectSite(Hit.Index);
+            // The place that is already chosen keeps its launch.
+            if (!AvailableSites.IsValidIndex(Hit.Index) || !AvailableSites.IsValidIndex(SelectedSiteIndex) ||
+                !AvailableSites[Hit.Index].SamePlace(AvailableSites[SelectedSiteIndex]))
+            {
+                ActionSelectSite(Hit.Index);
+            }
             MenuSelectedIndex = RowIntroTakeOff; // The settings of the site are open beside the map
             break;
         case EWindSimHit::Launch:
@@ -5080,7 +5120,7 @@ void AWindSimFlightPawn::UpdateVrPointer(float DeltaSeconds)
         {
             const FVector To = RegionMap->GetPinTopCm(I) - Eye;
             const double Cos = FVector::DotProduct(To.GetSafeNormal(), Aim);
-            if (Cos > Best)
+            if (Cos > Best && FWindSimSiteOption::PlaceHead(AvailableSites, I) == I)
             {
                 Best = Cos;
                 VrPointedSite = I;

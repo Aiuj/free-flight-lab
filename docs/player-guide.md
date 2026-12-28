@@ -8,7 +8,7 @@ The game is in French and in English. On the first start it follows the language
 
 ## 1. Get the game
 
-Download the alpha from the [releases page](https://github.com/Aiuj/free-flight-lab/releases). It is a trial version with La Romanière and Annecy; Moustiers and Aiguines need a [build from source](setup/building-from-source.md).
+Download the alpha from the [releases page](https://github.com/Aiuj/free-flight-lab/releases). It is a trial version with La Romanière, Annecy and Moustiers – Verdon.
 
 To build it yourself, follow [Building from source](setup/building-from-source.md).
 
@@ -18,7 +18,7 @@ To build it yourself, follow [Building from source](setup/building-from-source.m
 |---|---|---|
 | System | Windows 10 or 11, 64-bit | Same |
 | Graphics card | DirectX 12. Aimed at an RTX 4070, only measured on an RTX 5080 | Same. VR needs more power |
-| Disk | About 1.5 GB | Same |
+| Disk | About 2.5 GB | Same |
 | Controls | Keyboard, or an Xbox-type gamepad | The two Touch controllers |
 | Headset | None | Meta Quest 3, connected to the PC with Meta Horizon Link |
 | Network | Not needed | Not needed by the game. Air Link uses your Wi-Fi |
@@ -129,8 +129,7 @@ The game shows them: *Show controllers and keyboard*, in every menu. The Quest 3
 |---|---|---|
 | La Romanière – Barres Rouges (Provence) | 1 | Yes |
 | Annecy (Planfait, Forclaz, Semnoz, Entrevernes) | 4 | Yes |
-| Moustiers (Verdon) | 4 | No, built from source only |
-| Aiguines (Verdon) | 4 | No, built from source only |
+| Moustiers – Verdon (Montdenier, Courchon, Aiguines: Les Vernis and Le Puits). Uniform wind, not computed over the relief | 4 | Yes |
 
 The panel beside the map sets the wind, hour, month and thermals. *All settings, on the spot* opens the page of the site, which adds the sky, the rotor alert and the fine settings of the air. A compass shows whether the wind suits the launch: green is good, orange is difficult, red is no. *Route* adds a route with beacons, against the clock. With the air shown, arrows lead to the next beacon in magenta and to the others in blue. Turn *Guided flight* off to see them. *Guided flight* turns itself off after your first complete one. *Rotor alert* warns of rotors behind the relief. A real pilot sees none of these aids.
 

@@ -44,6 +44,24 @@ struct WINDSIMUE_API FWindSimSiteOption
     double LakeLevelM = -1.0;
     FString LakeName;
 
+    /**
+     * Levels that the menu shows as one place with several launches, such as the two of the Verdon.
+     * Empty for a site that is its own place.
+     */
+    FString PlaceId;
+    FString PlaceName;
+    bool bPlaceMain = false; // The level that stands for the place on the map
+
+    /** Name of the place in the menu and on the map. */
+    const FString& MenuName() const { return PlaceName.IsEmpty() ? DisplayName : PlaceName; }
+    bool SamePlace(const FWindSimSiteOption& Other) const;
+    /** The entry that stands for the place of `Index`: the one that the menu and the map list. */
+    static int32 PlaceHead(const TArray<FWindSimSiteOption>& Sites, int32 Index);
+    /** The level of the same place with the launch in its detailed square, preferably `Current`. */
+    static int32 LevelFor(const TArray<FWindSimSiteOption>& Sites, int32 Current, int32 LaunchIndex);
+    /** Launches in the order of the menu: the same in every level of a place (north first). */
+    TArray<int32> LaunchOrder() const;
+
     static FWindSimSiteOption MakeRomaniereDefault() { return FWindSimSiteOption{}; }
 
     /** Wind that suits the launch in use. La Romaniere keeps its 185 deg reference. */

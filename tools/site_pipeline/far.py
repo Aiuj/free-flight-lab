@@ -839,6 +839,8 @@ def build_far(site: SiteDefinition, site_dir: Path) -> dict[str, Any]:
         "lon_deg": site.launch["lon_deg"],
         **_places(site, terrain),
     }
+    if site.place:
+        meta["place"] = site.place
     x0, x1, y0, y1 = site.far.bounds
     meta["bounds_enu_m"] = {"x_min": x0, "x_max": x1, "y_min": y0, "y_max": y1}
     meta["landscape"] = _write_landscape(site, terrain)

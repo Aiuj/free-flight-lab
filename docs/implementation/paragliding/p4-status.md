@@ -37,6 +37,7 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 | P4-B5 | Documentation for players and contributors, disclaimer, VR launcher in the package (owner request) | A→O | review | Claude, 2026-12-27 | Branch `p4/B5-player-docs`, on top of A16. [Player guide](../../player-guide.md), [building from source](../../setup/building-from-source.md), [disclaimer](../../../DISCLAIMER.md). Human step 17 |
 | P4-B6 | Windows installer for the standalone package (owner request) | A→O | review | Claude, 2026-12-28 | Branch `p4/B6-windows-installer`. `scripts/unreal.ps1 installer`, 1.04 GB, not signed. `ci.ps1` passed; installed, started offscreen and removed on this PC. Human step 23 |
 | P4-B7 | Presentation website, local; ADR-0019 items 8 and 9 recorded (owner request) | A→O | review | Claude, 2026-12-28 | Branch `p4/B7-website`, on top of B6. [website/](../../../website/README.md). Published on 2026-12-28 at <https://aiuj.github.io/free-flight-lab/> (branch `gh-pages`). Human step 24 |
+| P4-A22 | One place for the Verdon, with its launches; Verdon in the package and on the website (owner request) | A→O | review | Claude, 2026-12-28 | Branch `p4/A22-verdon-one-place`. [ADR-0023](../../decisions/0023-sites-with-several-launches.md). Unreal 59 of 59. Package 2.51 GB, installer 1.93 GB, close to GitHub's limit. Unreal slot released. Human step 25 |
 
 ## Next step
 
@@ -258,6 +259,7 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 22. Fly the EN-A, the EN-B and the EN-C one after the other, in the same place and air: a turn reversal, a spiral with its exit, then a lee side with rotors, first hands up and then with some brake. Is the EN-C lively enough, and the EN-A calm enough? Is anything exaggerated (P4-A21)?
 23. Run `build\installer\FreeFlightLab-0.1.0-alpha-win64-setup.exe`. Read the disclaimer page, then start the game from the Start menu, on the screen and with *Free Flight Lab (casque VR)* with Link running. Remove it in Settings → Apps. Best on the clean PC of step 14, where SmartScreen also warns.
 24. Open `website/index.html`, read both languages and look at the pictures. The page is online at <https://aiuj.github.io/free-flight-lab/>; after a change, publish again ([steps](../../../website/README.md#publishing-owner-approval-needed)).
+25. Open *Moustiers - Verdon* on the map. Choose Montdenier, then Les Vernis, and take off from each, on the screen and in the headset. Is it one place with four launches, and does each one open with full detail?
 
 ## Follow-ups
 

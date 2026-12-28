@@ -15,6 +15,8 @@ namespace
     FWindSimSiteOption GActiveSite;
     int32 GActiveLaunch = 0;
     FString GActiveMap;
+    // Half side of the square with full detail around the origin of a site (tools.site_pipeline).
+    constexpr double DetailedHalfM = 2600.0;
 
     TArray<FWindSimPlace> ReadPlaces(const FJsonObject& Root, const TCHAR* Key)
     {
@@ -40,6 +42,52 @@ namespace
         }
         return Out;
     }
+}
+
+bool FWindSimSiteOption::SamePlace(const FWindSimSiteOption& Other) const
+{
+    return Id == Other.Id || (!PlaceId.IsEmpty() && PlaceId == Other.PlaceId);
+}
+
+int32 FWindSimSiteOption::PlaceHead(const TArray<FWindSimSiteOption>& Sites, int32 Index)
+{
+    if (!Sites.IsValidIndex(Index)) return Index;
+    int32 Head = INDEX_NONE;
+    for (int32 I = 0; I < Sites.Num(); ++I)
+    {
+        if (!Sites[I].SamePlace(Sites[Index])) continue;
+        if (Sites[I].bPlaceMain) return I;
+        if (Head == INDEX_NONE) Head = I;
+    }
+    return Head;
+}
+
+int32 FWindSimSiteOption::LevelFor(const TArray<FWindSimSiteOption>& Sites, int32 Current, int32 LaunchIndex)
+{
+    if (!Sites.IsValidIndex(Current) || !Sites[Current].Launches.IsValidIndex(LaunchIndex)) return Current;
+    const FString& Name = Sites[Current].Launches[LaunchIndex].Name;
+    const auto Detailed = [&](const FWindSimSiteOption& S)
+    {
+        const FWindSimPlace* Launch = S.Launches.FindByPredicate([&](const FWindSimPlace& P) { return P.Name == Name; });
+        return Launch != nullptr && FMath::Abs(Launch->EastM) < DetailedHalfM && FMath::Abs(Launch->NorthM) < DetailedHalfM;
+    };
+    if (Detailed(Sites[Current])) return Current;
+    for (int32 I = 0; I < Sites.Num(); ++I)
+    {
+        if (Sites[I].SamePlace(Sites[Current]) && Detailed(Sites[I])) return I;
+    }
+    return Current;
+}
+
+TArray<int32> FWindSimSiteOption::LaunchOrder() const
+{
+    TArray<int32> Order;
+    for (int32 I = 0; I < Launches.Num(); ++I) Order.Add(I);
+    if (!PlaceId.IsEmpty())
+    {
+        Order.Sort([this](int32 A, int32 B) { return Launches[A].NorthM > Launches[B].NorthM; });
+    }
+    return Order;
 }
 
 float FWindSimSiteOption::GetFaceWindDeg() const
@@ -106,6 +154,13 @@ bool FWindSimSiteOption::LoadFromFarMeta(const FString& JsonPath, FWindSimSiteOp
     S.MapBoundsM = FBox2D(FVector2D(X0, Y0), FVector2D(X1, Y1));
     S.MapGridSize = FMath::Clamp(FMath::RoundToInt((X1 - X0) / 10.0), 640, 2560);
     S.bFar = true;
+    const TSharedPtr<FJsonObject>* Place = nullptr;
+    if (Root->TryGetObjectField(TEXT("place"), Place) && Place != nullptr)
+    {
+        (*Place)->TryGetStringField(TEXT("id"), S.PlaceId);
+        (*Place)->TryGetStringField(TEXT("name"), S.PlaceName);
+        (*Place)->TryGetBoolField(TEXT("main"), S.bPlaceMain);
+    }
     const TSharedPtr<FJsonObject>* Lake = nullptr;
     if (Root->TryGetObjectField(TEXT("lake"), Lake) && Lake != nullptr)
     {

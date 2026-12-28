@@ -166,7 +166,7 @@ void AWindSimRegionMap::BuildPins()
         Label->SetVerticalAlignment(EVRTA_TextBottom);
         Label->SetWorldSize(150.0f);
         Label->SetCastShadow(false);
-        Label->SetText(FText::FromString(Site.DisplayName));
+        Label->SetText(FText::FromString(Site.MenuName()));
         Label->SetVisibility(false);
         Label->RegisterComponent();
         Labels.Add(Label);
@@ -186,17 +186,19 @@ void AWindSimRegionMap::Select(int32 SiteIndex, int32 LaunchIndex)
     SelectedLaunch = LaunchIndex;
     bLaunchMarksDirty = false;
     UMaterialInterface* Material = LoadPinMaterial();
+    const int32 Head = FWindSimSiteOption::PlaceHead(Sites, SelectedSite);
     for (int32 I = 0; I < Pins.Num(); ++I)
     {
-        const FColor Color = I == SelectedSite ? SelectedColor : PinColor;
+        const bool bListed = FWindSimSiteOption::PlaceHead(Sites, I) == I;
+        const FColor Color = I == Head ? SelectedColor : PinColor;
         TArray<FVector2D> Needle = {{0.0, 0.0}, {14.0, PinHeightCm * 0.5}, {20.0, PinHeightCm}};
         AddLathe(*Pins[I], 0, Needle, FVector::ZeroVector, FColor::White, Material);
         AddLathe(*Pins[I], 1, Ball(PinHeadCm, PinHeightCm), FVector::ZeroVector, Color, Material);
-        Pins[I]->SetVisibility(true);
-        Pins[I]->SetRelativeScale3D(FVector(I == SelectedSite ? 0.62 : 0.42));
+        Pins[I]->SetVisibility(bListed);
+        Pins[I]->SetRelativeScale3D(FVector(I == Head ? 0.62 : 0.42));
         if (Labels.IsValidIndex(I))
         {
-            Labels[I]->SetTextRenderColor(I == SelectedSite ? FColor(255, 196, 120) : FColor(225, 240, 255));
+            Labels[I]->SetTextRenderColor(I == Head ? FColor(255, 196, 120) : FColor(225, 240, 255));
         }
     }
     LaunchMarks->ClearAllMeshSections();
@@ -263,7 +265,7 @@ void AWindSimRegionMap::ShowAsTable(const FVector& EyeCm, const FVector& Forward
     SetActorScale3D(FVector(TableScale));
     for (int32 I = 0; I < Labels.Num(); ++I)
     {
-        Labels[I]->SetVisibility(true);
+        Labels[I]->SetVisibility(FWindSimSiteOption::PlaceHead(Sites, I) == I);
         const FVector Top = GetPinTopCm(I) + FVector(0.0, 0.0, 1.2);
         Labels[I]->SetWorldLocationAndRotation(Top, (EyeCm - Top).Rotation());
     }
@@ -308,12 +310,13 @@ void AWindSimRegionMap::FrameCm(const TArray<FVector>& PlacesCm, double PitchDeg
 void AWindSimRegionMap::Advance(float DeltaSeconds)
 {
     AgeS += DeltaSeconds;
-    if (Pins.IsValidIndex(SelectedSite) && Sites.IsValidIndex(SelectedSite) && !Sites[SelectedSite].Launches.IsEmpty())
+    const int32 Head = FWindSimSiteOption::PlaceHead(Sites, SelectedSite);
+    if (Pins.IsValidIndex(Head) && Sites.IsValidIndex(Head) && !Sites[Head].Launches.IsEmpty())
     {
-        const FVector Base = PlaceOnMapCm(Sites[SelectedSite], Sites[SelectedSite].Launches[0]);
-        Pins[SelectedSite]->SetRelativeLocation(Base + FVector(0.0, 0.0, bTable || bWholeMap ? 14.0 * (1.0 + FMath::Sin(2.4 * AgeS)) : 0.0));
+        const FVector Base = PlaceOnMapCm(Sites[Head], Sites[Head].Launches[0]);
+        Pins[Head]->SetRelativeLocation(Base + FVector(0.0, 0.0, bTable || bWholeMap ? 14.0 * (1.0 + FMath::Sin(2.4 * AgeS)) : 0.0));
         // The pin of the site gives way to the marks of its launches.
-        Pins[SelectedSite]->SetVisibility(bTable || bWholeMap);
+        Pins[Head]->SetVisibility(bTable || bWholeMap);
     }
     if (bTable || Camera == nullptr)
     {

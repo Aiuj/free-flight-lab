@@ -196,6 +196,8 @@ public:
 
     /** The sites on this machine, with the one of the loaded map selected. */
     void SetAvailableSites(const TArray<FWindSimSiteOption>& Sites);
+    /** Takes the level of the same place that has the launch in detail. Returns the launch there. */
+    int32 SwitchToLevelOf(int32 LaunchIndex);
     /** Choose a site on the start page. Its level loads when the flight starts. */
     void ActionSelectSite(int32 SiteIndex);
     /** Choose a launch of the selected site for a ground start. */

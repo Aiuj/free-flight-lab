@@ -174,3 +174,10 @@ def test_the_lake_enters_the_gorge_under_the_bridge(site_id: str) -> None:
     lat, lon = frame.local_to_wgs84(east, north)[:2]
     assert wet(lat, lon)
     assert wet(43.79302, 6.2597)  # 1.2 km up the gorge
+
+
+def test_the_two_levels_are_one_place_of_the_menu() -> None:
+    places = [load_site(site).place for site in ("moustiers-verdon", "aiguines-verdon")]
+    assert places[0]["id"] == places[1]["id"]
+    assert places[0]["name"] == places[1]["name"]
+    assert [place["main"] for place in places] == [True, False]

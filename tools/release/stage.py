@@ -20,7 +20,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TEXTS = Path(__file__).resolve().parent / "files"
-SITES = ("romaniere-barres-rouges", "annecy-planfait")
+SITES = ("romaniere-barres-rouges", "annecy-planfait", "moustiers-verdon", "aiguines-verdon")
 # The scenario files of La Romaniere do not carry the full site id.
 SCENARIO_PREFIX = {"romaniere-barres-rouges": "romaniere"}
 WING = "generic-en-b-24"
@@ -44,6 +44,8 @@ REQUIRED = (
     "sports/paragliding/overlay.json",
     "sports/paragliding/routes.json",
 )
+# No wind has been computed over the relief of these sites: the game blows a uniform wind there.
+WITHOUT_WIND = ("moustiers-verdon", "aiguines-verdon")
 REQUIRED_FAR = (
     "terrain/far_meta.json",
     "terrain/horizon.r16",
@@ -78,6 +80,8 @@ def with_sidecar(name: str) -> list[str]:
 def site_files(site_dir: Path) -> list[str]:
     """What the game reads from a site, relative to its folder. Raises if something is missing."""
     names = list(REQUIRED)
+    if site_dir.name in WITHOUT_WIND and not (site_dir / "wind/library.json").exists():
+        names.remove("wind/library.json")
     if (site_dir / "terrain/far_meta.json").exists():
         names += REQUIRED_FAR
         names += [f"terrain/{p.name}" for p in sorted((site_dir / "terrain").glob("far_?_?.r16"))]

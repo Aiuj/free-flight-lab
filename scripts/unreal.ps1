@@ -19,7 +19,7 @@
     Output directory for `package` (defaults to %WINDSIM_ROOT%\build\packages).
 .PARAMETER Standalone
     With `package`: a game for a machine without this repository (P4-B4), in build\standalone.
-    La Romaniere and Planfait only, with their data, the generic wing, notices and tester texts.
+    La Romaniere, Annecy and the Verdon, with their data, the generic wing, notices and tester texts.
 .PARAMETER Version
     With `installer`: the version shown by Windows and in the file name, such as 0.1.0-alpha.
     `installer` makes build\installer from the package of `package -Standalone` (Inno Setup 6);
@@ -145,13 +145,15 @@ try {
                 Sort-Object Name | ForEach-Object { "/Game/Maps/$($_.BaseName)" })
             $extra = @()
             if ($Standalone) {
-                $maps = @($maps | Where-Object { $_ -in '/Game/Maps/P1_Romaniere', '/Game/Maps/Site_annecy-planfait' })
-                if ($maps.Count -ne 2) {
-                    Write-Error 'The standalone package needs the levels of La Romaniere and annecy-planfait (generate-site).'
+                $sites = @('annecy-planfait', 'moustiers-verdon', 'aiguines-verdon')
+                $wanted = @('/Game/Maps/P1_Romaniere') + @($sites | ForEach-Object { "/Game/Maps/Site_$_" })
+                $maps = @($maps | Where-Object { $_ -in $wanted })
+                if ($maps.Count -ne $wanted.Count) {
+                    Write-Error "The standalone package needs the levels of La Romaniere and of $($sites -join ', ') (generate-site)."
                     exit 1
                 }
                 $others = @(Get-ChildItem -Directory (Join-Path (Split-Path $projectPath) 'Content\Generated\Sites') |
-                    Where-Object Name -ne 'annecy-planfait' | ForEach-Object { "/Game/Generated/Sites/$($_.Name)" })
+                    Where-Object Name -notin $sites | ForEach-Object { "/Game/Generated/Sites/$($_.Name)" })
                 # The C++ runtime goes beside the game, so the tester installs nothing.
                 $extra = @('-nodebuginfo', "-applocaldirectory=$ueEngineDir\Binaries\ThirdParty\AppLocalDependencies")
                 if ($others.Count -gt 0) {
