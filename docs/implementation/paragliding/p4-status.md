@@ -27,6 +27,7 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 | P4-A16 | Map first, then a menu for each site, controller page, ears with speed bar and weight shift (owner request) | A→O | review | Claude, 2026-12-27 | Branch `p4/A16-site-menu-and-controls`. Map, then a page for each site with the air, guide and controllers. A short press keeps the ears folded, so the bar and the harness work with them ([ADR-0028](../../decisions/0028-map-first-menus-and-latched-ears.md)). Human step 16 |
 | P4-A17 | Choice of French or English in the main menu (owner request) | A→O | review | Claude, 2026-12-27 | Branch `p4/A17-language`, on top of B5. Menus, instructions in flight, vario and headset ([ADR-0029](../../decisions/0029-french-and-english.md)). Human step 18 |
 | P4-A18 | Generic name and original livery for the reference wing (owner request) | A→O | review | Claude, 2026-12-27 | Branch `p4/A18-generic-wing-name`, merged at the owner's request. `light-en-b-24`, shown as *Voile plume EN-B 24 — Relief*. Same physics. The livery is a relief map with contour lines ([ADR-0019](../../decisions/0019-open-source-with-donations.md), items 2 and 2b). Human step 19 |
+| P4-A19 | Main menu that does not hide the map, site settings on the map, 3D wing, pilot and controllers (owner request) | A→O | review | Claude, 2026-12-28 | Branch `p4/A19-home-3d`, on top of `p4/vscode-launch`. [ADR-0030](../../decisions/0030-3d-models-and-site-settings-on-the-map.md). Visual only. Human step 20 |
 | P4-B1 | Terrain wind and lake breeze | A | review | Claude, 2026-12-26 | Branch `p4/B-external-alpha`. [ADR-0026](../../decisions/0026-lake-and-slope-breeze.md). 16 WindNinja directions. Breeze off by default, all values *estimates* |
 | P4-B2 | Comparison with local tracks | A→O | pending evidence | Claude, 2026-12-26 | Same branch. [Tool ready](p4-planfait-annecy.md#comparison-with-real-flights-p4-b2), tested on made-up flights only. No consented track yet |
 | P4-B3 | Guided route, feedback form, trace | A→O | review | Claude, 2026-12-26 | Same branch. [ADR-0027](../../decisions/0027-flight-trace-and-standalone-package.md). A pilot that follows only the guide lands at Perroix, La Romanière and Lathuile |
@@ -39,8 +40,8 @@ Updated 2026-12-27. The agent work of P4 is built. **The stage now needs people,
 
 | # | Step | By | Unlocks |
 |---|---|---|---|
-| 1 | Another agent reviews P4-A16 to A18 and P4-B5. P4-B1 to B4 were reviewed on 2026-12-26 | A | Merged before this review, so findings go in a new branch |
-| 2 | Try the new menus on the desktop, with a gamepad and in the headset (human steps 16 and 18) | O | The trial |
+| 1 | Another agent reviews P4-A16 to A19 and P4-B5. P4-B1 to B4 were reviewed on 2026-12-26 | A | A16 to A18 and B5 were merged before this review, so their findings go in a new branch. A19 is not merged |
+| 2 | Try the new menus on the desktop, with a gamepad and in the headset (human steps 16, 18 and 20) | O | The trial |
 | 3 | Check the Fab, MetaHuman and Unreal terms for a free build (human step 13) | O | Giving the package to anyone |
 | 4 | Trial on a clean PC by someone outside the project (human step 14) | O | **Exit test of P4** |
 
@@ -197,6 +198,16 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 - Both packages built from `b14b708`. Offscreen, the full one opens on the map with the new wing as default, and the standalone one starts in the air above Annecy with its own default wing. The standalone one now offers the light wing too. No file in them, the program included, holds the commercial name. Not flown, not tried in the headset.
 - Traces recorded before this change name the old wing file, so *Revoir le dernier vol* cannot open them. Saved choices with the old wing fall back to the default, which is the same wing.
 
+## Checks for P4-A19 (2026-12-28, Ryzen 9 9950X, RTX 5080)
+
+- Unreal automation: 58 of 58, with the new `WindSim.P4.MapBelowMenu`.
+- `scripts/ci.ps1`: **failed, not because of this change**. The CMake caches of `win-debug`, `win-release` and `win-release-core` come from `C:/Dev/free-flight-lab`, and `uv run pytest` cannot find its launcher. The dependency rule, ruff, clang-format and `win-dev` (17 of 17) passed.
+- The blocked checks were run another way and passed: `uv run python -m pytest` 147, and the three presets in fresh folders, 17, 16 and 8.
+- To repair `ci.ps1`: delete these three build folders, and run `uv sync --reinstall`. Left to the owner, since the folders were not made by this task.
+- `MenuPages` changed on purpose: a click on a launch no longer opens the page of the site.
+- Seen offscreen: map, site settings and controllers, in French and English, at 1920 x 1080, 1280 x 720 and as in the headset. The package was built again and shows the same.
+- Not checked: the headset, the cost of the 3D view there, turning a model by hand, a flight in the package. The standalone package was not built again.
+
 ## Human Steps Pending (Owner)
 
 1. Fly the [checklist](../../setup/flight-handling.md#checklist-for-planfait-and-the-lake-owner) on the desktop, then in the headset (P4-A7).
@@ -219,6 +230,7 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 17. Read the [disclaimer](../../../DISCLAIMER.md) and the [player guide](../../player-guide.md) as if you did not know the game. Start the game in the headset with `LANCER-EN-VR.bat` (P4-B5). It was not tried with a headset.
 18. Fly once in each language, on the desktop and in the headset (P4-A17). Are the English words those that pilots use?
 19. Look at the new livery in flight, from the harness and from outside, on the desktop and in the headset (P4-A18). Do the lines stay clean when the wing moves?
+20. In the headset, open the main menu: is Annecy in plain view below it, and is the height comfortable? Turn the wing and the controllers with the trigger, and compare the labels with your own controllers. Is the picture steady at 72 Hz (P4-A19)? [Checklist](../../setup/flight-handling.md#checklist-for-the-menus-and-the-descent-on-ears-owner).
 
 ## Follow-ups
 
