@@ -8,6 +8,7 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 
 | ID | Task | By | Status | Agent, date | Notes |
 |---|---|---|---|---|---|
+| P4-VSCODE | VS Code build and desktop/VR launch | A | in progress | Codex, 2026-12-28 | Branch `p4/vscode-launch`. CI blocked by copied CMake caches and pytest launcher; headset launch needs owner check |
 | P4-A1 | Places and rules | A→O | pending evidence | Claude, 2026-12-24 | Four launches, three landings, with sources. Local pilot confirmation missing |
 | P4-A2 | Site data and far area | A | review | Claude, 2026-12-24 | [ADR-0022](../../decisions/0022-large-sites-and-site-choice.md). 20.8 km square, lake of 26.8 km², horizon |
 | P4-A3 | Alpine vegetation | A | review | Claude, 2026-12-24 | 813,020 trees in the far area, species from BD Forêt and height (*estimate*) |

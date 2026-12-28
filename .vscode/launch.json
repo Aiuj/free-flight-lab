@@ -2,31 +2,53 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "WindSimUE — Desktop (No VR)",
-      "type": "node-terminal",
+      "name": "WindSimUE — Desktop",
+      "type": "cppvsdbg",
       "request": "launch",
-      "command": "& \"${workspaceFolder}/build/packages/Windows/WindSimUE.exe\" -windowed -ResX=1600 -ResY=900 -nohmd -log",
+      "program": "${workspaceFolder}/build/packages/Windows/WindSimUE.exe",
+      "args": ["-windowed", "-ResX=1600", "-ResY=900", "-nohmd", "-log"],
       "cwd": "${workspaceFolder}/build/packages/Windows"
     },
     {
-      "name": "WindSimUE — VR (Quest 3 / OpenXR)",
-      "type": "node-terminal",
+      "name": "WindSimUE — VR",
+      "type": "cppvsdbg",
       "request": "launch",
-      "command": "& \"${workspaceFolder}/build/packages/Windows/WindSimUE.exe\" -vr -log",
+      "program": "${workspaceFolder}/build/packages/Windows/WindSimUE.exe",
+      "args": ["-vr", "-log"],
       "cwd": "${workspaceFolder}/build/packages/Windows"
     },
     {
-      "name": "WindSimUE — Desktop (Fullscreen, No VR)",
-      "type": "node-terminal",
+      "name": "WindSimUE — Build package and launch Desktop",
+      "type": "cppvsdbg",
       "request": "launch",
-      "command": "& \"${workspaceFolder}/build/packages/Windows/WindSimUE.exe\" -fullscreen -nohmd -log",
+      "preLaunchTask": "Unreal: Package Win64 Development",
+      "program": "${workspaceFolder}/build/packages/Windows/WindSimUE.exe",
+      "args": ["-windowed", "-ResX=1600", "-ResY=900", "-nohmd", "-log"],
+      "cwd": "${workspaceFolder}/build/packages/Windows"
+    },
+    {
+      "name": "WindSimUE — Build package and launch VR",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "preLaunchTask": "Unreal: Package Win64 Development",
+      "program": "${workspaceFolder}/build/packages/Windows/WindSimUE.exe",
+      "args": ["-vr", "-log"],
+      "cwd": "${workspaceFolder}/build/packages/Windows"
+    },
+    {
+      "name": "WindSimUE — Desktop fullscreen",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/packages/Windows/WindSimUE.exe",
+      "args": ["-fullscreen", "-nohmd", "-log"],
       "cwd": "${workspaceFolder}/build/packages/Windows"
     },
     {
       "name": "windsim-cli — Info (C++ Release)",
-      "type": "node-terminal",
+      "type": "cppvsdbg",
       "request": "launch",
-      "command": "& \"${workspaceFolder}/build/win-release/apps/windsim-cli/windsim-cli.exe\" info",
+      "program": "${workspaceFolder}/build/win-release/apps/windsim-cli/windsim-cli.exe",
+      "args": ["info"],
       "cwd": "${workspaceFolder}"
     }
   ]

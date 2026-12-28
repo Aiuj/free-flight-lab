@@ -39,7 +39,7 @@
     {
       "label": "Unreal: Build Editor",
       "type": "shell",
-      "command": "powershell",
+      "command": "pwsh",
       "args": [
         "-NoProfile",
         "-ExecutionPolicy",
@@ -54,7 +54,7 @@
     {
       "label": "Unreal: Package Win64 Development",
       "type": "shell",
-      "command": "powershell",
+      "command": "pwsh",
       "args": [
         "-NoProfile",
         "-ExecutionPolicy",
@@ -63,7 +63,7 @@
         "${workspaceFolder}/scripts/unreal.ps1",
         "package"
       ],
-      "group": "build",
+      "group": { "kind": "build", "isDefault": true },
       "problemMatcher": []
     },
     {
@@ -83,7 +83,7 @@
     {
       "label": "CI: Run Full Local CI",
       "type": "shell",
-      "command": "powershell",
+      "command": "pwsh",
       "args": [
         "-NoProfile",
         "-ExecutionPolicy",
