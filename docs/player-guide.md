@@ -69,6 +69,7 @@ If the headset loses the link, the flight pauses and waits for it in the menu. W
 2. Set *Guided flight* to *YES*, and leave the wind as proposed. To use another launch, click it on the map.
 3. Open *Show controllers and keyboard* to see every button.
 4. Choose *GO TO THE LAUNCH*, and follow the instructions on the screen, one at a time, down to the landing.
+5. Press **Y** (left **X** in VR) to see the air and the way to fly, as arrows: magenta to the landing area, violet for the turns that lose height, white for the final.
 
 What happens in short:
 
@@ -98,7 +99,7 @@ The game shows them: *Show controllers and keyboard*, in every menu. The Quest 3
 | Pilot or outside view | X | Y | Click the right stick |
 | Look around | Mouse | Right stick | Your head |
 | Recentre the view | V | | Left Y |
-| See the air: thermals, wind, rotors | Y (O adds your track) | | Left X |
+| See the air (thermals, wind, rotors) and the way of a guided flight or route | Y (O adds your track) | | Left X |
 | Vario: zoom | F3 | | Click the left stick |
 | Vario sound | M | | In the menu |
 | Flight menu | Tab | Back or Start | Right B, or left Menu |
@@ -117,11 +118,17 @@ The game shows them: *Show controllers and keyboard*, in every menu. The Quest 3
 | Moustiers (Verdon) | 4 | No, built from source only |
 | Aiguines (Verdon) | 4 | No, built from source only |
 
-The panel beside the map sets the wind, hour, month and thermals. *All settings, on the spot* opens the page of the site, which adds the sky, the rotor alert and the fine settings of the air. A compass shows whether the wind suits the launch: green is good, orange is difficult, red is no. *Route* adds a route with beacons. *Rotor alert* warns of rotors behind the relief. A real pilot sees none of these aids.
+The panel beside the map sets the wind, hour, month and thermals. *All settings, on the spot* opens the page of the site, which adds the sky, the rotor alert and the fine settings of the air. A compass shows whether the wind suits the launch: green is good, orange is difficult, red is no. *Route* adds a route with beacons, against the clock. With the air shown, arrows lead to the next beacon in magenta and to the others in blue. Turn *Guided flight* off to see them. *Guided flight* turns itself off after your first complete one. *Rotor alert* warns of rotors behind the relief. A real pilot sees none of these aids.
 
 On the left of the main menu, the wing, the harness and the pilot show in 3D. Change them with the arrows below, and drag the model to turn it.
 
-The wings are generic. They copy no commercial product.
+| Wing | For |
+|---|---|
+| School EN-A | First flights: slower, calmer in turns, shorter glide |
+| EN-B, light or standard | Everyday flying. Both fly the same |
+| Cross-country EN-C | Routes: faster on the speed bar, longer glide, livelier |
+
+The wings are generic. They copy no commercial product, and their values are estimates. All of them collapse in the same way in turbulence: in this game, an EN-A is not safer than an EN-C.
 
 Your choices are kept in `WindSimUE\Saved\WindSim\settings.json`. **R** on a menu page gives the default values and keeps the language. Deleting the file resets everything.
 

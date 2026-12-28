@@ -635,10 +635,22 @@ bool FWindSimEquipmentLibraryTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("At least 2 harnesses registered in library"), Library.GetHarnesses().Num() >= 2);
 
     const FWindSimGliderVisualSpec* LightWing = Library.FindGliderById(TEXT("light-en-b-24"));
+    for (const TPair<const TCHAR*, const TCHAR*>& Class : {TPair<const TCHAR*, const TCHAR*>(TEXT("generic-en-a-24"), TEXT("EN-A")),
+                                                           TPair<const TCHAR*, const TCHAR*>(TEXT("generic-en-c-24"), TEXT("EN-C"))})
+    {
+        const FWindSimGliderVisualSpec* Wing = Library.FindGliderById(Class.Key);
+        if (!TestNotNull(FString::Printf(TEXT("%s in the catalog"), Class.Key), Wing)) continue;
+        TestEqual(TEXT("Its class"), Wing->WingClass, FString(Class.Value));
+        TestTrue(TEXT("Its class is in its name"), Wing->DisplayName.Contains(Class.Value));
+        FWindSimSessionAdapter Flight;
+        Flight.SetEquipmentOverride(Wing->Id, Wing->EquipmentFilePath);
+        TestTrue(TEXT("It flies"), Flight.CreateAirborneSession(EWindSimWindMode::Uniform) &&
+                 Flight.StepExactTicks(3000, FWindSimControlInput()) && Flight.GetTelemetry().FlightPhase == EWindSimFlightPhase::Airborne);
+    }
     if (TestNotNull(TEXT("Light EN-B 24 present in catalog"), LightWing))
     {
         TestEqual(TEXT("Light EN-B 24 cell count"), LightWing->Cells, 55);
-        TestEqual(TEXT("Light EN-B 24 livery pattern"), LightWing->LiveryPattern, FString(TEXT("contour_map")));
+        TestEqual(TEXT("Light EN-B 24 livery pattern"), LightWing->LiveryPattern, FString(TEXT("swept_panels")));
         TestTrue(TEXT("Light EN-B 24 projected span matches 9.22 m"), FMath::IsNearlyEqual(LightWing->ProjectedSpanM, 9.22f, 0.02f));
         TestTrue(TEXT("Light EN-B 24 equipment file exists"), FPaths::FileExists(LightWing->EquipmentFilePath));
 

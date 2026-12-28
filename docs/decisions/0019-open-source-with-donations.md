@@ -34,8 +34,8 @@ The licence covers only our own work. Engine code is never included. Datasets ke
 | # | Item | By |
 |---|---|---|
 | 1 | Choose the licence, add `LICENSE` and a `NOTICE` with data attributions | **Done** (`LICENSE`, `LICENSE-DATA`, `NOTICE`) |
-| 2 | Replace the commercial wing name by a generic one (sheet, catalog, code, tests, docs) | **Done** 2026-12-27: `light-en-b-24`, "Voile plume EN-B 24 — Relief". The name stays in the check that keeps it out of packages |
-| 2b | Replace the livery that followed the colours and pattern of the commercial wing | **Done** 2026-12-27: *Relief*, contour lines drawn for this project (`contour_map` in `WindSimCanopyComponent.cpp`) |
+| 2 | Replace the commercial wing name by a generic one (sheet, catalog, code, tests, docs) | **Done** 2026-12-27: `light-en-b-24`, "Voile plume EN-B 24" (*Fuchsia* since 2026-12-28). The name stays in the check that keeps it out of packages |
+| 2b | Replace the livery that followed the colours and pattern of the commercial wing | **Done** 2026-12-27: *Relief*, contour lines drawn for this project (`contour_map` in `WindSimCanopyComponent.cpp`). On 2026-12-28 the owner asked for the colours of their wing again: *Fuchsia* takes the colours, with our own drawing ([ADR-0031](0031-guide-path-and-wing-classes.md)). To look at again before publishing |
 | 3 | Commit author email | **Done** 2026-12-27: this repository starts from one commit, signed with a GitHub no-reply address. The earlier history stays in a private archive |
 | 4 | Choose what is published | **Done** 2026-12-27: `main` only, without the earlier branches |
 | 5 | Remove the generated `SecurityToken` from `unreal/WindSimUE/Config/DefaultEngine.ini` | **Done** 2026-12-27. The Android file server plugin that generates it is off, so the editor does not write a new one. |

@@ -18,6 +18,7 @@ class AWindSimPathOverlayActor;
 class AWindSimRegionMap;
 class AWindSimPlaceMarkersActor;
 class AWindSimRouteActor;
+class AWindSimGuidePathActor;
 class AWindSimStudio;
 class AWindSimWindsockActor;
 class UCameraComponent;
@@ -238,6 +239,9 @@ public:
     void SetGuideEnabled(bool bEnabled) { bGuideEnabled = bEnabled; }
     /** Called every frame. */
     void UpdateGuide();
+    /** Arrows of the way to fly, with the aerology only (P4-A20). */
+    void UpdateGuidePath();
+    const AWindSimGuidePathActor* GetGuidePath() const { return GuidePathActor; }
     FString SaveFeedback();
     void SetFeedbackFolder(const FString& Folder) { FeedbackFolder = Folder; }
     const FWindSimFeedback& GetFeedback() const { return Feedback; }
@@ -498,6 +502,9 @@ private:
 
     UPROPERTY(Transient)
     TObjectPtr<AWindSimRouteActor> RouteActor = nullptr;
+
+    UPROPERTY(Transient)
+    TObjectPtr<AWindSimGuidePathActor> GuidePathActor = nullptr;
 
     /** Launches and landings in the scene, shown with the wind and the thermals. */
     void UpdatePlaceMarkers();

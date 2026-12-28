@@ -1,0 +1,137 @@
+{
+  "schema_version": 0,
+  "id": "generic-en-a-24",
+  "type": "paraglider",
+  "class": "EN-A",
+  "archetype": "en-a-school",
+  "validation_status": "estimate",
+  "estimate": true,
+  "notes": "Generic EN-A wing for the first flights, size 24: few cells, low aspect ratio, slower and heavier to turn than the EN-B sheets. It stands for no commercial wing. All values are unvalidated estimates. Collapses use the same model for every wing: this one is not simulated as more resistant to them.",
+  "geometry": {
+    "estimate": true,
+    "source": "estimate (typical EN-A school wing, size 24)",
+    "flat_area_m2": 24.0,
+    "flat_span_m": 10.73,
+    "flat_aspect_ratio": 4.8,
+    "projected_area_m2": 20.6,
+    "projected_span_m": 8.73,
+    "projected_aspect_ratio": 3.7,
+    "mean_chord_m": 2.2,
+    "max_chord_m": 2.77,
+    "cells": 38,
+    "arc_anhedral_deg_estimate": 15.0,
+    "panel_span_offset_fraction": 0.25,
+    "canopy_height_above_pilot_m_estimate": 6.7
+  },
+  "mass": {
+    "estimate": true,
+    "source": "estimate (typical EN-A school wing, size 24)",
+    "glider_weight_kg": 4.4,
+    "takeoff_weight_min_kg": 75.0,
+    "takeoff_weight_max_kg": 95.0,
+    "default_pilot_harness_mass_kg": 85.0,
+    "default_all_up_mass_kg": 89.4
+  },
+  "lines": {
+    "estimate": true,
+    "line_lengths_m": {
+      "A": 7.0,
+      "B": 6.9,
+      "C": 7.1
+    },
+    "total_line_length_m": 245.0,
+    "line_layout": "estimate: 3/4/3",
+    "risers": "A-A'/B/C",
+    "speed_bar_travel_mm": 120.0,
+    "speed_bar_rigging_shift_deg_estimate": -3.0,
+    "weight_shift_max_offset_m_estimate": 0.21
+  },
+  "controls_dynamics": {
+    "estimate": true,
+    "smoothing_time_constant_s_estimate": 0.16,
+    "travel_rate_limit_per_s_estimate": 3.2
+  },
+  "aerodynamics_p0_estimate": {
+    "estimate": true,
+    "source": "estimate (EN-A baseline from the light EN-B sheet with more drag and damping, unvalidated)",
+    "rigging_angle_deg_estimate": 5.6,
+    "cl_0_estimate": 0.35,
+    "cl_alpha_per_rad_estimate": 3.65,
+    "alpha_stall_deg_estimate": 17.5,
+    "cd_0_profile_estimate": 0.037,
+    "induced_drag_k_estimate": 0.052,
+    "brake_delta_cl_estimate": 0.36,
+    "brake_delta_cd_estimate": 0.065,
+    "lines_cda_m2_estimate": 0.2,
+    "pilot_cda_m2_estimate": 0.24,
+    "cm_0_estimate": -0.118,
+    "cm_alpha_per_rad_estimate": -0.36,
+    "rotational_damping_estimate": {
+      "roll_p_nms_per_rad": 32.0,
+      "pitch_q_nms_per_rad": 27.0,
+      "yaw_r_nms_per_rad": 26.0
+    }
+  },
+  "reference_performance_estimate": {
+    "estimate": true,
+    "source": "estimate (unvalidated EN-A target band)",
+    "trim_speed_kmh_estimate": 37.0,
+    "trim_speed_band_kmh_estimate": [34.0, 39.0],
+    "max_speed_kmh_estimate": 41.0,
+    "min_sink_ms_estimate": 1.15,
+    "min_sink_band_ms_estimate": [1.05, 1.35],
+    "max_glide_estimate": 8.8,
+    "glide_band_estimate": [7.8, 9.3]
+  },
+  "visual": {
+    "display_name": "Voile ecole EN-A 24 — Prairie",
+    "manufacturer": "Generic",
+    "model": "School EN-A",
+    "size": "24",
+    "color_scheme": "Prairie",
+    "livery_pattern": "banded_classic",
+    "geometry": {
+      "cells": 38,
+      "open_cells_ratio": 0.8,
+      "projected_span_m": 8.73,
+      "center_chord_m": 2.77,
+      "tip_chord_m": 0.74,
+      "shape_source": "estimate: NACA 24018 section and arc of a public wing model in glidersim (MIT), sized to the flat span and area of this sheet",
+      "mean_anhedral_deg_estimate": 29.6,
+      "tip_anhedral_deg_estimate": 75.0,
+      "chord_alignment_fraction_estimate": 0.7,
+      "tip_washin_deg_estimate": 4.0,
+      "canopy_height_m": 6.7,
+      "max_thickness_ratio": 0.18,
+      "camber_ratio": 0.0208,
+      "cell_ballooning_m": 0.05,
+      "sharknose_intake_start": 0.025,
+      "sharknose_intake_end": 0.075
+    },
+    "lines": {
+      "riser_length_m": 0.5,
+      "mid_cascade_fraction": 0.58,
+      "upper_cascade_fraction": 0.84,
+      "a_riser_rgb": [250, 196, 32],
+      "b_riser_rgb": [42, 44, 50],
+      "c_riser_rgb": [36, 38, 44],
+      "main_a_line_rgb": [236, 186, 48],
+      "main_bc_line_rgb": [168, 170, 165],
+      "upper_gallery_rgb": [218, 220, 214],
+      "brake_line_rgb": [250, 226, 120],
+      "toggle_rgb": [250, 196, 32]
+    },
+    "palette": {
+      "upper_base_rgb": [92, 178, 62],
+      "lower_base_rgb": [176, 220, 120],
+      "accent_primary_rgb": [250, 196, 32],
+      "accent_secondary_rgb": [250, 250, 244],
+      "leading_edge_rgb": [250, 250, 244],
+      "tip_rgb": [24, 112, 74],
+      "intake_interior_rgb": [30, 58, 30],
+      "rib_seam_darken": 0.22,
+      "subsurface_strength": 0.6,
+      "roughness": 0.36
+    }
+  }
+}

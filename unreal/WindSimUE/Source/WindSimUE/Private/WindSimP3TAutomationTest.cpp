@@ -9,6 +9,7 @@
 #include "WindSimCloudscape.h"
 #include "WindSimFlightPawn.h"
 #include "WindSimSite.h"
+#include "WindSimGuidePathActor.h"
 #include "WindSimRouteActor.h"
 #include "WindSimRouteResults.h"
 #include "WindSimSessionAdapter.h"
@@ -479,6 +480,22 @@ bool FWindSimRoutesTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("A passed cylinder is removed"), Actor->GetCylinderCount(), 1);
     Actor->ShowRoute(nullptr, 0);
     TestEqual(TEXT("No route, no cylinder"), Actor->GetCylinderCount(), 0);
+
+    // The legs, shown with the aerology
+    AWindSimGuidePathActor* Arrows = NewObject<AWindSimGuidePathActor>();
+    const uint64 BeforeArrows = S.GetStateHash();
+    Arrows->ShowPath(FWindSimGuide(), &Route, 0, S);
+    TestTrue(TEXT("Arrows to the goal"), Arrows->GetArrowCount() > 0 &&
+             FVector::Dist2D(Arrows->GetPath().Last().EnuM, Route.Turnpoints[1].CenterEnuM) < 1.0);
+    TestTrue(TEXT("Inside the start, straight to the first beacon"), Arrows->GetPath().Last().Leg == EWindSimPathLeg::NextLeg);
+    FWindSimRoute Away = Route;
+    Away.Turnpoints[0].CenterEnuM += FVector(2000.0, 0.0, 0.0);
+    const TArray<FWindSimPathPoint> Legs = AWindSimGuidePathActor::PlanRoute(Away, 0, S);
+    TestTrue(TEXT("Outside, the next leg and then the others"), Legs[0].Leg == EWindSimPathLeg::NextLeg &&
+             Legs.Last().Leg == EWindSimPathLeg::LaterLeg);
+    TestTrue(TEXT("Drawing changes nothing"), S.GetStateHash() == BeforeArrows);
+    Arrows->ShowPath(FWindSimGuide(), nullptr, 0, S);
+    TestEqual(TEXT("No route, no arrows"), Arrows->GetArrowCount(), 0);
 
     const auto Fly = [&](int32 MaxSeconds, FWindSimSessionAdapter* Other)
     {

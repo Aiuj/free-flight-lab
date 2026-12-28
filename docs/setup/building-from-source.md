@@ -138,6 +138,8 @@ Useful for reviews:
 | `-WindSimTurn=<yaw>,<pitch>` | Holds the 3D model of the page still, in degrees |
 | `-WindSimLang=fr` or `en` | Starts in that language |
 | `-WindSimSkipIntro` | Skips the menus |
+| `-WindSimWing=<id>` | Flies a wing of `equipment/paragliding/catalog.json` |
+| `-WindSimGuide`, `-WindSimFlow` | Turns the guided flight on, shows the air and the way to fly |
 | `-WindSimScenario=<file>` | Flies the day of a scenario file |
 | `-WindSimReplay=<file>` | Flies a trace again |
 | `-WindSimShot=<file>` | Takes a picture |

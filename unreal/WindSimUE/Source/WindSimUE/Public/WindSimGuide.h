@@ -20,6 +20,22 @@ enum class EWindSimGuideStep : uint8
     Crashed
 };
 
+/** What a stretch of the way to fly is for. */
+enum class EWindSimPathLeg : uint8
+{
+    ToField,
+    Turns,
+    Final,
+    NextLeg,  // Of a route
+    LaterLeg
+};
+
+struct FWindSimPathPoint
+{
+    FVector EnuM = FVector::ZeroVector;
+    EWindSimPathLeg Leg = EWindSimPathLeg::ToField;
+};
+
 /**
  * Guided flight from the launch to its landing (P4-B3): one short order at a time, from the telemetry.
  * It only reads the flight. A training aid for the simulator, not advice for real flying.
@@ -47,6 +63,17 @@ public:
 
     /** The order, with the keys of the desktop or the controllers. */
     FString GetText(bool bVr) const;
+
+    /**
+     * The way the orders lead from here, for the 3D arrows (P4-A20): to the turning place, turns down to the
+     * height of the final, then into the wind. With the glide in this wind, so an estimate like the orders.
+     */
+    TArray<FWindSimPathPoint> PlanPath(const FWindSimSessionAdapter& Session) const;
+    /** Changes when the way must be drawn again: before the turns, in the turns, final. */
+    int32 GetPathStage() const { return Step < EWindSimGuideStep::LoseHeight ? 0 : Step == EWindSimGuideStep::LoseHeight ? 1 : 2; }
+    /** A straight leg every 25 m, at least OverGroundM over the ground except in its last OpenEndM. */
+    static void AddLeg(TArray<FWindSimPathPoint>& Out, const FVector& From, const FVector& To, EWindSimPathLeg Leg,
+                       const FWindSimSessionAdapter& Session, double OverGroundM, double OpenEndM = 0.0);
 
     static double HeadingDeg(const FWindSimTelemetry& T);
 

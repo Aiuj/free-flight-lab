@@ -20,10 +20,15 @@
 namespace {
 
 int g_failures = 0;
+std::string g_flight;  // Wing and altitude of the flight under test, for the messages
+
+// One sheet for each set of physics numbers: generic-en-b-24 flies like light-en-b-24.
+constexpr std::array<const char*, 4> kWings = {"generic-en-b-p0.json", "light-en-b-24.json",
+                                               "generic-en-a-24.json", "generic-en-c-24.json"};
 
 void check(bool cond, const char* msg) {
     if (!cond) {
-        std::cerr << "FAIL: " << msg << "\n";
+        std::cerr << "FAIL: " << msg << " [" << g_flight << "]\n";
         ++g_failures;
     }
 }
@@ -624,7 +629,8 @@ void test_full_control_stays_bounded_and_recovers() {
     using namespace windsim::paragliding;
     constexpr double kDeg = 180.0 / 3.141592653589793;
 
-    for (const char* wing : {"generic-en-b-p0.json", "light-en-b-24.json"}) {
+    for (const char* wing : kWings) {
+        g_flight = wing;
         std::ifstream ifs(
             std::filesystem::path(WINDSIM_SOURCE_DIR) / "equipment" / "paragliding" / wing,
             std::ios::binary);
@@ -690,7 +696,8 @@ void test_steep_turns_bank_into_the_turn() {
     using namespace windsim;
     using namespace windsim::paragliding;
     constexpr double kDeg = 180.0 / 3.141592653589793;
-    for (const char* wing : {"generic-en-b-p0.json", "light-en-b-24.json"}) {
+    for (const char* wing : kWings) {
+        g_flight = wing;
         std::ifstream ifs(
             std::filesystem::path(WINDSIM_SOURCE_DIR) / "equipment" / "paragliding" / wing,
             std::ios::binary);
@@ -744,7 +751,8 @@ void test_steep_turns_bank_into_the_turn() {
 void test_descent_manoeuvres() {
     using namespace windsim;
     using namespace windsim::paragliding;
-    for (const char* wing : {"generic-en-b-p0.json", "light-en-b-24.json"}) {
+    for (const char* wing : kWings) {
+        g_flight = wing;
         std::ifstream ifs(
             std::filesystem::path(WINDSIM_SOURCE_DIR) / "equipment" / "paragliding" / wing,
             std::ios::binary);
@@ -872,6 +880,7 @@ public:
     };
 
     ManoeuvreFlight(const char* wing, double altitude_m) : world_(make_still_world(-3000.0)) {
+        g_flight = std::string(wing) + ", " + std::to_string(static_cast<int>(altitude_m)) + " m";
         std::ifstream ifs(
             std::filesystem::path(WINDSIM_SOURCE_DIR) / "equipment" / "paragliding" / wing,
             std::ios::binary);
@@ -885,11 +894,12 @@ public:
             std::make_unique<windsim::paragliding::ParagliderSport>(), world_, sc, true, 1000);
     }
 
-    Result fly(double left, double right, double shift, double seconds) {
+    Result fly(double left, double right, double shift, double seconds, double speed_bar = 0.0) {
         using namespace windsim;
         using namespace windsim::paragliding;
         constexpr double kDeg = 180.0 / 3.141592653589793;
-        const auto bytes = ParaglidingCommand::from_normalized(left, right, shift, 0.0).to_bytes();
+        const auto bytes =
+            ParaglidingCommand::from_normalized(left, right, shift, speed_bar).to_bytes();
         const CommandView view{"paragliding", kCommandSchemaVersion, bytes.data(), bytes.size()};
         const int steps = static_cast<int>(seconds * 20.0);
         const double z = session_->snapshot().common.position.z;
@@ -935,8 +945,6 @@ private:
     std::unique_ptr<windsim::Session> session_;
     std::vector<std::string> seen_;
 };
-
-constexpr std::array<const char*, 2> kWings = {"generic-en-b-p0.json", "light-en-b-24.json"};
 
 void test_spiral_dive() {
     for (const char* wing : kWings) {
@@ -1205,20 +1213,44 @@ void test_lee_rotor_reaches_the_wing() {
     check(worst_collapse[0] < 0.05 && worst_collapse[1] > 0.10, "The rotor can fold the wing");
 }
 
-// The default wing flies inside the reference band of its own sheet.
-void test_light_wing_reference_performance() {
-    ManoeuvreFlight f("light-en-b-24.json", 300.0);
-    f.fly(0, 0, 0, 15);
-    const auto trim = f.fly(0, 0, 0, 10);
-    const double glide = std::sqrt(trim.payload.airspeed_ms * trim.payload.airspeed_ms -
-                                   trim.sink_ms * trim.sink_ms) /
-                         trim.sink_ms;
-    printf("Light EN-B trim: %.2f m/s, sink %.2f m/s, glide %.1f\n", trim.payload.airspeed_ms,
-           trim.sink_ms, glide);
-    check(trim.sink_ms > 0.95 && trim.sink_ms < 1.30, "Light EN-B sink is in its reference band");
-    check(glide > 8.5 && glide < 10.8, "Light EN-B glide is in its reference band");
-    check(trim.payload.airspeed_ms * 3.6 > 35.0 && trim.payload.airspeed_ms * 3.6 < 41.0,
-          "Light EN-B trim speed is in its reference band");
+// Each wing flies inside the reference band of its own sheet, and the classes stay in order: an
+// EN-C glides further and goes faster on the bar than an EN-B, and an EN-B than an EN-A.
+void test_wing_reference_performance() {
+    struct Band {
+        const char* wing;
+        double sink_min, sink_max, glide_min, glide_max, trim_min_kmh, trim_max_kmh;
+        double bar_min_kmh, bar_max_kmh;
+    };
+    double last_glide = 0.0, last_bar_kmh = 0.0;
+    for (const Band& b :
+         {Band{"generic-en-a-24.json", 1.05, 1.35, 7.8, 9.3, 34.0, 39.0, 39.0, 43.0},
+          Band{"light-en-b-24.json", 0.95, 1.30, 8.5, 10.8, 35.0, 41.0, 0.0, 99.0},
+          Band{"generic-en-c-24.json", 0.85, 1.15, 10.0, 11.8, 37.0, 42.0, 47.0, 52.0}}) {
+        ManoeuvreFlight f(b.wing, 300.0);
+        f.fly(0, 0, 0, 15);
+        const auto trim = f.fly(0, 0, 0, 10);
+        const double glide = std::sqrt(trim.payload.airspeed_ms * trim.payload.airspeed_ms -
+                                       trim.sink_ms * trim.sink_ms) /
+                             trim.sink_ms;
+        const double trim_kmh = trim.payload.airspeed_ms * 3.6;
+        f.fly(0, 0, 0, 15, 1.0);
+        const auto bar = f.fly(0, 0, 0, 10, 1.0);
+        const double bar_kmh = bar.payload.airspeed_ms * 3.6;
+        printf("%s: trim %.1f km/h, sink %.2f m/s, glide %.1f, full bar %.1f km/h, sink %.2f\n",
+               b.wing, trim_kmh, trim.sink_ms, glide, bar_kmh, bar.sink_ms);
+        check(trim.sink_ms > b.sink_min && trim.sink_ms < b.sink_max,
+              "Sink is in the reference band of the sheet");
+        check(glide > b.glide_min && glide < b.glide_max,
+              "Glide is in the reference band of the sheet");
+        check(trim_kmh > b.trim_min_kmh && trim_kmh < b.trim_max_kmh,
+              "Trim speed is in the reference band of the sheet");
+        check(bar_kmh > b.bar_min_kmh && bar_kmh < b.bar_max_kmh,
+              "Speed on full bar is near the maximum of the sheet");
+        check(glide > last_glide + 0.4 && bar_kmh > last_bar_kmh + 1.0,
+              "A higher class glides further and goes faster");
+        last_glide = glide;
+        last_bar_kmh = bar_kmh;
+    }
 }
 
 void test_full_stall_and_spin() {
@@ -1320,7 +1352,7 @@ int main() {
     test_hillside_crash();
     test_circles_drift_with_the_wind();
     test_lee_rotor_reaches_the_wing();
-    test_light_wing_reference_performance();
+    test_wing_reference_performance();
     test_full_stall_and_spin();
     test_normal_control_does_not_stall();
     test_steep_turns_bank_into_the_turn();

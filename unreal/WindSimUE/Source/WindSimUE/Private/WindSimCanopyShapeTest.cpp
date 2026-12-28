@@ -40,6 +40,20 @@ bool FWindSimCanopyShapeTest::RunTest(const FString& Parameters)
             (Shape.Columns[I + 1].S - Shape.Columns[I].S) * Shape.HalfFlatSpanCm * 0.01;
     }
     TestTrue(TEXT("Published flat area 23.8 m2 within 3 %"), FMath::Abs(AreaM2 / 23.8 - 1.0) < 0.03);
+    for (const TTuple<const TCHAR*, float, float>& Sheet : {MakeTuple(TEXT("generic-en-a-24"), 10.73f, 24.0f), MakeTuple(TEXT("generic-en-c-24"), 12.14f, 23.4f)})
+    {
+        const FWindSimGliderVisualSpec* Other = Library.FindGliderById(Sheet.Get<0>());
+        if (!TestNotNull(Sheet.Get<0>(), Other)) continue;
+        FShape Drawn;
+        Drawn.Build(*Other);
+        double Area = 0.0;
+        for (int32 I = 0; I + 1 < Drawn.Columns.Num(); ++I)
+        {
+            Area += 0.5e-4 * (Drawn.Columns[I].ChordCm + Drawn.Columns[I + 1].ChordCm) * (Drawn.Columns[I + 1].S - Drawn.Columns[I].S) * Drawn.HalfFlatSpanCm;
+        }
+        TestTrue(FString::Printf(TEXT("%s: flat span and area of its sheet within 3 %%"), Sheet.Get<0>()),
+                 FMath::Abs(Drawn.HalfFlatSpanCm * 0.02f / Sheet.Get<1>() - 1.0f) < 0.03f && FMath::Abs(Area / Sheet.Get<2>() - 1.0) < 0.03);
+    }
     TestEqual(TEXT("Half span at the tip"), static_cast<float>(Shape.Columns.Last().YCm), 461.0f, 0.5f);
 
     // The whole set of meshes, as drawn.

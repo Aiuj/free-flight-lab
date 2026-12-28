@@ -6,11 +6,11 @@
   "gliders": [
     {
       "id": "light-en-b-24",
-      "display_name": "Voile plume EN-B 24 — Relief",
+      "display_name": "Voile plume EN-B 24 — Fuchsia",
       "manufacturer": "Generic",
       "model": "Light EN-B",
       "size": "24",
-      "color_scheme": "Relief",
+      "color_scheme": "Fuchsia",
       "wing_class": "EN-B",
       "file": "equipment/paragliding/light-en-b-24.json"
     },
@@ -23,6 +23,26 @@
       "color_scheme": "Lagon",
       "wing_class": "EN-B",
       "file": "equipment/paragliding/generic-en-b-24.json"
+    },
+    {
+      "id": "generic-en-a-24",
+      "display_name": "Voile ecole EN-A 24 — Prairie",
+      "manufacturer": "Generic",
+      "model": "School EN-A",
+      "size": "24",
+      "color_scheme": "Prairie",
+      "wing_class": "EN-A",
+      "file": "equipment/paragliding/generic-en-a-24.json"
+    },
+    {
+      "id": "generic-en-c-24",
+      "display_name": "Voile cross EN-C 24 — Relief",
+      "manufacturer": "Generic",
+      "model": "Cross-country EN-C",
+      "size": "24",
+      "color_scheme": "Relief",
+      "wing_class": "EN-C",
+      "file": "equipment/paragliding/generic-en-c-24.json"
     },
     {
       "id": "generic-en-b-p0",

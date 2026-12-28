@@ -107,6 +107,29 @@ namespace
                 Col = BlendColor(Col, IntakeCol, MouthMask * 0.88f);
             }
         }
+        else if (Spec.LiveryPattern == TEXT("swept_panels"))
+        {
+            // Large flat colours with a ribbon swept from the trailing edge to the tip of the leading edge, and a
+            // panel outside it. Drawn for this project: the taste of a modern light wing, not the drawing of one.
+            const float Swept = 0.44f + 0.46f * FMath::Pow(1.0f - Ct, 1.25f);
+            const float RibbonHalf = 0.012f + 0.070f * Ct;
+            const float Ribbon = 1.0f - SmoothEdge(RibbonHalf - 0.003f, RibbonHalf + 0.003f, FMath::Abs(AbsS - Swept));
+            const float PanelIn = Swept + RibbonHalf + 0.045f;
+            const float PanelOut = PanelIn + 0.27f * FMath::Clamp((Ct - 0.30f) / 0.70f, 0.0f, 1.0f);
+            const float Panel = SmoothEdge(PanelIn - 0.003f, PanelIn + 0.003f, AbsS) *
+                                (1.0f - SmoothEdge(PanelOut - 0.003f, PanelOut + 0.003f, AbsS)) * SmoothEdge(0.30f, 0.32f, Ct);
+            // The lower skin is pale, so the panel is dark there.
+            Col = BlendColor(Col, bUpper ? Accent2 : UpperBase, Panel);
+            Col = BlendColor(Col, Accent1, Ribbon);
+            Col = BlendColor(Col, LeCol, 1.0f - SmoothEdge(0.030f, 0.036f, Ct));
+            Col = BlendColor(Col, TipCol, SmoothEdge(0.965f, 0.972f, AbsS));
+            if (!bUpper && bOpenCell)
+            {
+                const float MouthMask = SmoothEdge(Spec.SharknoseIntakeStart - 0.005f, Spec.SharknoseIntakeStart + 0.008f, Ct) *
+                                        (1.0f - SmoothEdge(Spec.SharknoseIntakeEnd - 0.010f, Spec.SharknoseIntakeEnd + 0.008f, Ct));
+                Col = BlendColor(Col, IntakeCol, MouthMask * 0.88f);
+            }
+        }
         else
         {
             // Clean classic banded livery (e.g. Generic EN-B P0 Provence)

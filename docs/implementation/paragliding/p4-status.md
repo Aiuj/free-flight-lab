@@ -28,6 +28,7 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 | P4-A17 | Choice of French or English in the main menu (owner request) | A→O | review | Claude, 2026-12-27 | Branch `p4/A17-language`, on top of B5. Menus, instructions in flight, vario and headset ([ADR-0029](../../decisions/0029-french-and-english.md)). Human step 18 |
 | P4-A18 | Generic name and original livery for the reference wing (owner request) | A→O | review | Claude, 2026-12-27 | Branch `p4/A18-generic-wing-name`, merged at the owner's request. `light-en-b-24`, shown as *Voile plume EN-B 24 — Relief*. Same physics. The livery is a relief map with contour lines ([ADR-0019](../../decisions/0019-open-source-with-donations.md), items 2 and 2b). Human step 19 |
 | P4-A19 | Main menu that does not hide the map, site settings on the map, 3D wing, pilot and controllers (owner request) | A→O | review | Claude, 2026-12-28 | Branch `p4/A19-home-3d`, on top of `p4/vscode-launch`. [ADR-0030](../../decisions/0030-3d-models-and-site-settings-on-the-map.md). Visual only. Human step 20 |
+| P4-A20 | Way to fly shown with the aerology, colours of the light EN-B, EN-A and EN-C wings (owner request) | A→O | review | Claude, 2026-12-28 | Branch `p4/A20-wings-and-guide-path`, on top of A19. [ADR-0031](../../decisions/0031-guide-path-and-wing-classes.md). New wings are *estimates*. Human step 21 |
 | P4-B1 | Terrain wind and lake breeze | A | review | Claude, 2026-12-26 | Branch `p4/B-external-alpha`. [ADR-0026](../../decisions/0026-lake-and-slope-breeze.md). 16 WindNinja directions. Breeze off by default, all values *estimates* |
 | P4-B2 | Comparison with local tracks | A→O | pending evidence | Claude, 2026-12-26 | Same branch. [Tool ready](p4-planfait-annecy.md#comparison-with-real-flights-p4-b2), tested on made-up flights only. No consented track yet |
 | P4-B3 | Guided route, feedback form, trace | A→O | review | Claude, 2026-12-26 | Same branch. [ADR-0027](../../decisions/0027-flight-trace-and-standalone-package.md). A pilot that follows only the guide lands at Perroix, La Romanière and Lathuile |
@@ -208,6 +209,14 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 - Seen offscreen: map, site settings and controllers, in French and English, at 1920 x 1080, 1280 x 720 and as in the headset. The package was built again and shows the same.
 - Not checked: the headset, the cost of the 3D view there, turning a model by hand, a flight in the package. The standalone package was not built again.
 
+## Checks for P4-A20 (2026-12-28, Ryzen 9 9950X, RTX 5080)
+
+- Unreal automation: 58 of 58. The guided flight test now also checks the arrows: from the launch to the field, never under the ground, and within reach of someone who follows the orders.
+- CTest: `win-dev` 17 of 17. In fresh folders, `win-release` 16 and `win-release-core` 8 passed, and `win-debug` passed with its three long route flights skipped as usual. The four sets of wing numbers go through the manoeuvre tests. `uv run python -m pytest`: 147.
+- `scripts/ci.ps1`: **failed, for the two causes listed under P4-A19**. Its dependency rule, ruff and clang-format passed.
+- Seen offscreen: the three wings, the way of the guided flight at Planfait and La Romanière, and a route at Planfait.
+- Not checked: the headset, a whole flight along the arrows by a person, the frame time with them. The packages were not built again.
+
 ## Human Steps Pending (Owner)
 
 1. Fly the [checklist](../../setup/flight-handling.md#checklist-for-planfait-and-the-lake-owner) on the desktop, then in the headset (P4-A7).
@@ -231,9 +240,12 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 18. Fly once in each language, on the desktop and in the headset (P4-A17). Are the English words those that pilots use?
 19. Look at the new livery in flight, from the harness and from outside, on the desktop and in the headset (P4-A18). Do the lines stay clean when the wing moves?
 20. In the headset, open the main menu: is Annecy in plain view below it, and is the height comfortable? Turn the wing and the controllers with the trigger, and compare the labels with your own controllers. Is the picture steady at 72 Hz (P4-A19)? [Checklist](../../setup/flight-handling.md#checklist-for-the-menus-and-the-descent-on-ears-owner).
+21. At Planfait, turn *Vol guide* on, press Y (left X in VR) and follow the arrows to the landing. Are they clear without hiding the view, in the headset too? Then turn the guide off and choose a route. Compare the colours of the light EN-B with your wing, and say how the EN-A and the EN-C feel beside it (P4-A20).
 
 ## Follow-ups
 
+- Collapses depend on the air only, not on the class of the wing. An EN-A should fold less and reopen sooner than an EN-C (P4-A20).
+- The sheets of the EN-B 24 wings give 51 km/h at full bar, and the model reaches 43 km/h (P4-A20).
 - Build the game from a fresh clone on another machine. It was never done (`P0-H1`), so [building from source](../../setup/building-from-source.md) is not proven at level 3.
 - The disclaimer shows on the page of the site only in one line. Consider showing it on the main menu too.
 - Sink and speed on accelerated ears: find published or measured values. The model gains 0.3 m/s on the reference wing and loses 0.3 m/s on the generic one (P4-A16).

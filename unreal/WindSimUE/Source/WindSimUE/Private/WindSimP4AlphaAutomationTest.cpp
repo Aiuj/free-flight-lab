@@ -13,6 +13,7 @@
 #include "WindSimFlightPawn.h"
 #include "WindSimFlightTrace.h"
 #include "WindSimGuide.h"
+#include "WindSimGuidePathActor.h"
 #include "WindSimSessionAdapter.h"
 #include "WindSimSettings.h"
 #include "WindSimSite.h"
@@ -207,7 +208,26 @@ bool FWindSimGuidedFlightTest::RunTest(const FString& Parameters)
             return;
         }
         ++Guided;
+        // The arrows go from the pilot to the ground of the field, never through the relief.
+        const FWindSimPlace& Field = Guide.GetLanding();
+        AWindSimGuidePathActor* Arrows = NewObject<AWindSimGuidePathActor>();
+        Arrows->ShowPath(Guide, nullptr, 0, Adapter);
+        const TArray<FWindSimPathPoint> Way = Arrows->GetPath();
+        if (!TestTrue(TEXT("There is a way to show"), Way.Num() > 20 && Arrows->GetArrowCount() > 20)) return;
+        TestTrue(TEXT("It starts at the launch"), FVector::Dist2D(Way[0].EnuM, FVector(Launch.EastM, Launch.NorthM, 0.0)) < 30.0);
+        TestTrue(TEXT("It ends at the field"), FVector::Dist2D(Way.Last().EnuM, FVector(Field.EastM, Field.NorthM, 0.0)) < FWindSimGuide::FieldRadiusM);
+        int32 Under = 0;
+        double LongestM = 0.0;
+        for (int32 I = 0; I < Way.Num(); ++I)
+        {
+            double Ground = 0.0;
+            Under += Adapter.QueryTerrainElevationM(Way[I].EnuM.X, Way[I].EnuM.Y, Ground) && Way[I].EnuM.Z < Ground;
+            if (I > 0) LongestM = FMath::Max(LongestM, FVector::Dist2D(Way[I].EnuM, Way[I - 1].EnuM));
+        }
+        TestEqual(TEXT("Never under the ground"), Under, 0);
+        TestTrue(TEXT("Without a gap"), LongestM < 30.0);
         TestTrue(TEXT("The guide only reads"), Adapter.GetStateHash() == Start);
+        double FarthestM = 0.0;
         uint32 Seen = 0;
         FString Said;
         int32 Orders = 0;
@@ -216,6 +236,13 @@ bool FWindSimGuidedFlightTest::RunTest(const FString& Parameters)
             const FWindSimTelemetry& T = Adapter.GetTelemetry();
             Guide.Update(T);
             Seen |= 1u << static_cast<uint32>(Guide.GetStep());
+            Arrows->ShowPath(Guide, nullptr, 0, Adapter);
+            if (T.AltitudeAglM > 25.0 && !Guide.IsOver())
+            {
+                double Off = TNumericLimits<double>::Max();
+                for (const FWindSimPathPoint& P : Arrows->GetPath()) Off = FMath::Min(Off, FVector::Dist(P.EnuM, FVector(T.EastM, T.NorthM, T.UpM)));
+                FarthestM = FMath::Max(FarthestM, Off);
+            }
             const FString Text = Guide.GetText(false);
             TestTrue(TEXT("There is always an order, short enough for the headset"), !Text.IsEmpty() && Guide.GetText(true).Len() < 70);
             Orders += Text != Said ? 1 : 0;
@@ -241,6 +268,9 @@ bool FWindSimGuidedFlightTest::RunTest(const FString& Parameters)
         AddInfo(FString::Printf(TEXT("%s -> %s: %.0f s, %.0f m from the centre, impact %.1f m/s, step %d. %s"), *From, *L.Name, T.SimTimeS,
                                 FVector2D::Distance(FVector2D(T.EastM, T.NorthM), FVector2D(L.EastM, L.NorthM)), T.ImpactMs,
                                 static_cast<int32>(Guide.GetStep()), *Guide.GetText(false)));
+        TestTrue(FString::Printf(TEXT("The orders follow the arrows (%.0f m away at most)"), FarthestM), FarthestM < AWindSimGuidePathActor::OffPathM + 30.0);
+        Arrows->ShowPath(Guide, nullptr, 0, Adapter);
+        TestEqual(TEXT("No arrows after the landing"), Arrows->GetArrowCount(), 0);
         TestTrue(*(TEXT("Landed at the field from ") + From), Guide.GetStep() == EWindSimGuideStep::Done);
         TestTrue(*(TEXT("Softly from ") + From), T.LandingOutcome == EWindSimLandingOutcome::Soft);
         const uint32 Wanted = (1u << static_cast<uint32>(EWindSimGuideStep::Run)) | (1u << static_cast<uint32>(EWindSimGuideStep::FlyToField)) |

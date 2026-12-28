@@ -72,6 +72,8 @@ FString WsName(const FString& French)
     FString Rest = French;
     if (Rest.RemoveFromStart(TEXT("Balise "))) return TEXT("Beacon ") + Rest;
     if (Rest.RemoveFromStart(TEXT("Voile plume "))) return TEXT("Light wing ") + Rest;
+    if (Rest.RemoveFromStart(TEXT("Voile ecole "))) return TEXT("School wing ") + Rest;
+    if (Rest.RemoveFromStart(TEXT("Voile cross "))) return TEXT("Cross-country wing ") + Rest;
     if (Rest.RemoveFromStart(TEXT("Voile "))) return TEXT("Wing ") + Rest;
     return French;
 }

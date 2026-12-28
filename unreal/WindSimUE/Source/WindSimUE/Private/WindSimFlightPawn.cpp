@@ -47,6 +47,7 @@
 #include "WindSimCloudscape.h"
 #include "WindSimHarnessComponent.h"
 #include "WindSimLanguage.h"
+#include "WindSimGuidePathActor.h"
 #include "WindSimPathOverlayActor.h"
 #include "WindSimRegionMap.h"
 #include "WindSimStudio.h"
@@ -475,6 +476,20 @@ void AWindSimFlightPawn::BeginPlay()
             HarnessComponent->ApplyHarnessSpec(*Chosen);
         }
     }
+    // -WindSimWing=Id picks a wing, before the start options below make their session. -WindSimGuide turns the
+    // guided flight on.
+    FString WingId;
+    if (FParse::Value(FCommandLine::Get(), TEXT("WindSimWing="), WingId) && CanopyComponent != nullptr)
+    {
+        if (const FWindSimGliderVisualSpec* Chosen = EquipmentLibrary.FindGliderById(WingId))
+        {
+            ActiveGliderIndex = static_cast<int32>(Chosen - EquipmentLibrary.GetGliders().GetData());
+            ActiveIntroGliderIndex = FMath::Max(0, IntroSelectableGliderIndices.IndexOfByKey(ActiveGliderIndex));
+            SessionAdapter.SetEquipmentOverride(Chosen->Id, Chosen->EquipmentFilePath);
+            CanopyComponent->ApplyGliderSpec(*Chosen);
+        }
+    }
+    if (FParse::Param(FCommandLine::Get(), TEXT("WindSimGuide"))) bGuideEnabled = true;
     if (FParse::Param(FCommandLine::Get(), TEXT("WindSimFemale")) && HarnessComponent != nullptr)
     {
         ActivePilotGender = EWindSimPilotGender::Female;
@@ -1459,6 +1474,7 @@ void AWindSimFlightPawn::Tick(float DeltaSeconds)
     }
     UpdateRoute();
     UpdateGuide();
+    UpdateGuidePath();
     Cloudscape->UpdateFromSession(SessionAdapter);
     UpdateWindsocks();
     UpdatePlaceMarkers();
@@ -3253,6 +3269,24 @@ void AWindSimFlightPawn::UpdateGuide()
     }
 }
 
+void AWindSimFlightPawn::UpdateGuidePath()
+{
+    const FWindSimTelemetry& T = SessionAdapter.GetTelemetry();
+    const bool bShow = IsAerologyVisible() && !bSiteSceneHidden && T.bValid && T.SportMode == EWindSimSportMode::Paragliding &&
+        T.FlightPhase != EWindSimFlightPhase::Landed && T.FlightPhase != EWindSimFlightPhase::Crashed && !SessionAdapter.IsReplaying();
+    if (GuidePathActor == nullptr && bShow && GetWorld() != nullptr)
+    {
+        GuidePathActor = GetWorld()->SpawnActor<AWindSimGuidePathActor>();
+    }
+    if (!IsValid(GuidePathActor)) return;
+    GuidePathActor->SetActorHiddenInGame(!bShow);
+    if (!bShow) return;
+    const TArray<FWindSimRoute>& Routes = SessionAdapter.GetRoutes();
+    const int32 Selected = SessionAdapter.GetSelectedRoute();
+    const FWindSimRouteProgress Progress = SessionAdapter.GetRouteProgress();
+    GuidePathActor->ShowPath(Guide, Routes.IsValidIndex(Selected) && !Progress.bFinished ? &Routes[Selected] : nullptr, Progress.Next, SessionAdapter);
+}
+
 FString AWindSimFlightPawn::GetGuidanceText(bool bVr) const
 {
     if (IsSimulationPausedForUi()) return FString();
@@ -4821,8 +4855,8 @@ FString AWindSimFlightPawn::GetIntroRowHelp(int32 Row)
         case RowIntroControls: return WsTr(TEXT("Les manettes en 3D, avec l'action de chaque bouton."), TEXT("The controllers in 3D, with the action of each button."));
         case RowIntroResume: return WsTr(TEXT("Retourne au vol en cours, la ou il s'est arrete."), TEXT("Goes back to the current flight, where it stopped."));
         case RowIntroTakeOff: return WsTr(TEXT("Commence le vol avec ces reglages."), TEXT("Starts the flight with these settings."));
-        case RowIntroGuide: return WsTr(TEXT("Une instruction a la fois, du decollage a l'atterrissage. Conseille pour un premier vol."), TEXT("One instruction at a time, from the launch to the landing. Best for a first flight."));
-        case RowIntroRoute: return WsTr(TEXT("Des balises a passer dans l'ordre, chronometrees. Un parcours part toujours du premier decollage."), TEXT("Beacons to pass in order, against the clock. A route always starts from the first launch."));
+        case RowIntroGuide: return WsTr(TEXT("Une instruction a la fois, du decollage a l'atterrissage. Affichez l'air (Y, manette VR : X gauche) pour voir le trajet en fleches."), TEXT("One instruction at a time, from the launch to the landing. Show the air (Y, VR: left X) to see the way as arrows."));
+        case RowIntroRoute: return WsTr(TEXT("Des balises a passer dans l'ordre, chronometrees. Affichez l'air (Y, manette VR : X gauche) pour voir le trajet. Depart du premier decollage."), TEXT("Beacons to pass in order, against the clock. Show the air (Y, VR: left X) to see the way. Starts from the first launch."));
         case RowIntroRotorAlert: return WsTr(TEXT("Previent quand l'air tourbillonne derriere le relief, devant ou autour de vous."), TEXT("Warns when the air tumbles behind the relief, ahead of you or around you."));
         case RowIntroPreset: return WsTr(TEXT("Un jour tout fait. Matin calme pour debuter, apres-midi thermique pour monter."), TEXT("A ready-made day. Calm morning to begin, thermal afternoon to climb."));
         case RowIntroWindSpeed: return WsTr(TEXT("10 a 20 km/h de face : ideal. Au-dela de 25 km/h, c'est pour pilotes experimentes."), TEXT("10 to 20 km/h from the front: ideal. Above 25 km/h, for experienced pilots."));

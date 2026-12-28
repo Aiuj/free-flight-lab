@@ -16,6 +16,12 @@ namespace
     double CourseDeg(const FVector2D& D) { return FMath::RadiansToDegrees(FMath::Atan2(D.X, D.Y)); }
     FVector2D Along(double Deg) { return FVector2D(FMath::Sin(FMath::DegreesToRadians(Deg)), FMath::Cos(FMath::DegreesToRadians(Deg))); }
 
+    /** Height lost on a straight line over the ground in this wind. */
+    double DropM(const FVector2D& Way, const FVector2D& WindTo)
+    {
+        return Way.Size() * SinkMs / FMath::Max(3.0, AirspeedMs + FVector2D::DotProduct(WindTo, Way.GetSafeNormal()));
+    }
+
     /** Over the ground all the way in a straight line, counting on a modest glide. */
     bool HasClearGlide(const FWindSimSessionAdapter& Session, const FWindSimPlace& Launch, const FVector2D& To)
     {
@@ -152,6 +158,70 @@ void FWindSimGuide::Update(const FWindSimTelemetry& T)
     }
     const double Off = FMath::Clamp((ToHold.Size() - TurnRadiusM) / TurnRadiusM, -1.0, 1.0);
     SteerTo(T, CourseDeg(ToHold) - TurnSide * (90.0 - 60.0 * Off));
+}
+
+void FWindSimGuide::AddLeg(TArray<FWindSimPathPoint>& Out, const FVector& From, const FVector& To, EWindSimPathLeg Leg,
+                           const FWindSimSessionAdapter& Session, double OverGroundM, double OpenEndM)
+{
+    const double Length = FVector::Dist2D(From, To);
+    const int32 Steps = FMath::Clamp(FMath::CeilToInt32(Length / 25.0), 1, 4000);
+    for (int32 I = Out.IsEmpty() ? 0 : 1; I <= Steps; ++I)
+    {
+        const double Part = static_cast<double>(I) / Steps;
+        FVector P = FMath::Lerp(From, To, Part);
+        double Ground = 0.0;
+        // Rises gently from the start, which can be a launch, and comes down again in the open end.
+        double Over = FMath::Min(OverGroundM, 2.0 + 0.25 * Part * Length);
+        if (OpenEndM > 0.0) Over = FMath::Min(Over, 2.0 + OverGroundM * (1.0 - Part) * Length / OpenEndM);
+        if (Session.QueryTerrainElevationM(P.X, P.Y, Ground)) P.Z = FMath::Max(P.Z, Ground + Over);
+        Out.Add({P, Leg});
+    }
+}
+
+TArray<FWindSimPathPoint> FWindSimGuide::PlanPath(const FWindSimSessionAdapter& Session) const
+{
+    TArray<FWindSimPathPoint> Out;
+    const FWindSimTelemetry& T = Session.GetTelemetry();
+    if (!IsActive() || IsOver() || !T.bValid) return Out;
+    FVector2D P(T.EastM, T.NorthM);
+    double Up = T.UpM;
+    const FVector2D Field(Landing.EastM, Landing.NorthM);
+    const FVector2D WindTo(T.AmbientWindEastMs, T.AmbientWindNorthMs);
+    const double WindMs = WindTo.Size();
+    const FVector2D Aim = Field + (WindMs > 0.8 ? WindTo / WindMs * 60.0 : FVector2D::ZeroVector); // As in Update
+    const auto FinalUp = [&](const FVector2D& From) { return Landing.UpM + IntoWindBelowM + DropM(Aim - From, WindTo); };
+    const auto Fly = [&](const FVector2D& To, double ToUp, EWindSimPathLeg Leg, double Clearance)
+    {
+        AddLeg(Out, FVector(P, Up), FVector(To, ToUp), Leg, Session, Clearance);
+        P = To;
+        Up = ToUp;
+    };
+
+    if (GetPathStage() < 2)
+    {
+        const double Side = bTurnSideSet ? TurnSide : 1.0;
+        const FVector2D FromHold = P - HoldM;
+        const double Distance = FromHold.Size();
+        double Angle = Distance > 1.0 ? CourseDeg(FromHold) : 0.0;
+        // Onto the circle along its tangent, on the side that turns the right way.
+        if (Distance > TurnRadiusM) Angle += Side * FMath::RadiansToDegrees(FMath::Acos(TurnRadiusM / Distance));
+        const FVector2D On = HoldM + Along(Angle) * TurnRadiusM;
+        Fly(On, Up - DropM(On - P, WindTo), EWindSimPathLeg::ToField, 15.0);
+        constexpr double StepDeg = 15.0;
+        const double StepDropM = UE_DOUBLE_TWO_PI * TurnRadiusM * StepDeg / 360.0 * SinkMs / AirspeedMs;
+        for (int32 I = 0; I < 1200 && Up > FinalUp(P); ++I)
+        {
+            Angle += Side * StepDeg;
+            Fly(HoldM + Along(Angle) * TurnRadiusM, Up - StepDropM, EWindSimPathLeg::Turns, 5.0);
+        }
+    }
+    const FVector2D ToAim = Aim - P;
+    const FVector2D Last = WindMs > 0.8 ? -WindTo / WindMs : ToAim.IsNearlyZero(1.0) ? Along(HeadingDeg(T)) : ToAim.GetSafeNormal();
+    Fly(Aim, FMath::Max(Up - DropM(ToAim, WindTo), Landing.UpM + 2.0), EWindSimPathLeg::Final, 2.0);
+    // Down to the ground, into the wind.
+    const double RunM = FMath::Max(20.0, (Up - Landing.UpM) / SinkMs * FMath::Max(3.0, AirspeedMs - WindMs));
+    Fly(Aim + Last * RunM, Landing.UpM + 1.0, EWindSimPathLeg::Final, 1.0);
+    return Out;
 }
 
 FString FWindSimGuide::GetText(bool bVr) const
