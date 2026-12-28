@@ -6,7 +6,7 @@
   "archetype": "en-a-school",
   "validation_status": "estimate",
   "estimate": true,
-  "notes": "Generic EN-A wing for the first flights, size 24: few cells, low aspect ratio, slower and heavier to turn than the EN-B sheets. It stands for no commercial wing. All values are unvalidated estimates. Collapses use the same model for every wing: this one is not simulated as more resistant to them.",
+  "notes": "Generic EN-A wing for the first flights, size 24: few cells, low aspect ratio, slower and heavier to turn than the EN-B sheets. It stands for no commercial wing. All values are unvalidated estimates. It reacts slowly, folds later and less than the EN-B sheets, reopens by itself and leaves a spiral easily.",
   "geometry": {
     "estimate": true,
     "source": "estimate (typical EN-A school wing, size 24)",
@@ -71,6 +71,23 @@
       "pitch_q_nms_per_rad": 27.0,
       "yaw_r_nms_per_rad": 26.0
     }
+  },
+  "class_behaviour_estimate": {
+    "estimate": true,
+    "source": "estimate (factors against the EN-B, ADR-0032, unvalidated)",
+    "steering_authority": 0.75,
+    "collapse_margin_rad": 0.08,
+    "collapse_size": 0.6,
+    "collapse_growth": 0.8,
+    "collapse_reopen_alone": 1.6,
+    "collapse_turn": 0.4,
+    "surge_gain": 0.75,
+    "surge_damping": 1.4,
+    "spiral_entry_time": 1.0,
+    "spiral_dive": 0.93,
+    "spiral_load": 0.8,
+    "spiral_let_go_drive": 0.5,
+    "spiral_exit_time": 0.6
   },
   "reference_performance_estimate": {
     "estimate": true,

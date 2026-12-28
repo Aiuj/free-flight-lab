@@ -988,14 +988,16 @@ void test_spiral_dive() {
     }
 }
 
-// The owner flies engaged 360s on the brake alone and expects 8 to 10 m/s of sink.
+// The owner flies engaged 360s on the brake alone and expects 8 to 10 m/s of sink from their EN-B.
+// They asked for gentler spirals on an EN-A, so that one may sink a little less (ADR-0032).
 void test_engaged_360_on_the_brake() {
     for (const char* wing : kWings) {
+        const double least_sink_ms = std::string(wing) == "generic-en-a-24.json" ? 7.0 : 7.8;
         for (const double altitude_m : {300.0, 1500.0, 3000.0}) {
             ManoeuvreFlight f(wing, altitude_m);
             f.fly(0.1, 1, 0, 16);
             const auto dive = f.fly(0.1, 1, 0, 10);
-            check(dive.sink_ms > 7.8 && dive.sink_ms < 11.5,
+            check(dive.sink_ms > least_sink_ms && dive.sink_ms < 11.5,
                   "Engaged 360s on the brake sink at about 8 to 11 m/s");
             check(dive.max_load < 4.0 && dive.max_speed < 27.0, "Engaged 360s stay bounded");
             f.fly(0, 0, 0, 14);

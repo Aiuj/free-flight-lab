@@ -130,6 +130,38 @@ WingSheet WingSheet::from_json(std::string_view json_text) {
         }
     }
 
+    if (const auto* beh = root.find("class_behaviour_estimate"); beh && beh->is_object()) {
+        const auto read_factor = [beh](const char* key, double& value) {
+            value = read_num(beh, key, value);
+            if (!(value > 0.0 && value <= 5.0)) {
+                throw std::runtime_error(std::string("WingSheet class factor out of range: ") +
+                                         key);
+            }
+        };
+        read_factor("steering_authority", s.steering_authority);
+        read_factor("collapse_size", s.collapse_size);
+        read_factor("collapse_growth", s.collapse_growth);
+        read_factor("collapse_reopen_alone", s.collapse_reopen_alone);
+        read_factor("collapse_turn", s.collapse_turn);
+        read_factor("surge_gain", s.surge_gain);
+        read_factor("surge_damping", s.surge_damping);
+        read_factor("spiral_entry_time", s.spiral_entry_time);
+        read_factor("spiral_dive", s.spiral_dive);
+        read_factor("spiral_load", s.spiral_load);
+        read_factor("spiral_exit_time", s.spiral_exit_time);
+        if (s.collapse_size > 1.3) {
+            throw std::runtime_error("WingSheet collapse_size leaves no open wing");
+        }
+        read_factor("spiral_let_go_drive", s.spiral_let_go_drive);
+        if (s.spiral_let_go_drive > 0.7) {
+            throw std::runtime_error("WingSheet spiral_let_go_drive out of range");
+        }
+        s.collapse_margin_rad = read_num(beh, "collapse_margin_rad", s.collapse_margin_rad);
+        if (!(std::abs(s.collapse_margin_rad) <= 0.2)) {
+            throw std::runtime_error("WingSheet collapse_margin_rad out of range");
+        }
+    }
+
     if (const auto* ref = root.find("reference_performance_estimate"); ref && ref->is_object()) {
         s.ref_trim_speed_kmh_estimate =
             read_num(ref, "trim_speed_kmh_estimate", s.ref_trim_speed_kmh_estimate);

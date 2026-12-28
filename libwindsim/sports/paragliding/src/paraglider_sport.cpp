@@ -30,6 +30,7 @@ constexpr double kSlipSideForce = 0.67;
 // Height at which that side force acts, as a fraction of the canopy height. It banks a skidding
 // wing into the turn and levels a slipping one, so the pilot hangs in line with the lines.
 constexpr double kSlipForceHeight = 0.64;
+constexpr double kCollapseYawArm = 0.30;  // Per unit of collapse_turn above that of the EN-B (m)
 // Speed-proportional rate damping (times 0.5 * rho * V * S * b^2).
 constexpr double kRollRateDamping = 0.040;
 constexpr double kPitchRateDamping = 0.150;
@@ -84,6 +85,7 @@ constexpr double kSpiralEntryTauS = 2.0;
 constexpr double kSpiralExitTauS = 1.6;
 constexpr double kSpiralSteerSpeedMs = 19.0;
 constexpr double kSpiralDampingLoss = 0.68;
+constexpr double kSpiralHandover = 3.0;   // Handling of the class gone at a third of the spiral
 constexpr double kSpiralBodyShift = 0.9;  // The load throws the pilot to the inside
 // End of the flight (estimates, ADR-0017).
 constexpr double kCrashImpactMs = 4.5;    // Speed into the ground that legs cannot absorb
@@ -115,7 +117,7 @@ constexpr std::array<StartMode, 3> kStartModes = {"airborne", "ground_launch", "
 
 const SportDescriptor kDescriptor{
     ParagliderSport::kSportId,
-    SemVer{0, 6, 0},
+    SemVer{0, 7, 0},
     SchemaVersions{0, kCommandSchemaVersion, kSnapshotSchemaVersion},
     kRequiredLayers,
     kStartModes,
@@ -523,17 +525,29 @@ void ParagliderSport::compute_forces_and_moments(const RigidState& s, SimTime t,
         std::min(forward, kSteerSpeedMs + (kSpiralSteerSpeedMs - kSteerSpeedMs) * engaged);
     const double steer_load =
         half_rho_area * steer_speed * steer_speed * attached * (1.0 - stalled);
+    // The handling of the class fades early into its spiral. There, yaw points the nose at the
+    // ground, which gives the sink, and roll leans the wing over, which gives the load.
+    const double handling = wing_sheet_.steering_authority;
+    const double locked = std::min(1.0, kSpiralHandover * engaged);
+    const double roll_load =
+        steer_load * (handling + (wing_sheet_.spiral_load - handling) * locked);
+    const double yaw_load = steer_load * (handling + (wing_sheet_.spiral_dive - handling) * locked);
     const double body_shift = s.weight_shift + kSpiralBodyShift * engaged *
                                                    ((s.spiral < 0.0 ? -1.0 : 1.0) - s.weight_shift);
-    moment_body.x += body_shift * steer_load * kShiftRollArm;
-    moment_body.z += body_shift * steer_load * kShiftYawArm;
+    moment_body.x += body_shift * roll_load * kShiftRollArm;
+    moment_body.z += body_shift * yaw_load * kShiftYawArm;
 
     // FRD: positive differential rolls and yaws right. Saturate at full travel
     // with 10% outside brake. Deep pulls progressively load the inside riser.
     const double diff = clamp(brake_r - brake_l, -0.9, 0.9);
     const double deep = clamp((std::abs(diff) - 0.5) / 0.4, 0.0, 1.0);
-    moment_body.x += diff * steer_load * (kBrakeRollArm + kBrakeRollArmDeep * deep);
-    moment_body.z += diff * steer_load * (kBrakeYawArm + kBrakeYawArmDeep * deep);
+    moment_body.x += diff * roll_load * (kBrakeRollArm + kBrakeRollArmDeep * deep);
+    moment_body.z += diff * yaw_load * (kBrakeYawArm + kBrakeYawArmDeep * deep);
+
+    // The folded side also drags the nose of a long, thin wing around more than that of a short
+    // one.
+    moment_body.z += (wing_sheet_.collapse_turn - 1.0) * kCollapseYawArm * load *
+                     (s.collapse_right - s.collapse_left);
 
     // Sideslip turns the nose into the relative wind and meets lateral resistance, which
     // keeps turns coordinated.
@@ -791,13 +805,15 @@ void ParagliderSport::update_stall_and_spiral(const ParaglidingCommand& target, 
     double goal = 0.0;
     if (available && state_.stall_left + state_.stall_right < 0.2) {
         if (engaged > 0.25) {
-            goal = clamp((drive - 0.4) / (kSpiralHoldDrive - 0.4), 0.0, 1.0);
+            const double let_go = wing_sheet_.spiral_let_go_drive;
+            goal = clamp((drive - let_go) / (kSpiralHoldDrive - let_go), 0.0, 1.0);
         } else if ((drive > kSpiralEntryDrive && bank > kSpiralEntryBankRad) ||
-                   steep_turn_rad_ > kSpiralEntryTurnRad) {
+                   steep_turn_rad_ > kSpiralEntryTurnRad * wing_sheet_.spiral_entry_time) {
             goal = 1.0;
         }
     }
-    const double tau = (goal > engaged) ? kSpiralEntryTauS : kSpiralExitTauS;
+    const double tau = (goal > engaged) ? kSpiralEntryTauS * wing_sheet_.spiral_entry_time
+                                        : kSpiralExitTauS * wing_sheet_.spiral_exit_time;
     double next = engaged + (goal - engaged) * (1.0 - std::exp(-dt_s_ / tau));
     if (goal == 0.0 && next < 1e-4) {
         next = 0.0;
@@ -1228,11 +1244,13 @@ void ParagliderSport::update_turbulence_and_incidents(Tick tick, SimTime t, cons
     // Exiting lift into sink (dw_dt < 0) or rotor downdrafts pitch the canopy forward (+surge);
     // entering lift pitches it back (-surge). Pulling brakes damps and arrests the surge.
     constexpr double kOmegaN = 2.1;
-    const double zeta = 0.42 + 0.55 * brake_avg;
+    const double zeta = 0.42 * wing_sheet_.surge_damping + 0.55 * brake_avg;
     const double max_collapse = std::max(state_.collapse_left, state_.collapse_right);
     const double down_gust = std::max(0.0, -wind_center.z);
     const double surge_drive =
-        -0.28 * dw_dt + 1.35 * turb.intensity * down_gust + 2.40 * max_collapse - 2.60 * brake_avg;
+        wing_sheet_.surge_gain *
+            (-0.28 * dw_dt + 1.35 * turb.intensity * down_gust + 2.40 * max_collapse) -
+        2.60 * brake_avg;
     const double d_surge_rate = surge_drive - 2.0 * zeta * kOmegaN * canopy_surge_rate_rads_ -
                                 (kOmegaN * kOmegaN) * state_.canopy_surge_rad;
 
@@ -1276,7 +1294,8 @@ void ParagliderSport::update_turbulence_and_incidents(Tick tick, SimTime t, cons
         // active brake raises internal pressure and helps prevent collapses.
         const double alpha_eff = alpha_tip - 0.65 * std::max(0.0, state_.canopy_surge_rad) -
                                  0.065 * state_.speed_bar + 0.17 * brake_side +
-                                 open_side_help[(side < 0) ? 0 : 1];
+                                 open_side_help[(side < 0) ? 0 : 1] +
+                                 wing_sheet_.collapse_margin_rad;
 
         const double tip_down_gust =
             std::max(0.0, wind_center.z - wind_tip_enu.z) + std::max(0.0, -wind_tip_enu.z);
@@ -1286,18 +1305,22 @@ void ParagliderSport::update_turbulence_and_incidents(Tick tick, SimTime t, cons
                                0.045 * std::max(0.0, tip_down_gust - 0.9) * turb.intensity;
 
         if (turb.intensity > 0.22 && deficit > 0.0) {
-            const double target_c = clamp(0.18 + 2.4 * deficit * turb.intensity, 0.0, 0.72);
+            const double target_c =
+                clamp(0.18 + 2.4 * wing_sheet_.collapse_size * deficit * turb.intensity, 0.0,
+                      0.72 * wing_sheet_.collapse_size);
             if (target_c > collapse_ref) {
-                collapse_ref = std::min(target_c, collapse_ref + 2.8 * dt_s_);
+                collapse_ref =
+                    std::min(target_c, collapse_ref + 2.8 * wing_sheet_.collapse_growth * dt_s_);
             } else {
-                const double reopen_rate = (0.22 + 0.35 * brake_side) *
-                                           (1.0 - 0.50 * turb.intensity) *
-                                           clamp(tip_speed / 8.0, 0.35, 1.3);
+                const double reopen_rate =
+                    (0.22 * wing_sheet_.collapse_reopen_alone + 0.35 * brake_side) *
+                    (1.0 - 0.50 * turb.intensity) * clamp(tip_speed / 8.0, 0.35, 1.3);
                 collapse_ref = std::max(target_c, collapse_ref - reopen_rate * dt_s_);
             }
         } else if (collapse_ref > 0.0) {
-            const double reopen_rate = (0.30 + 0.42 * brake_side) * (1.0 - 0.45 * turb.intensity) *
-                                       clamp(tip_speed / 8.0, 0.35, 1.3);
+            const double reopen_rate =
+                (0.30 * wing_sheet_.collapse_reopen_alone + 0.42 * brake_side) *
+                (1.0 - 0.45 * turb.intensity) * clamp(tip_speed / 8.0, 0.35, 1.3);
             collapse_ref = std::max(0.0, collapse_ref - reopen_rate * dt_s_);
         }
     }

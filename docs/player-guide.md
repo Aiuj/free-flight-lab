@@ -124,11 +124,11 @@ On the left of the main menu, the wing, the harness and the pilot show in 3D. Ch
 
 | Wing | For |
 |---|---|
-| School EN-A | First flights: slower, calmer in turns, shorter glide |
-| EN-B, light or standard | Everyday flying. Both fly the same |
-| Cross-country EN-C | Routes: faster on the speed bar, longer glide, livelier |
+| School EN-A | First flights: slow to react, folds less and reopens by itself, shorter glide |
+| EN-B, light or standard | Everyday flying, between the two others. Both fly the same |
+| Cross-country EN-C | Routes: quick to turn, fast, longer glide. Folds sooner and more, needs the brakes to reopen quickly, and comes out of a spiral later |
 
-The wings are generic. They copy no commercial product, and their values are estimates. All of them collapse in the same way in turbulence: in this game, an EN-A is not safer than an EN-C.
+The wings are generic. They copy no commercial product, and their values are estimates. An EN-A forgives more here, but no wing is safe in a rotor: behind the relief in wind, all of them collapse.
 
 Your choices are kept in `WindSimUE\Saved\WindSim\settings.json`. **R** on a menu page gives the default values and keeps the language. Deleting the file resets everything.
 

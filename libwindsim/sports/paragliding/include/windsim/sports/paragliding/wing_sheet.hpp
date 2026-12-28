@@ -67,6 +67,22 @@ struct WingSheet {
     double pitch_damping_nms_estimate = 24.0;
     double yaw_damping_nms_estimate = 14.0;
 
+    // How the class of the wing changes its reactions (estimates, ADR-0032). The EN-B is the
+    // reference: factors of 1 and no margin, also for a sheet without this block.
+    double steering_authority = 1.0;     // Turning moments of the brakes and the weight shift
+    double collapse_margin_rad = 0.0;    // Extra angle of attack to lose before a side folds
+    double collapse_size = 1.0;          // Part of the wing that folds
+    double collapse_growth = 1.0;        // How fast it folds
+    double collapse_reopen_alone = 1.0;  // How fast it reopens without the brakes
+    double collapse_turn = 1.0;          // Turn towards the folded side
+    double surge_gain = 1.0;             // Dive of the canopy in rough air and after a collapse
+    double surge_damping = 1.0;
+    double spiral_entry_time = 1.0;    // Time and turn needed to lock into a spiral dive
+    double spiral_dive = 1.0;          // Yaw moment in the locked spiral: nose down and sink
+    double spiral_load = 1.0;          // Roll moment in the locked spiral: load
+    double spiral_let_go_drive = 0.4;  // Control (brake and weight) below which it ends by itself
+    double spiral_exit_time = 1.0;     // Time to come out of it
+
     // Reference performance bands (estimates, not independent validation)
     double ref_trim_speed_kmh_estimate = 38.0;
     double ref_max_speed_kmh_estimate = 52.0;

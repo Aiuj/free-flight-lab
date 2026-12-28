@@ -36,7 +36,7 @@ Both new wings pass the tests of the others: turns, spiral, stall, spin, ears, B
 
 ## Consequences
 
-- **Collapses do not depend on the class.** The model has no such parameter, so the EN-A is not safer in turbulence here, nor the EN-C more demanding. Only speed, glide, damping and controls differ.
+- Collapses did not depend on the class in this version. Superseded by [ADR-0032](0032-behaviour-by-wing-class.md).
 - The name of the light wing changed with its livery. Route times are compared by name, so its earlier records no longer count as the time to beat.
 - The standalone package offers all these wings. `generic-en-b-24` stays its default.
 

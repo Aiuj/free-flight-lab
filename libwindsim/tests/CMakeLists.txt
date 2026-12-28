@@ -90,6 +90,17 @@ if(WINDSIM_WITH_PARAGLIDING)
     endif()
     add_test(NAME windsim.paragliding.6dof COMMAND windsim_test_paragliding)
 
+    # Handling, collapses and spirals of the EN-A, EN-B and EN-C side by side (P4-A21)
+    add_executable(windsim_test_wing_classes test_wing_classes.cpp)
+    target_compile_definitions(windsim_test_wing_classes PRIVATE
+        WINDSIM_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+    )
+    target_link_libraries(windsim_test_wing_classes PRIVATE windsim::sport_paragliding)
+    if(TARGET windsim_compiler_flags)
+        target_link_libraries(windsim_test_wing_classes PRIVATE windsim_compiler_flags)
+    endif()
+    add_test(NAME windsim.paragliding.wing_classes COMMAND windsim_test_wing_classes)
+
     # Routes and their tracking, alone and through the C API (P3T-D)
     add_executable(windsim_test_routes test_routes.cpp)
     target_link_libraries(windsim_test_routes PRIVATE windsim::sport_paragliding)
