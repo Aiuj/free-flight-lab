@@ -13,9 +13,9 @@ A paragliding simulator for PC, on the screen or in VR, over real French sites. 
 | 🛠️ **Work on the source** or build the game | **[Building from source](docs/setup/building-from-source.md)**, then [CONTRIBUTING.md](CONTRIBUTING.md) |
 | 💬 **Give your opinion** as a pilot | [What to report](docs/player-guide.md#10-tell-us-what-you-think) |
 
-## Status (2026-12-27)
+## Status (2026-12-28)
 
-**Closed alpha (stage P4). There is no public download yet.** The game flies from take-off to landing on the PC of its author, on the screen and in a Quest 3. A package for testers exists, and no one outside has tried it yet.
+**Public alpha (stage P4).** [Download it from the releases page](https://github.com/Aiuj/free-flight-lab/releases): a Windows installer or a zip, with La Romanière and Annecy. The game flies from take-off to landing on the PC of its author, on the screen and in a Quest 3. No one outside is known to have tried it yet.
 
 | Works today | Not there yet |
 |---|---|
@@ -30,7 +30,7 @@ The game is in French and English. Coverage by stage: [design §9](docs/design/g
 
 ## Start in one minute
 
-You need the game folder from the maintainer, or [one you built](docs/setup/building-from-source.md#level-3-the-game).
+Install the game from the [releases page](https://github.com/Aiuj/free-flight-lab/releases), or use [a folder you built](docs/setup/building-from-source.md#level-3-the-game). The installer adds Start menu shortcuts for the screen and for VR.
 
 | Mode | How |
 |---|---|

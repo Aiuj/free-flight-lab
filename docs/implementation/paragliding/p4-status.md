@@ -57,6 +57,8 @@ Start in parallel, because they take the longest: consented flights from Annecy 
 
 Before the repository goes public: the open rows of [ADR-0019](../../decisions/0019-open-source-with-donations.md#before-making-the-repository-public), mainly the terms of item 8 and the review of item 9. P5, the public release, comes after the trial.
 
+P4-B6 and B7 were merged into `main` and pushed on 2026-12-28 at the owner's request, before review by another agent, and added to the release [v0.1.0-alpha](https://github.com/Aiuj/free-flight-lab/releases/tag/v0.1.0-alpha).
+
 ## Routes flown by an autopilot (Stable mode)
 
 | Route | Level | Distance | Time | Climbs used |
