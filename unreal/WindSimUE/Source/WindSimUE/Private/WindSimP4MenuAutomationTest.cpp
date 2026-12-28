@@ -7,7 +7,10 @@
 #include "Misc/Paths.h"
 #include "WindSimFlightPawn.h"
 #include "WindSimPages.h"
+#include "WindSimRegionMap.h"
 #include "WindSimSettings.h"
+#include "WindSimSite.h"
+#include "WindSimStudio.h"
 #include "WindSimVrControls.h"
 
 namespace
@@ -87,7 +90,26 @@ bool FWindSimMenuPagesTest::RunTest(const FString& Parameters)
     TestFalse(TEXT("Beside everything, nothing"), Pawn->PressPageAt(FVector2D(0.8, 0.5)));
     TestTrue(TEXT("On the pin of the site"), Pawn->PressPageAt(FVector2D(0.1, 0.5)));
     TestFalse(TEXT("its launches show"), Pawn->IsWholeMapShown() || Pawn->IsSitePageOpen());
-    TestTrue(TEXT("What lies on top wins"), Pawn->PressPageAt(FVector2D(0.45, 0.5)) && Pawn->IsSitePageOpen());
+    // P4-A19: the settings of the chosen site open beside the map.
+    const TArray<int32> Chosen = Pawn->GetIntroRows();
+    TestTrue(TEXT("with the wind, the hour and the take-off beside the map"),
+             Chosen.Contains(P::RowIntroWindSpeed) && Chosen.Contains(P::RowIntroHour) && Chosen.Contains(P::RowIntroTakeOff));
+    TestTrue(TEXT("and still the wing and the pilot"), Chosen.Contains(P::RowIntroGlider) && Chosen.Contains(P::RowIntroPilot));
+    TestEqual(TEXT("ready to take off"), Pawn->GetMenuSelectedIndex(), static_cast<int32>(P::RowIntroTakeOff));
+    for (const int32 Row : Chosen) TestFalse(TEXT("Each row beside the map is explained"), P::GetIntroRowHelp(Row).IsEmpty());
+    const auto GoTo = [Pawn](int32 Row) { for (int32 I = 0; I < 40 && Pawn->GetMenuSelectedIndex() != Row; ++I) Pawn->ActionMenuNavigate(1); };
+    const FString Wind = Pawn->GetMenuItemValue(P::RowIntroWindSpeed);
+    GoTo(P::RowIntroWindSpeed);
+    Pawn->ActionMenuAdjust(1);
+    TestTrue(TEXT("The wind changes without leaving the map"), Pawn->GetMenuItemValue(P::RowIntroWindSpeed) != Wind && !Pawn->IsSitePageOpen());
+    Pawn->ActionMenuAdjust(-1);
+    TestTrue(TEXT("What lies on top wins: the launch"), Pawn->PressPageAt(FVector2D(0.45, 0.5)));
+    TestTrue(TEXT("chosen on the map, which stays"), Pawn->GetSelectedLaunchIndex() == 0 && !Pawn->IsWholeMapShown() && !Pawn->IsSitePageOpen());
+    GoTo(P::RowIntroWindSpeed);
+    Pawn->ActionCloseMenu();
+    TestTrue(TEXT("Back on the whole map, on a row it has"), Pawn->IsWholeMapShown() && Pawn->GetIntroRows().Contains(Pawn->GetMenuSelectedIndex()));
+    Pawn->ActionContinueToSite();
+    TestTrue(TEXT("All the settings, on the spot"), Pawn->IsSitePageOpen());
 
     // With a flight under way, back resumes it unchanged.
     Pawn->ActionLaunchFromIntro();
@@ -106,6 +128,30 @@ bool FWindSimMenuPagesTest::RunTest(const FString& Parameters)
         const TArray<FWindSimControlHelp> Items = WindSimPages::GetControls(static_cast<EWindSimControlsTab>(Tab), FWindSimComfortSettings().VrBrakeMode);
         TestTrue(TEXT("A device has its controls"), Items.Num() >= 10);
         for (const FWindSimControlHelp& Item : Items) TestFalse(TEXT("named and explained"), Item.Button.IsEmpty() || Item.Flight.IsEmpty());
+    }
+    // Each label is tied to a point of the 3D model.
+    const auto Labels = [](EWindSimControlsTab Tab) { return WindSimPages::GetControls(Tab, FWindSimComfortSettings().VrBrakeMode).Num(); };
+    TestEqual(TEXT("Points on the Quest controllers"), AWindSimStudio::GetTouchPointsCm().Num(), Labels(EWindSimControlsTab::Quest));
+    TestEqual(TEXT("Points on the gamepad"), AWindSimStudio::GetGamepadPointsCm().Num(), Labels(EWindSimControlsTab::Gamepad));
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWindSimMapBelowMenuTest, "WindSim.P4.MapBelowMenu", MenuFlags)
+
+bool FWindSimMapBelowMenuTest::RunTest(const FString& Parameters)
+{
+    (void)Parameters;
+    // In the headset the menu stands above the table of the map. It must not hide a site, even the farthest.
+    const double MenuLowDeg = FMath::RadiansToDegrees(FMath::Atan2(0.5 * P::VrPageHeightCm - P::VrHomeUpCm, P::VrPageAheadCm));
+    const auto Check = [&](const TCHAR* Name, const FVector& PlaceCm)
+    {
+        const double PinDeg = AWindSimRegionMap::GetTablePinBelowDeg(PlaceCm);
+        TestTrue(*FString::Printf(TEXT("%s (%.1f deg) is below the menu (%.1f deg)"), Name, PinDeg, MenuLowDeg), PinDeg > MenuLowDeg + 2.0);
+    };
+    Check(TEXT("Planfait"), AWindSimRegionMap::ToMapCm(45.86, 6.22, 950.0));
+    for (const FWindSimSiteOption& Site : FWindSimSiteOption::FindAll())
+    {
+        for (const FWindSimPlace& Launch : Site.Launches) Check(*Site.Id, AWindSimRegionMap::PlaceOnMapCm(Site, Launch));
     }
     return true;
 }

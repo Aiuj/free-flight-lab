@@ -383,7 +383,7 @@ void AWindSimPlayerController::HandleIntroQuickLaunch()
 {
     if (AWindSimFlightPawn* FlightPawn = Cast<AWindSimFlightPawn>(GetPawn()))
     {
-        if (FlightPawn->IsSitePageOpen() && !FlightPawn->IsMenuHelpPageOpen() && !FlightPawn->IsMenuAerologyPageOpen())
+        if ((FlightPawn->IsSitePageOpen() || (FlightPawn->IsIntroPageOpen() && !FlightPawn->IsWholeMapShown())) && !FlightPawn->IsMenuHelpPageOpen() && !FlightPawn->IsMenuAerologyPageOpen())
         {
             FlightPawn->ActionLaunchFromIntro();
         }

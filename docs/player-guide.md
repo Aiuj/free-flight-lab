@@ -52,7 +52,7 @@ It always opens on the screen this way, even with a headset plugged in.
 
 If your folder has no `LANCER-EN-VR.bat`, make a shortcut to `WindSimUE.exe` and add ` -vr` at the end of its *Target*.
 
-**In the menus**, point the right controller at a row or at a pin on the map and pull the trigger. The stick and A also work. **B** goes back.
+**In the menus**, point the right controller at a row or at a pin on the map and pull the trigger. Hold the trigger on a 3D model to turn it. The stick and A also work. **B** goes back.
 
 **For comfort:**
 
@@ -65,8 +65,8 @@ If the headset loses the link, the flight pauses and waits for it in the menu. W
 
 ## 6. Your first flight
 
-1. On the map, click a site, then a launch. **Planfait** at Annecy is a good first one.
-2. The page of the site opens. Set *Guided flight* to *YES*, and leave the wind as proposed.
+1. On the map, click a site. **Annecy - Planfait** is a good first one. Its launches show on the map, and its settings open on the right.
+2. Set *Guided flight* to *YES*, and leave the wind as proposed. To use another launch, click it on the map.
 3. Open *Show controllers and keyboard* to see every button.
 4. Choose *GO TO THE LAUNCH*, and follow the instructions on the screen, one at a time, down to the landing.
 
@@ -84,7 +84,7 @@ For an easy start, choose the *Type of day* called *Calm morning*. At *Start*, *
 
 ## 7. Controls
 
-The game shows them on a picture: *Show controllers and keyboard*, in every menu.
+The game shows them: *Show controllers and keyboard*, in every menu. The Quest 3 controllers and the gamepad are 3D models with the action of each button. Drag to turn them, and point at a label to find its button. The keyboard is a list.
 
 | Action | Keyboard | Gamepad | Quest 3 |
 |---|---|---|---|
@@ -117,7 +117,9 @@ The game shows them on a picture: *Show controllers and keyboard*, in every menu
 | Moustiers (Verdon) | 4 | No, built from source only |
 | Aiguines (Verdon) | 4 | No, built from source only |
 
-The page of the site sets the wind, hour, month, sky and thermals. A compass shows whether the wind suits the launch: green is good, orange is difficult, red is no. *Route* adds a route with beacons. *Rotor alert* warns of rotors behind the relief. A real pilot sees none of these aids.
+The panel beside the map sets the wind, hour, month and thermals. *All settings, on the spot* opens the page of the site, which adds the sky, the rotor alert and the fine settings of the air. A compass shows whether the wind suits the launch: green is good, orange is difficult, red is no. *Route* adds a route with beacons. *Rotor alert* warns of rotors behind the relief. A real pilot sees none of these aids.
+
+On the left of the main menu, the wing, the harness and the pilot show in 3D. Change them with the arrows below, and drag the model to turn it.
 
 The wings are generic. They copy no commercial product.
 

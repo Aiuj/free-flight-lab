@@ -49,6 +49,7 @@
 #include "WindSimLanguage.h"
 #include "WindSimPathOverlayActor.h"
 #include "WindSimRegionMap.h"
+#include "WindSimStudio.h"
 #include "WindSimPlaceMarkersActor.h"
 #include "WindSimRouteActor.h"
 #include "WindSimRouteResults.h"
@@ -665,12 +666,15 @@ void AWindSimFlightPawn::BeginPlay()
             ActionOpenSitePage();
         }
         // -WindSimPage=map|launches|site|controls opens a page for a review shot, -WindSimTab=0..2 a device,
-        // -WindSimPageVr as in the headset (use a 3:2 window).
+        // -WindSimPageVr as in the headset (use a 3:2 window), -WindSimPageSite=0.. a site, -WindSimPageRow=0.. a row.
         bVrPageReview = FParse::Param(FCommandLine::Get(), TEXT("WindSimPageVr"));
         FString PageArg;
         if (FParse::Value(FCommandLine::Get(), TEXT("WindSimPage="), PageArg))
         {
+            int32 Item = 0;
+            if (FParse::Value(FCommandLine::Get(), TEXT("WindSimPageSite="), Item)) ActionSelectSite(Item);
             if (PageArg == TEXT("launches")) bWholeMap = false;
+            if (FParse::Value(FCommandLine::Get(), TEXT("WindSimPageRow="), Item) && GetIntroRows().Contains(Item)) MenuSelectedIndex = Item;
             if (PageArg == TEXT("site")) ActionContinueToSite();
             if (PageArg == TEXT("controls"))
             {
@@ -904,7 +908,7 @@ void AWindSimFlightPawn::UpdateVrFlightDeck(float DeltaSeconds)
         VrMenuLayer->SetVisibility(bShowVrMenu);
         if (bShowVrMenu)
         {
-            const FVector2D QuadSize = IsPainterPageOpen() ? FVector2D(142.0, 94.7) : FVector2D(124.0, 82.7);
+            const FVector2D QuadSize = IsPainterPageOpen() ? FVector2D(142.0, VrPageHeightCm) : FVector2D(124.0, 82.7);
             VrMenuLayer->SetQuadSize(QuadSize);
 
             if (CameraGimbal != nullptr && PilotCamera != nullptr)
@@ -925,8 +929,9 @@ void AWindSimFlightPawn::UpdateVrFlightDeck(float DeltaSeconds)
                         ForwardFlat = FVector::ForwardVector;
                     }
 
-                    const float DistCm = IsPainterPageOpen() ? 148.0f : 136.0f;
-                    const float ZOffsetCm = IsPainterPageOpen() ? 12.0f : 10.0f;
+                    const float DistCm = IsPainterPageOpen() ? VrPageAheadCm : 136.0f;
+                    // The main menu stands higher, so that the far sites of the map show below it.
+                    const float ZOffsetCm = !IsPainterPageOpen() ? 10.0f : bIntroPageOpen && !bSitePage ? VrHomeUpCm : 12.0f;
                     // Keep the quad fixed in space facing back toward the pilot (UStereoLayerComponent faces -X).
                     const FVector LocalMenuPos = LocalCamPos + ForwardFlat * DistCm + FVector(0.0, 0.0, ZOffsetCm);
                     const FRotator LocalMenuRot = ForwardFlat.Rotation();
@@ -1460,6 +1465,7 @@ void AWindSimFlightPawn::Tick(float DeltaSeconds)
     UpdateFlightEnd(T, DeltaSeconds);
 
     UpdateRegionMap(DeltaSeconds);
+    UpdateStudio(DeltaSeconds);
     UpdateVrFlightDeck(DeltaSeconds);
     UpdateVrPointer(DeltaSeconds);
     UpdateRotorAlert(DeltaSeconds);
@@ -1766,6 +1772,77 @@ void AWindSimFlightPawn::UpdateRegionMap(float DeltaSeconds)
     {
         PC->SetViewTarget(RegionMap->GetMapCamera());
     }
+}
+
+void AWindSimFlightPawn::ShowWholeMap()
+{
+    bWholeMap = true;
+    if (!GetIntroRows().Contains(MenuSelectedIndex)) MenuSelectedIndex = RowIntroContinue;
+}
+
+void AWindSimFlightPawn::UpdateStudio(float DeltaSeconds)
+{
+    const bool bHmd = UHeadMountedDisplayFunctionLibrary::IsHeadMountedDisplayEnabled();
+    EWindSimStudioSubject Subject = EWindSimStudioSubject::None;
+    if (bMenuOpen && bMenuHelpPage)
+    {
+        Subject = ControlsTab == EWindSimControlsTab::Quest ? EWindSimStudioSubject::Touch
+            : ControlsTab == EWindSimControlsTab::Gamepad   ? EWindSimStudioSubject::Gamepad : EWindSimStudioSubject::None;
+    }
+    else if (IsPainterPageOpen() && !bSitePage) Subject = EWindSimStudioSubject::Pilot;
+    if (GetWorld() == nullptr || !GetWorld()->IsGameWorld() || !FApp::CanEverRender()) return;
+    if (Studio == nullptr)
+    {
+        if (Subject == EWindSimStudioSubject::None) return;
+        FActorSpawnParameters Params;
+        Params.ObjectFlags |= RF_Transient;
+        Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        // Far from the site and from its map. Only the camera of the studio shows it.
+        Studio = GetWorld()->SpawnActor<AWindSimStudio>(AWindSimStudio::StaticClass(), FTransform(GetActorLocation() + FVector(0.0, 0.0, 500000.0)), Params);
+        if (Studio == nullptr) return;
+    }
+    Studio->Show(Subject);
+    if (Subject == EWindSimStudioSubject::None)
+    {
+        bTurningModel = false;
+        return;
+    }
+    if (Subject == EWindSimStudioSubject::Pilot && EquipmentLibrary.GetGliders().IsValidIndex(ActiveGliderIndex) &&
+        EquipmentLibrary.GetHarnesses().IsValidIndex(ActiveHarnessIndex))
+    {
+        Studio->SetEquipment(EquipmentLibrary.GetGliders()[ActiveGliderIndex], EquipmentLibrary.GetHarnesses()[ActiveHarnessIndex], ActivePilotGender);
+        Studio->SetFocus(MenuSelectedIndex == RowIntroGlider ? EWindSimStudioFocus::Wing
+            : MenuSelectedIndex == RowIntroPilot || MenuSelectedIndex == RowIntroHarness ? EWindSimStudioFocus::Pilot : EWindSimStudioFocus::Whole);
+    }
+    if (bTurningModel)
+    {
+        FVector2D Now = LastPointer;
+        const auto* PC = Cast<APlayerController>(GetController());
+        bool bHeld = bHmd ? bPrevMenuTriggerDown && VrPointer.X >= 0.0 : PC != nullptr && PC->IsInputKeyDown(EKeys::LeftMouseButton);
+        if (bHmd) Now = VrPointer;
+        else if (bHeld)
+        {
+            int32 W = 0, H = 0;
+            float X = 0.0f, Y = 0.0f;
+            PC->GetViewportSize(W, H);
+            bHeld = W > 0 && H > 0 && PC->GetMousePosition(X, Y);
+            if (bHeld) Now = FVector2D(X / W, Y / H);
+        }
+        if (bHeld)
+        {
+            const FVector2D Moved = Now - TurningFrom;
+            Studio->Turn(static_cast<float>(-420.0 * Moved.X), static_cast<float>(-160.0 * Moved.Y));
+            TurningFrom = Now;
+        }
+        bTurningModel = bHeld;
+    }
+    // The headset draws its pages less often than the screen. One picture for each is enough.
+    StudioFilmS += DeltaSeconds;
+    if (bHmd && StudioFilmS < 0.08f) return;
+    Studio->Advance(FMath::Min(StudioFilmS, 0.1f));
+    Studio->Film();
+    StudioFilmS = 0.0f;
+    if (bHmd) bVrMenuDirty = true;
 }
 
 void AWindSimFlightPawn::ActionToggleRotorAlert()
@@ -3998,7 +4075,7 @@ void AWindSimFlightPawn::ActionCloseMenu()
             bWholeMap = false;
             MenuSelectedIndex = RowIntroContinue;
         }
-        else if (!bWholeMap) bWholeMap = true;
+        else if (!bWholeMap) ShowWholeMap();
         else if (bHasLaunchedOnce) CloseIntroPages();
         bVrMenuDirty = true;
         return;
@@ -4354,7 +4431,7 @@ FString AWindSimFlightPawn::GetMenuItemLabel(int32 Index) const
     {
         switch (Index)
         {
-            case RowIntroContinue: return WsTr(TEXT("PREPARER LE VOL"), TEXT("PREPARE THE FLIGHT"));
+            case RowIntroContinue: return bWholeMap ? WsTr(TEXT("PREPARER LE VOL"), TEXT("PREPARE THE FLIGHT")) : WsTr(TEXT("Tous les reglages, sur place"), TEXT("All settings, on the spot"));
             case RowIntroPilot: return WsTr(TEXT("Pilote"), TEXT("Pilot"));
             case RowIntroGlider: return WsTr(TEXT("Voile"), TEXT("Wing"));
             case RowIntroHarness: return WsTr(TEXT("Sellette"), TEXT("Harness"));
@@ -4543,7 +4620,7 @@ FString AWindSimFlightPawn::GetMenuItemValue(int32 Index) const
         {
             case RowIntroContinue: return bOpeningSite ? FString(WsTr(TEXT("Chargement du site..."), TEXT("Loading the site...")))
                 : bHasLaunchedOnce && !IsSelectedSiteLoaded() ? FString(WsTr(TEXT("Arrete le vol en pause"), TEXT("Ends the paused flight")))
-                : bIntroGroundStart ? GetSelectedLaunch().Name : GetSelectedSite().DisplayName;
+                : !bWholeMap ? FString(TEXT(">")) : bIntroGroundStart ? GetSelectedLaunch().Name : GetSelectedSite().DisplayName;
             case RowIntroPilot: return FString::Printf(TEXT("< %s >"), *GetPilotGenderLabel());
             case RowIntroGlider: return FString::Printf(TEXT("< %s >"), *WsName(GetIntroGliderDisplayName()));
             case RowIntroHarness: return FString::Printf(TEXT("< %s >"), *GetActiveHarnessDisplayName());
@@ -4662,8 +4739,21 @@ TArray<int32> AWindSimFlightPawn::GetIntroRows() const
     TArray<int32> Rows;
     if (!bSitePage)
     {
-        if (bHasLaunchedOnce) Rows.Add(RowIntroResume);
-        Rows.Append({RowIntroContinue, RowIntroPilot, RowIntroGlider, RowIntroHarness, RowIntroSite, RowIntroStart,
+        // Down the panel beside the map, then the pilot and wing, then the header.
+        if (bWholeMap)
+        {
+            if (bHasLaunchedOnce) Rows.Add(RowIntroResume);
+            Rows.Append({RowIntroContinue, RowIntroSite});
+        }
+        else
+        {
+            Rows.Append({RowIntroSite, RowIntroStart, RowIntroGuide});
+            if (IsSelectedSiteLoaded()) Rows.Add(RowIntroRoute); // Known once the level is there
+            Rows.Append({RowIntroPreset, RowIntroWindSpeed, RowIntroWindDirection, RowIntroHour, RowIntroMonth, RowIntroThermalMode,
+                         RowIntroTakeOff, RowIntroContinue});
+            if (bHasLaunchedOnce) Rows.Add(RowIntroResume);
+        }
+        Rows.Append({RowIntroGlider, RowIntroHarness, RowIntroPilot,
                      RowIntroControls, RowIntroLanguage, RowIntroNextStart, RowIntroDefaults, RowIntroQuit});
         return Rows;
     }
@@ -4695,6 +4785,12 @@ bool AWindSimFlightPawn::IsIntroRowSetting(int32 Row)
     }
 }
 
+bool AWindSimFlightPawn::IsFlightPanelRow(int32 Row)
+{
+    return Row == RowIntroSite || Row == RowIntroStart || Row == RowIntroGuide || Row == RowIntroRoute ||
+        (Row >= RowIntroPreset && Row <= RowIntroThermalMode);
+}
+
 FString AWindSimFlightPawn::GetIntroRowHeading(int32 Row)
 {
     switch (Row)
@@ -4712,7 +4808,7 @@ FString AWindSimFlightPawn::GetIntroRowHelp(int32 Row)
 {
     switch (Row)
     {
-        case RowIntroContinue: return WsTr(TEXT("Ouvre la page du site : vent, vol guide et manettes, puis le decollage."), TEXT("Opens the page of the site: wind, guided flight and controllers, then the launch."));
+        case RowIntroContinue: return WsTr(TEXT("Va sur place, avec tous les reglages : ciel, air, vol guide et manettes, puis le decollage."), TEXT("Goes there, with every setting: sky, air, guided flight and controllers, then the launch."));
         case RowIntroPilot: return WsTr(TEXT("Le personnage que l'on voit sous la voile. Il ne change pas le vol."), TEXT("The person you see under the wing. It does not change the flight."));
         case RowIntroGlider: return WsTr(TEXT("Chaque voile a sa vitesse et sa finesse. Toutes sont accessibles a un debutant."), TEXT("Each wing has its own speed and glide. A beginner can fly them all."));
         case RowIntroHarness: return WsTr(TEXT("Assise ouverte, ou cocon ferme autour des jambes. L'aspect seulement."), TEXT("Open seat, or a pod closed around the legs. The look only."));
@@ -4720,8 +4816,9 @@ FString AWindSimFlightPawn::GetIntroRowHelp(int32 Row)
         case RowIntroNextStart: return WsTr(TEXT("Ce que le jeu montre a son prochain lancement."), TEXT("What the game shows the next time it starts."));
         case RowIntroLanguage: return WsTr(TEXT("La langue du jeu : menus, consignes en vol et vario."), TEXT("The language of the game: menus, instructions in flight and vario."));
         case RowIntroDefaults: return WsTr(TEXT("Remet tous les choix comme au premier jour, sauf la langue."), TEXT("Puts every choice back as on the first day, except the language."));
+        case RowIntroQuit: return WsTr(TEXT("Ferme le jeu. Vos choix sont gardes."), TEXT("Closes the game. Your choices are kept."));
         case RowIntroStart: return WsTr(TEXT("Au sol, il faut lever la voile et courir. En vol, on est deja en l'air. En hauteur, on a le temps d'essayer des manoeuvres."), TEXT("On the ground, you raise the wing and run. In flight, you are already in the air. High up, you have time to try manoeuvres."));
-        case RowIntroControls: return WsTr(TEXT("Le dessin des manettes, avec l'action de chaque bouton."), TEXT("A picture of the controllers, with the action of each button."));
+        case RowIntroControls: return WsTr(TEXT("Les manettes en 3D, avec l'action de chaque bouton."), TEXT("The controllers in 3D, with the action of each button."));
         case RowIntroResume: return WsTr(TEXT("Retourne au vol en cours, la ou il s'est arrete."), TEXT("Goes back to the current flight, where it stopped."));
         case RowIntroTakeOff: return WsTr(TEXT("Commence le vol avec ces reglages."), TEXT("Starts the flight with these settings."));
         case RowIntroGuide: return WsTr(TEXT("Une instruction a la fois, du decollage a l'atterrissage. Conseille pour un premier vol."), TEXT("One instruction at a time, from the launch to the landing. Best for a first flight."));
@@ -4869,18 +4966,17 @@ void AWindSimFlightPawn::HandlePageHit(const FWindSimHit& Hit)
         case EWindSimHit::Site:
             bWholeMap = false;
             ActionSelectSite(Hit.Index);
+            MenuSelectedIndex = RowIntroTakeOff; // The settings of the site are open beside the map
             break;
         case EWindSimHit::Launch:
             ActionSelectLaunch(Hit.Index);
             ActionSelectStart(EWindSimStartKind::Launch);
-            // One press on a launch goes to its page, unless that would end a paused flight.
-            if (!bHasLaunchedOnce || IsSelectedSiteLoaded())
-            {
-                ActionContinueToSite();
-                return;
-            }
             break;
-        case EWindSimHit::WholeMap: bWholeMap = true; break;
+        case EWindSimHit::WholeMap: ShowWholeMap(); break;
+        case EWindSimHit::Model:
+            bTurningModel = true;
+            TurningFrom = bHmdWasActive ? VrPointer : LastPointer;
+            return;
         case EWindSimHit::ControlsTab: ControlsTab = static_cast<EWindSimControlsTab>(Hit.Index); break;
         case EWindSimHit::Close: bMenuHelpPage = false; break;
     }

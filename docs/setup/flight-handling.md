@@ -588,6 +588,9 @@ A longer press folds the ears only while you hold it. The speed bar and the harn
 | First start, desktop | Give the mouse to someone who does not know the game. Do they reach the take-off alone? | |
 | Language | Change *Langue / Language* in the main menu, then fly. Is every text in the right language, and does it fit? | |
 | Way back | From the page of the site, change the site, then the wing. Clear? | |
+| Map, headset | Do all the sites show below the menu, Annecy included? Is the menu too high for the neck? | |
+| Site settings | Click a site, change the wind beside the map, take off. Clear? | |
+| 3D models | Turn the wing, the pilot and the controllers, with the mouse and with the trigger. Do the labels point at the right buttons of your controllers? | |
 | Paused flight | In flight, open the menu, the page of the site, then resume | |
 | Controllers page | Does each button do what the picture says, on Quest 3 and gamepad? | |
 | Pointer, headset | Is the beam on the controller, does it hit the row you aim at, and the pins? | |

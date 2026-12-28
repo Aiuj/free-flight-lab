@@ -509,12 +509,12 @@ void AWindSimHUD::DrawMapLabels(const FWindSimPainter& P, AWindSimFlightPawn* Fl
         const bool bHover = P.Hit(Box.Min.X, Box.Min.Y, W, H, Kind, I) || bOnPin;
         const bool bOn = I == Selected;
         P.Line(At.X, Box.Max.Y, At.X, At.Y, 2.0f, FLinearColor(1.0f, 1.0f, 1.0f, 0.6f));
-        P.Box(Box.Min.X, Box.Min.Y, W, H, bHover ? FLinearColor(0.06f, 0.42f, 0.24f, 0.97f) : bOn ? FLinearColor(0.30f, 0.09f, 0.01f, 0.94f) : PanelColor);
-        P.Box(Box.Min.X, Box.Max.Y - 3.0f, W, 3.0f, bOn ? Orange : Cyan);
+        P.Round(Box.Min.X, Box.Min.Y, W, H, 8.0f, bHover ? FLinearColor(0.06f, 0.42f, 0.24f, 0.97f) : bOn ? FLinearColor(0.30f, 0.09f, 0.01f, 0.94f) : PanelColor);
+        P.Box(Box.Min.X + 8.0f, Box.Max.Y - 3.0f, W - 16.0f, 3.0f, bOn ? Orange : Cyan);
         const int32 N = bWhole ? Sites[I].Launches.Num() : 0;
         P.Text(bWhole ? Sites[I].DisplayName : Launches[I].Name, Box.Min.X + 10.0f, Box.Min.Y + 5.0f, W - 20.0f, 22.0f, FLinearColor::White);
         P.Text(bWhole ? WS_PRINTF(TEXT("%d decollage%s"), TEXT("%d launch%s"), N, N > 1 ? WsTr(TEXT("s"), TEXT("es")) : TEXT(""))
-                      : WS_PRINTF(TEXT("%.0f m  -  cliquer pour y aller"), TEXT("%.0f m  -  click to go there"), Launches[I].UpM),
+                      : WS_PRINTF(TEXT("%.0f m"), TEXT("%.0f m"), Launches[I].UpM),
                Box.Min.X + 10.0f, Box.Min.Y + 30.0f, W - 20.0f, 17.0f, Amber);
     }
 }

@@ -48,13 +48,21 @@ public:
      * TanX and TanY are the tangents of the half angles of view.
      */
     static void FrameCm(const TArray<FVector>& PlacesCm, double PitchDeg, double TanX, double TanY, const FBox2D& Free,
-                        FVector& OutFocusCm, double& OutDistanceCm);
+                        FVector& OutFocusCm, double& OutDistanceCm, double NearestCm = 3500.0);
     void SetWholeMap(bool bWhole) { bWholeMap = bWhole; }
     int32 GetSiteCount() const { return Sites.Num(); }
 
     /** Screen mode: the map far above the site, and a camera that glides over it. */
     void ShowOnScreen(const FVector& OriginCm);
-    /** Headset mode: a map 3.4 m wide in front of the pilot, below the menu. */
+    /**
+     * Headset mode: a map 2.6 m wide in front of the pilot. The far sites (Annecy) must show below the
+     * menu, checked by WindSim.P4.MapBelowMenu.
+     */
+    static constexpr double TableScale = 0.026;
+    static constexpr double TableAheadCm = 185.0;
+    static constexpr double TableBelowCm = 88.0;
+    /** Angle below the eyes (degrees) of the top of a pin and its name on the table. */
+    static double GetTablePinBelowDeg(const FVector& PlaceCm);
     void ShowAsTable(const FVector& EyeCm, const FVector& Forward);
     void Advance(float DeltaSeconds);
 

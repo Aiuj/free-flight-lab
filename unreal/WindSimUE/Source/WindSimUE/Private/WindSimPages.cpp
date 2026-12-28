@@ -4,8 +4,10 @@
 #include "CanvasTypes.h"
 #include "Engine/Canvas.h"
 #include "Engine/Font.h"
+#include "Engine/TextureRenderTarget2D.h"
 #include "WindSimFlightPawn.h"
 #include "WindSimLanguage.h"
+#include "WindSimStudio.h"
 
 namespace
 {
@@ -21,6 +23,8 @@ namespace
     constexpr float Margin = 28.0f;
     constexpr float HeaderH = 84.0f;
     constexpr float FooterH = 46.0f;
+    constexpr float HomeLeftW = 440.0f;
+    constexpr float HomeRightW = 540.0f;
     using P4 = AWindSimFlightPawn;
 
     void DrawHeader(const FWindSimPainter& P, const FString& Title, const FString& Sub, float X)
@@ -42,13 +46,13 @@ namespace
     /** A line of a page: a button, or a setting with its two arrows. */
     void DrawRow(const FWindSimPainter& P, const P4& Pawn, int32 Row, float X, float Y, float W, float H)
     {
-        const bool bGo = Row == P4::RowIntroContinue || Row == P4::RowIntroTakeOff;
+        const bool bGo = Row == P4::RowIntroTakeOff || (Row == P4::RowIntroContinue && Pawn.IsWholeMapShown());
         const bool bHover = P.Hit(X, Y, W, H, EWindSimHit::Row, Row);
         const bool bSelected = Row == Pawn.GetMenuSelectedIndex();
-        P.Box(X, Y, W, H, bGo ? (bSelected || bHover ? FLinearColor(0.08f, 0.52f, 0.27f, 1.0f) : FLinearColor(0.04f, 0.34f, 0.18f, 1.0f))
+        P.Round(X, Y, W, H, 7.0f, bGo ? (bSelected || bHover ? FLinearColor(0.08f, 0.52f, 0.27f, 1.0f) : FLinearColor(0.04f, 0.34f, 0.18f, 1.0f))
                           : bSelected ? FLinearColor(0.08f, 0.28f, 0.44f, 0.98f)
                                       : FLinearColor(0.026f, 0.048f, 0.080f, 0.90f));
-        if (bSelected) P.Box(X, Y, 5.0f, H, bGo ? White : Cyan);
+        if (bSelected) P.Box(X, Y + 6.0f, 4.0f, H - 12.0f, bGo ? White : Cyan);
         const float TextH = bGo ? 27.0f : 21.0f;
         const float TextY = Y + 0.5f * (H - TextH);
         FString Value = Pawn.GetMenuItemValue(Row);
@@ -68,7 +72,7 @@ namespace
         const auto Arrow = [&](float Ax, const TCHAR* Sign, EWindSimHit Kind)
         {
             const bool bOver = P.Hit(Ax, Y, ArrowW, H, Kind, Row);
-            P.Box(Ax + 2.0f, Y + 4.0f, ArrowW - 4.0f, H - 8.0f, bOver ? FLinearColor(0.16f, 0.46f, 0.66f, 1.0f) : FLinearColor(0.05f, 0.10f, 0.16f, 1.0f));
+            P.Round(Ax + 2.0f, Y + 4.0f, ArrowW - 4.0f, H - 8.0f, 6.0f, bOver ? FLinearColor(0.16f, 0.46f, 0.66f, 1.0f) : FLinearColor(0.05f, 0.10f, 0.16f, 1.0f));
             P.Text(Sign, Ax, Y + 0.5f * (H - 24.0f), ArrowW, 24.0f, White, 0);
         };
         Arrow(ValueX, TEXT("<"), EWindSimHit::RowLess);
@@ -88,7 +92,7 @@ namespace
                 (P4::GetIntroRowHeading(Row).IsEmpty() ? 0.0f : 0.85f);
         }
         const float Unit = FMath::Min(44.0f, (MaxH - 20.0f) / Units);
-        P.Box(X, Y, W, Units * Unit + 20.0f, Panel);
+        P.Round(X, Y, W, Units * Unit + 20.0f, 12.0f, Panel);
         Y += 10.0f;
         for (const int32 Row : Rows)
         {
@@ -145,16 +149,86 @@ namespace
         }
     }
 
+    /** The wind at the launch: good, difficult or not possible. */
+    struct FLaunchWind
+    {
+        FString Text;
+        FLinearColor Color;
+        float Kmh;
+    };
+
+    FLaunchWind GetLaunchWind(const P4& Pawn)
+    {
+        const FWindSimAerologySettings& Air = Pawn.GetAerologySettings();
+        const float Kmh = Air.BreezeSpeedMs * 3.6f;
+        const float Off = FMath::Abs(FMath::FindDeltaAngleDegrees(Air.BreezeFromDeg, Pawn.GetSelectedLaunch().WindFromDeg));
+        const bool bTail = Off >= 120.0f && Kmh >= 8.0f, bStrong = Kmh >= 24.0f, bCross = Off > 45.0f;
+        return {bTail ? WsTr(TEXT("Vent arriere : impossible de decoller"), TEXT("Tailwind: no take-off possible")) : bStrong ? WsTr(TEXT("Vent fort : pilotes experimentes"), TEXT("Strong wind: experienced pilots"))
+                    : bCross ? WsTr(TEXT("Vent de travers : decollage delicat"), TEXT("Crosswind: difficult take-off")) : WsTr(TEXT("Vent favorable au decollage"), TEXT("Good wind for the launch")),
+                bTail || bStrong ? Red : bCross ? Amber : Green, Kmh};
+    }
+
+    /** The site chosen on the map: its launches, the air and the way to the launch. */
+    void DrawFlight(const FWindSimPainter& P, const P4& Pawn, float X, float Y, float W, float H)
+    {
+        const FWindSimSiteOption& Site = Pawn.GetSelectedSite();
+        const FWindSimPlace& Launch = Pawn.GetSelectedLaunch();
+        P.Round(X, Y, W, H, 12.0f, Panel);
+        P.Text(Site.DisplayName, X + 18.0f, Y + 12.0f, W - 196.0f, 28.0f, White);
+        P.Text(Site.RegionLabel, X + 18.0f, Y + 44.0f, W - 196.0f, 17.0f, Pale);
+        const bool bOver = P.Hit(X + W - 168.0f, Y + 14.0f, 158.0f, 40.0f, EWindSimHit::WholeMap, 0);
+        P.Round(X + W - 168.0f, Y + 14.0f, 158.0f, 40.0f, 8.0f, bOver ? FLinearColor(0.16f, 0.46f, 0.66f, 1.0f) : FLinearColor(0.05f, 0.12f, 0.19f, 1.0f));
+        P.Text(WsTr(TEXT("< Toute la carte"), TEXT("< Whole map")), X + W - 162.0f, Y + 25.0f, 146.0f, 18.0f, White, 0);
+
+        // Launch and wind at a glance
+        constexpr float R = 74.0f;
+        const float WindY = Y + 74.0f, Tx = X + 2.0f * R + 48.0f, Tw = W - 2.0f * R - 64.0f;
+        const FLaunchWind Wind = GetLaunchWind(Pawn);
+        DrawCompass(P, X + 24.0f + R, WindY + R + 6.0f, R, Pawn.GetAerologySettings().BreezeFromDeg, Launch.WindFromDeg, Wind.Kmh < 2.0f ? Dim : Wind.Color);
+        P.Text(FString::Printf(TEXT("%s, %.0f m"), *Launch.Name, Launch.UpM), Tx, WindY + 6.0f, Tw, 24.0f, White);
+        P.Text(FString::Printf(TEXT("%.0f km/h"), Wind.Kmh), Tx, WindY + 36.0f, Tw, 36.0f, White);
+        const float Below = P.Paragraph(Wind.Text, Tx, WindY + 82.0f, Tw, 20.0f, Wind.Color);
+        P.Paragraph(WsTr(TEXT("En vert : les vents qui conviennent"), TEXT("In green: the winds that suit")), Tx, Below + 4.0f, Tw, 16.0f, Dim);
+
+        // The rows between the wind and the two buttons
+        const float ButtonsY = Y + H - 124.0f, RowsY = WindY + 2.0f * R + 20.0f;
+        TArray<int32> Rows;
+        float Units = 0.0f;
+        for (const int32 Row : Pawn.GetIntroRows())
+        {
+            if (!P4::IsFlightPanelRow(Row)) continue;
+            Rows.Add(Row);
+            Units += P4::GetIntroRowHeading(Row).IsEmpty() ? 1.0f : 1.75f;
+        }
+        const float Unit = FMath::Min(46.0f, (ButtonsY - RowsY - 8.0f) / Units);
+        float RowY = RowsY;
+        for (const int32 Row : Rows)
+        {
+            const FString Heading = P4::GetIntroRowHeading(Row);
+            if (!Heading.IsEmpty())
+            {
+                P.Text(Heading, X + 18.0f, RowY + 0.22f * Unit, W - 36.0f, 0.44f * Unit, Amber);
+                RowY += 0.75f * Unit;
+            }
+            DrawRow(P, Pawn, Row, X + 10.0f, RowY, W - 20.0f, Unit - 4.0f);
+            RowY += Unit;
+        }
+        DrawRow(P, Pawn, P4::RowIntroTakeOff, X + 10.0f, ButtonsY, W - 20.0f, 64.0f);
+        const bool bPaused = Pawn.HasLaunchedOnce();
+        const float Half = bPaused ? 0.5f * (W - 26.0f) : W - 20.0f;
+        DrawRow(P, Pawn, P4::RowIntroContinue, X + 10.0f, ButtonsY + 70.0f, Half, 44.0f);
+        if (bPaused) DrawRow(P, Pawn, P4::RowIntroResume, X + 16.0f + Half, ButtonsY + 70.0f, Half, 44.0f);
+    }
+
     float DrawBriefing(const FWindSimPainter& P, const P4& Pawn, float X, float Y, float W)
     {
         const FWindSimSiteOption& Site = Pawn.GetSelectedSite();
         const FWindSimPlace& Launch = Pawn.GetSelectedLaunch();
         const FWindSimAerologySettings& Air = Pawn.GetAerologySettings();
-        const float WindKmh = Air.BreezeSpeedMs * 3.6f;
-        const float Off = FMath::Abs(FMath::FindDeltaAngleDegrees(Air.BreezeFromDeg, Launch.WindFromDeg));
-        const bool bTail = Off >= 120.0f && WindKmh >= 8.0f, bStrong = WindKmh >= 24.0f, bCross = Off > 45.0f;
-        const FLinearColor Color = bTail || bStrong ? Red : bCross ? Amber : Green;
-        P.Box(X, Y, W, 452.0f, Panel);
+        const FLaunchWind Wind = GetLaunchWind(Pawn);
+        const float WindKmh = Wind.Kmh;
+        const FLinearColor Color = Wind.Color;
+        P.Round(X, Y, W, 452.0f, 12.0f, Panel);
         P.Text(WsTr(TEXT("LE DECOLLAGE"), TEXT("THE LAUNCH")), X + 18.0f, Y + 14.0f, W - 36.0f, 20.0f, Amber);
         P.Text(FString::Printf(TEXT("%s, %.0f m"), *Launch.Name, Launch.UpM), X + 18.0f, Y + 42.0f, W - 36.0f, 27.0f, White);
         const int32 Nearest = Site.Launches.Num() > 0 && Launch.Name != Site.Launches[0].Name ? Site.FindNearestLanding(Launch.EastM, Launch.NorthM) : 0;
@@ -169,9 +243,7 @@ namespace
         DrawCompass(P, X + 28.0f + R, Y + 220.0f, R, Air.BreezeFromDeg, Launch.WindFromDeg, WindKmh < 2.0f ? Dim : Color);
         const float Tx = X + 2.0f * R + 56.0f, Tw = W - (2.0f * R + 56.0f) - 18.0f;
         P.Text(FString::Printf(TEXT("%.0f km/h"), WindKmh), Tx, Y + 132.0f, Tw, 44.0f, White);
-        P.Paragraph(bTail ? WsTr(TEXT("Vent arriere : impossible de decoller"), TEXT("Tailwind: no take-off possible")) : bStrong ? WsTr(TEXT("Vent fort : pilotes experimentes"), TEXT("Strong wind: experienced pilots"))
-                        : bCross ? WsTr(TEXT("Vent de travers : decollage delicat"), TEXT("Crosswind: difficult take-off")) : WsTr(TEXT("Vent favorable au decollage"), TEXT("Good wind for the launch")),
-                    Tx, Y + 186.0f, Tw, 21.0f, Color);
+        P.Paragraph(Wind.Text, Tx, Y + 186.0f, Tw, 21.0f, Color);
         P.Paragraph(WsTr(TEXT("En vert : les vents qui conviennent"), TEXT("In green: the winds that suit")), Tx, Y + 254.0f, Tw, 17.0f, Dim);
         // The simulation has rotors from about 15 km/h in smooth air, 6 km/h otherwise, and strong ones from 23 km/h (ADR-0024).
         const bool bNoRotor = !Air.bRotors || WindKmh < 6.0f ||
@@ -184,95 +256,131 @@ namespace
         return Y + 452.0f;
     }
 
-    /** Label with a line to the button it explains. */
+    /** Settings of the game, on the right of the header. */
+    void DrawToolbar(const FWindSimPainter& P, const P4& Pawn)
+    {
+        const int32 Rows[] = {P4::RowIntroControls, P4::RowIntroLanguage, P4::RowIntroNextStart, P4::RowIntroDefaults, P4::RowIntroQuit};
+        const float X0 = P.bVr ? 520.0f : 620.0f, W = (P.Size.X - Margin - X0) / 5.0f;
+        for (int32 I = 0; I < 5; ++I)
+        {
+            const float X = X0 + I * W;
+            const bool bOver = P.Hit(X, 13.0f, W - 8.0f, 56.0f, EWindSimHit::Row, Rows[I]) || Rows[I] == Pawn.GetMenuSelectedIndex();
+            const bool bControls = Rows[I] == P4::RowIntroControls;
+            P.Round(X, 13.0f, W - 8.0f, 56.0f, 8.0f, bOver ? FLinearColor(0.10f, 0.34f, 0.52f, 1.0f) : bControls ? FLinearColor(0.05f, 0.18f, 0.28f, 1.0f) : FLinearColor(0.035f, 0.065f, 0.105f, 1.0f));
+            FString Value = P4::IsIntroRowSetting(Rows[I]) ? Pawn.GetMenuItemValue(Rows[I]) : FString();
+            Value.RemoveFromStart(TEXT("< "));
+            Value.RemoveFromEnd(TEXT(" >"));
+            P.Text(Pawn.GetMenuItemLabel(Rows[I]), X + 10.0f, Value.IsEmpty() ? 31.0f : 20.0f, W - 28.0f, Value.IsEmpty() ? 20.0f : 17.0f, Value.IsEmpty() ? White : Pale, 0);
+            P.Text(Value, X + 10.0f, 42.0f, W - 28.0f, 19.0f, Cyan, 0);
+        }
+    }
+
+    /** The chosen wing, harness and pilot in 3D, with the rows that change them. */
+    void DrawEquipment(const FWindSimPainter& P, const P4& Pawn, float X, float Y, float W, float H)
+    {
+        constexpr float RowH = 46.0f, HelpH = 84.0f;
+        P.Round(X, Y, W, H, 12.0f, Panel);
+        P.Text(P4::GetIntroRowHeading(P4::RowIntroPilot), X + 16.0f, Y + 12.0f, W - 32.0f, 21.0f, Amber);
+        const float ModelY = Y + 42.0f, ModelH = H - 42.0f - 3.0f * RowH - HelpH - 24.0f;
+        if (AWindSimStudio* Studio = Pawn.GetStudio())
+        {
+            Studio->SetAspect((W - 16.0f) / ModelH);
+            P.Hit(X + 8.0f, ModelY, W - 16.0f, ModelH, EWindSimHit::Model, 0);
+            P.Picture(Studio->GetPicture(), X + 8.0f, ModelY, W - 16.0f, ModelH);
+        }
+        P.Text(P.bVr ? WsTr(TEXT("Viser et tenir la gachette pour tourner"), TEXT("Point and hold the trigger to turn")) : WsTr(TEXT("Glisser pour tourner"), TEXT("Drag to turn")),
+               X + 16.0f, ModelY + ModelH - 24.0f, W - 32.0f, 16.0f, Dim, 0);
+        float RowY = ModelY + ModelH + 8.0f;
+        for (const int32 Row : {P4::RowIntroGlider, P4::RowIntroHarness, P4::RowIntroPilot})
+        {
+            DrawRow(P, Pawn, Row, X + 8.0f, RowY, W - 16.0f, RowH - 4.0f);
+            RowY += RowH;
+        }
+        const FString Help = P4::GetIntroRowHelp(Pawn.GetMenuSelectedIndex());
+        P.Box(X + 14.0f, RowY + 10.0f, 3.0f, HelpH - 18.0f, Amber);
+        P.Paragraph(Help, X + 28.0f, RowY + 10.0f, W - 44.0f, 17.5f, Pale);
+    }
+
+    /** Nothing chosen on the map yet: where to fly. */
+    void DrawSites(const FWindSimPainter& P, const P4& Pawn, float X, float Y, float W)
+    {
+        const TArray<FWindSimSiteOption>& Sites = Pawn.GetAvailableSites();
+        const int32 Shown = FMath::Min(Sites.Num(), 7);
+        const bool bPaused = Pawn.HasLaunchedOnce();
+        P.Round(X, Y, W, 132.0f + 68.0f * Shown + (bPaused ? 48.0f : 0.0f) + 78.0f, 12.0f, Panel);
+        P.Text(WsTr(TEXT("OU VOLER ?"), TEXT("WHERE TO FLY?")), X + 18.0f, Y + 14.0f, W - 36.0f, 28.0f, White);
+        P.Paragraph(P.bVr ? WsTr(TEXT("Visez l'epingle d'un site sur la carte devant vous, ou un nom ci-dessous. Ses reglages s'ouvrent ici."), TEXT("Point at the pin of a site on the map in front of you, or at a name below. Its settings open here."))
+                          : WsTr(TEXT("Cliquez un site sur la carte, ou son nom ci-dessous. Ses reglages s'ouvrent ici."), TEXT("Click a site on the map, or its name below. Its settings open here.")),
+                    X + 18.0f, Y + 52.0f, W - 36.0f, 20.0f, Pale);
+        Y += 116.0f;
+        for (int32 I = 0; I < Shown; ++I)
+        {
+            const bool bOn = I == Pawn.GetSelectedSiteIndex();
+            const bool bOver = P.Hit(X + 10.0f, Y, W - 20.0f, 62.0f, EWindSimHit::Site, I);
+            P.Round(X + 10.0f, Y, W - 20.0f, 62.0f, 8.0f, bOver ? FLinearColor(0.05f, 0.24f, 0.38f, 1.0f) : bOn ? FLinearColor(0.20f, 0.065f, 0.010f, 0.96f) : FLinearColor(0.026f, 0.048f, 0.080f, 0.92f));
+            if (bOn) P.Box(X + 10.0f, Y + 8.0f, 5.0f, 46.0f, Orange);
+            P.Text(Sites[I].DisplayName, X + 28.0f, Y + 9.0f, W - 76.0f, 23.0f, White);
+            P.Text(WS_PRINTF(TEXT("%s  -  %d decollage%s"), TEXT("%s  -  %d launch%s"), *Sites[I].RegionLabel, Sites[I].Launches.Num(), Sites[I].Launches.Num() > 1 ? WsTr(TEXT("s"), TEXT("es")) : TEXT("")),
+                   X + 28.0f, Y + 36.0f, W - 76.0f, 17.0f, Pale);
+            P.Text(TEXT(">"), X + W - 44.0f, Y + 18.0f, 24.0f, 26.0f, bOver ? White : Dim, 0);
+            Y += 68.0f;
+        }
+        Y += 8.0f;
+        if (bPaused)
+        {
+            DrawRow(P, Pawn, P4::RowIntroResume, X + 10.0f, Y, W - 20.0f, 42.0f);
+            Y += 48.0f;
+        }
+        DrawRow(P, Pawn, P4::RowIntroContinue, X + 10.0f, Y, W - 20.0f, 62.0f);
+    }
+
+    /** Label with a line to the button it explains. The button lights up under the pointer. */
     void DrawCallout(const FWindSimPainter& P, const FWindSimControlHelp& C, float X, float Y, float W, FVector2D To, bool bLeft)
     {
         constexpr float H = 78.0f;
-        const float Edge = bLeft ? X + W : X;
-        P.Line(Edge, Y + 0.5f * H, To.X, To.Y, 2.0f, FLinearColor(0.32f, 0.90f, 1.0f, 0.65f));
-        P.Disc(To.X, To.Y, 5.0f, Cyan);
-        P.Box(X, Y, W, H, FLinearColor(0.026f, 0.050f, 0.084f, 1.0f));
-        P.Box(bLeft ? X + W - 4.0f : X, Y, 4.0f, H, Cyan);
-        P.Text(C.Button, X + 14.0f, Y + 6.0f, W - 28.0f, 18.0f, Cyan);
+        const bool bOver = P.Pointer.X >= X && P.Pointer.X <= X + W && P.Pointer.Y >= Y && P.Pointer.Y <= Y + H;
+        const FLinearColor Color = bOver ? Orange : Cyan;
+        const float Edge = bLeft ? X + W : X, Elbow = Edge + (bLeft ? 26.0f : -26.0f), Mid = Y + 0.5f * H;
+        P.Line(Edge, Mid, Elbow, Mid, bOver ? 4.0f : 2.0f, Color);
+        P.Line(Elbow, Mid, To.X, To.Y, bOver ? 4.0f : 2.0f, Color.CopyWithNewOpacity(bOver ? 1.0f : 0.7f));
+        P.Disc(To.X, To.Y, bOver ? 13.0f : 7.0f, FLinearColor(0.0f, 0.0f, 0.0f, 0.6f));
+        P.Disc(To.X, To.Y, bOver ? 10.0f : 5.0f, Color);
+        P.Round(X, Y, W, H, 8.0f, bOver ? FLinearColor(0.10f, 0.050f, 0.012f, 1.0f) : FLinearColor(0.026f, 0.050f, 0.084f, 1.0f));
+        P.Box(bLeft ? X + W - 4.0f : X, Y + 6.0f, 4.0f, H - 12.0f, Color);
+        P.Text(C.Button, X + 14.0f, Y + 6.0f, W - 28.0f, 18.0f, Color);
         P.Text(C.Flight, X + 14.0f, Y + 27.0f, W - 28.0f, 21.0f, White);
         if (!C.Ground.IsEmpty()) P.Text(WsTr(TEXT("Au sol : "), TEXT("On the ground: ")) + C.Ground, X + 14.0f, Y + 52.0f, W - 28.0f, 18.0f, Amber);
     }
 
-    const FLinearColor Shell(0.10f, 0.13f, 0.17f, 1.0f);
-    const FLinearColor ShellLight(0.17f, 0.21f, 0.27f, 1.0f);
-    const FLinearColor Key(0.34f, 0.40f, 0.48f, 1.0f);
+    const FLinearColor KeyCap(0.17f, 0.21f, 0.27f, 1.0f);
 
-    void DrawButton(const FWindSimPainter& P, FVector2D At, float R, const TCHAR* Name)
+    /** The filmed model with a label for each control, tied to the control itself. */
+    void DrawController(const FWindSimPainter& P, const P4& Pawn, const TArray<FWindSimControlHelp>& All, float Y, float H, int32 LeftCount, float Step)
     {
-        P.Disc(At.X, At.Y, R, Key);
-        P.Text(Name, At.X - R, At.Y - 10.0f, 2.0f * R, 20.0f, White, 0);
-    }
-
-    void DrawStick(const FWindSimPainter& P, FVector2D At, float R)
-    {
-        P.Disc(At.X, At.Y, R + 8.0f, FLinearColor(0.03f, 0.04f, 0.06f, 1.0f));
-        P.Disc(At.X, At.Y, R, Key);
-        P.Disc(At.X, At.Y, R - 9.0f, ShellLight);
-    }
-
-    /** A Touch controller seen from above. The controls are those of GetControls, in the same order. */
-    void DrawTouch(const FWindSimPainter& P, const TArray<FWindSimControlHelp>& All, int32 First, float X, float Y, bool bLeft)
-    {
-        const float S = bLeft ? 1.0f : -1.0f; // The right controller is the mirror image
-        const auto At = [&](float Dx, float Dy) { return FVector2D(X + S * Dx, Y + Dy); };
-        const FVector2D Trigger = At(-20.0f, -132.0f), Grip = At(-88.0f, 40.0f);
-        P.Line(Trigger.X - 34.0f, Trigger.Y, Trigger.X + 34.0f, Trigger.Y, 34.0f, Key);
-        P.Line(Grip.X, Grip.Y - 40.0f, Grip.X, Grip.Y + 40.0f, 30.0f, Key);
-        P.Line(X, Y + 30.0f, X - S * 26.0f, Y + 250.0f, 104.0f, Shell);
-        P.Disc(X - S * 26.0f, Y + 250.0f, 52.0f, Shell);
-        P.Disc(X, Y, 112.0f, Shell);
-        P.Disc(X, Y, 100.0f, ShellLight);
-        const FVector2D Stick = At(-34.0f, -18.0f), Low = At(40.0f, 26.0f), High = At(52.0f, -34.0f), Menu = At(4.0f, 66.0f);
-        DrawStick(P, Stick, 34.0f);
-        DrawButton(P, Low, 19.0f, bLeft ? TEXT("X") : TEXT("A"));
-        DrawButton(P, High, 19.0f, bLeft ? TEXT("Y") : TEXT("B"));
-        P.Disc(Menu.X, Menu.Y, 10.0f, Key);
-        const float W = 0.25f * P.Size.X;
-        const float Lx = bLeft ? Margin : P.Size.X - Margin - W;
-        const FVector2D Targets[] = {Trigger, High, Stick, At(-34.0f, -4.0f), Low, Grip, Menu};
-        for (int32 I = 0; I < 7 && All.IsValidIndex(First + I); ++I)
+        const float W = 0.25f * P.Size.X, X = 2.0f * Margin + W, PictureW = P.Size.X - 2.0f * X;
+        TArray<FVector2D> Points;
+        if (AWindSimStudio* Studio = Pawn.GetStudio())
         {
-            if (!All[First + I].Button.IsEmpty()) DrawCallout(P, All[First + I], Lx, 176.0f + 86.0f * I, W, Targets[I], bLeft);
+            Studio->SetAspect(PictureW / H);
+            P.Hit(X, Y, PictureW, H, EWindSimHit::Model, 0);
+            P.Picture(Studio->GetPicture(), X, Y, PictureW, H);
+            const auto OnPage = [&](const FVector2D& At) { return FVector2D(X, Y) + At * FVector2D(PictureW, H); };
+            for (const FVector2D& At : Studio->GetControlPoints()) Points.Add(OnPage(At));
+            for (const auto& Name : Studio->GetButtonNames())
+            {
+                const FVector2D At = OnPage(Name.Value);
+                P.Text(Name.Key, At.X - 20.0f, At.Y - 10.0f, 40.0f, 20.0f, White, 0);
+            }
         }
-    }
-
-    void DrawGamepad(const FWindSimPainter& P, const TArray<FWindSimControlHelp>& All)
-    {
-        const float X = 0.5f * P.Size.X, Y = 420.0f;
-        for (const float S : {-1.0f, 1.0f})
+        for (int32 I = 0; I < All.Num(); ++I)
         {
-            P.Line(X + S * 120.0f, Y - 118.0f, X + S * 200.0f, Y - 118.0f, 40.0f, Key); // Triggers
-            P.Line(X + S * 100.0f, Y - 88.0f, X + S * 214.0f, Y - 88.0f, 22.0f, ShellLight);
-            P.Line(X + S * 160.0f, Y, X + S * 232.0f, Y + 170.0f, 110.0f, Shell);
-            P.Disc(X + S * 232.0f, Y + 170.0f, 55.0f, Shell);
-            P.Disc(X + S * 160.0f, Y, 100.0f, Shell);
+            if (All[I].Button.IsEmpty()) continue;
+            const bool bLeft = I < LeftCount;
+            const float Lx = bLeft ? Margin : P.Size.X - Margin - W, Ly = Y + Step * (bLeft ? I : I - LeftCount);
+            DrawCallout(P, All[I], Lx, Ly, W, Points.IsValidIndex(I) ? Points[I] : FVector2D(bLeft ? Lx + W : Lx, Ly + 39.0f), bLeft);
         }
-        P.Box(X - 160.0f, Y - 84.0f, 320.0f, 176.0f, Shell);
-        const FVector2D LeftStick(X - 170.0f, Y - 20.0f), RightStick(X + 76.0f, Y + 58.0f), Pad(X - 78.0f, Y + 58.0f), Face(X + 168.0f, Y - 20.0f);
-        DrawStick(P, LeftStick, 34.0f);
-        DrawStick(P, RightStick, 34.0f);
-        P.Box(Pad.X - 34.0f, Pad.Y - 11.0f, 68.0f, 22.0f, Key);
-        P.Box(Pad.X - 11.0f, Pad.Y - 34.0f, 22.0f, 68.0f, Key);
-        DrawButton(P, Face + FVector2D(0.0, 36.0), 17.0f, TEXT("A"));
-        DrawButton(P, Face + FVector2D(36.0, 0.0), 17.0f, TEXT("B"));
-        DrawButton(P, Face + FVector2D(-36.0, 0.0), 17.0f, TEXT("X"));
-        DrawButton(P, Face + FVector2D(0.0, -36.0), 17.0f, TEXT("Y"));
-        P.Disc(X - 34.0f, Y - 24.0f, 9.0f, Key);
-        P.Disc(X + 34.0f, Y - 24.0f, 9.0f, Key);
-        const FVector2D Targets[] = {{X - 160.0f, Y - 118.0f}, {X - 157.0f, Y - 88.0f}, LeftStick, Pad, {X - 34.0f, Y - 24.0f},
-                                     {X + 160.0f, Y - 118.0f}, {X + 157.0f, Y - 88.0f}, Face + FVector2D(0.0, -36.0), Face + FVector2D(0.0, 36.0), RightStick};
-        const float W = 0.25f * P.Size.X;
-        for (int32 I = 0; I < 10 && All.IsValidIndex(I); ++I)
-        {
-            const bool bLeft = I < 5;
-            DrawCallout(P, All[I], bLeft ? Margin : P.Size.X - Margin - W, 196.0f + 96.0f * (I % 5), W, Targets[I], bLeft);
-        }
-        if (All.IsValidIndex(10)) DrawCallout(P, All[10], X - 0.5f * W, 700.0f, W, RightStick, true);
+        P.Text(P.bVr ? WsTr(TEXT("Viser et tenir la gachette : tourner le modele"), TEXT("Point and hold the trigger: turn the model")) : WsTr(TEXT("Glisser avec la souris : tourner le modele"), TEXT("Drag with the mouse: turn the model")),
+               X, Y + H - 26.0f, PictureW, 17.0f, Dim, 0);
     }
 
     void DrawKeyboard(const FWindSimPainter& P, const TArray<FWindSimControlHelp>& All)
@@ -283,7 +391,7 @@ namespace
         {
             const float X = Margin + (I / PerColumn) * (W + Margin), Y = 176.0f + 66.0f * (I % PerColumn);
             P.Box(X, Y, W, 60.0f, FLinearColor(0.026f, 0.050f, 0.084f, 1.0f));
-            P.Box(X + 8.0f, Y + 9.0f, 0.34f * W, 42.0f, ShellLight);
+            P.Box(X + 8.0f, Y + 9.0f, 0.34f * W, 42.0f, KeyCap);
             P.Text(All[I].Button, X + 14.0f, Y + 20.0f, 0.34f * W - 12.0f, 20.0f, White, 0);
             const float Tx = X + 0.34f * W + 24.0f, Tw = 0.66f * W - 36.0f;
             const bool bGround = !All[I].Ground.IsEmpty();
@@ -297,6 +405,43 @@ void FWindSimPainter::Box(float X, float Y, float W, float H, const FLinearColor
 {
     FCanvasTileItem Tile(FVector2D(X, Y) * Scale, FVector2D(W, H) * Scale, Color);
     Tile.BlendMode = SE_BLEND_Translucent;
+    Canvas->DrawItem(Tile);
+}
+
+void FWindSimPainter::Round(float X, float Y, float W, float H, float Radius, const FLinearColor& Color) const
+{
+    constexpr int32 PerCorner = 6;
+    const FVector2D C = FVector2D(X + 0.5f * W, Y + 0.5f * H) * Scale;
+    TArray<FVector2D, TInlineAllocator<32>> Rim;
+    const FVector2D Corners[] = {{X + W - Radius, Y + H - Radius}, {X + Radius, Y + H - Radius}, {X + Radius, Y + Radius}, {X + W - Radius, Y + Radius}};
+    for (int32 I = 0; I < 4; ++I)
+    {
+        for (int32 J = 0; J <= PerCorner; ++J)
+        {
+            const double A = UE_DOUBLE_HALF_PI * (I + static_cast<double>(J) / PerCorner);
+            Rim.Add((Corners[I] + FVector2D(FMath::Cos(A), FMath::Sin(A)) * Radius) * Scale);
+        }
+    }
+    TArray<FCanvasUVTri> Triangles;
+    for (int32 I = 0; I < Rim.Num(); ++I)
+    {
+        FCanvasUVTri T;
+        T.V0_Pos = C;
+        T.V1_Pos = Rim[I];
+        T.V2_Pos = Rim[(I + 1) % Rim.Num()];
+        T.V0_Color = T.V1_Color = T.V2_Color = Color;
+        Triangles.Add(T);
+    }
+    FCanvasTriangleItem Item(Triangles, GWhiteTexture);
+    Item.BlendMode = SE_BLEND_Translucent;
+    Canvas->DrawItem(Item);
+}
+
+void FWindSimPainter::Picture(const UTexture* Texture, float X, float Y, float W, float H) const
+{
+    if (Texture == nullptr || Texture->GetResource() == nullptr) return;
+    FCanvasTileItem Tile(FVector2D(X, Y) * Scale, Texture->GetResource(), FVector2D(W, H) * Scale, FLinearColor::White);
+    Tile.BlendMode = SE_BLEND_Opaque;
     Canvas->DrawItem(Tile);
 }
 
@@ -390,73 +535,35 @@ bool FWindSimPainter::Hit(float X, float Y, float W, float H, EWindSimHit Kind, 
     return Pointer.X >= X && Pointer.X <= X + W && Pointer.Y >= Y && Pointer.Y <= Y + H;
 }
 
+FBox2D WindSimPages::GetFreeMap(double PageWidth)
+{
+    // Room for half a name beside each pin, and a whole one above it.
+    double Left = 2.0 * (Margin + HomeLeftW + 145.0) / PageWidth - 1.0, Right = 1.0 - 2.0 * (Margin + HomeRightW + 145.0) / PageWidth;
+    if (Right < Left + 0.2)
+    {
+        const double Middle = 0.5 * (Left + Right); // A narrow window
+        Left = Middle - 0.1;
+        Right = Middle + 0.1;
+    }
+    return FBox2D(FVector2D(Left, -0.80), FVector2D(Right, 0.60));
+}
+
 void WindSimPages::DrawHome(const FWindSimPainter& P, const AWindSimFlightPawn& Pawn)
 {
-    DrawHeader(P, TEXT("FREE FLIGHT LAB"), WsTr(TEXT("Simulateur de parapente sur de vrais sites"), TEXT("Paragliding simulator over real sites")), Margin);
-    P.Text(Pawn.IsOpeningSite() ? WsTr(TEXT("CHARGEMENT DU SITE..."), TEXT("LOADING THE SITE...")) : Pawn.HasLaunchedOnce() ? WsTr(TEXT("VOL EN PAUSE"), TEXT("FLIGHT PAUSED")) : TEXT(""),
-           P.Size.X - 400.0f - Margin, 28.0f, 400.0f, 26.0f, Amber, 1);
-
-    // Welcome
-    constexpr float LeftW = 470.0f;
-    float Y = HeaderH + 20.0f;
-    P.Box(Margin, Y, LeftW, 262.0f, Panel);
-    P.Text(WsTr(TEXT("BIENVENUE"), TEXT("WELCOME")), Margin + 18.0f, Y + 14.0f, LeftW - 36.0f, 22.0f, Amber);
-    float Ty = P.Paragraph(WsTr(TEXT("Decollez de vrais sites, avec leur relief, leur vent et leurs thermiques. Un vol guide vous accompagne jusqu'a l'atterrissage."), TEXT("Take off from real sites, with their relief, wind and thermals. A guided flight takes you down to the landing.")),
-                           Margin + 18.0f, Y + 46.0f, LeftW - 36.0f, 20.0f, White) + 8.0f;
-    const TCHAR* Steps[] = {P.bVr ? WsTr(TEXT("Choisissez un site : visez son epingle"), TEXT("Choose a site: point at its pin")) : WsTr(TEXT("Choisissez un site, puis un decollage"), TEXT("Choose a site, then a launch")),
-                            WsTr(TEXT("Choisissez le pilote et la voile"), TEXT("Choose the pilot and the wing")), WsTr(TEXT("Preparez le vol : vent, guide, manettes"), TEXT("Prepare the flight: wind, guide, controls"))};
-    for (int32 I = 0; I < 3; ++I)
-    {
-        P.Disc(Margin + 32.0f, Ty + 14.0f, 14.0f, Orange);
-        P.Text(FString::FromInt(I + 1), Margin + 18.0f, Ty + 4.0f, 28.0f, 20.0f, White, 0);
-        P.Text(Steps[I], Margin + 56.0f, Ty + 4.0f, LeftW - 74.0f, 20.0f, White);
-        Ty += 35.0f;
-    }
-    Y += 276.0f;
-
-    // Sites, with the launches of the chosen one
-    const TArray<FWindSimSiteOption>& Sites = Pawn.GetAvailableSites();
-    const int32 Shown = FMath::Min(Sites.Num(), 6);
-    const FWindSimSiteOption& Selected = Pawn.GetSelectedSite();
-    const int32 Launches = !Pawn.IsWholeMapShown() ? FMath::Min(Selected.Launches.Num(), 6) : 0;
-    P.Box(Margin, Y, LeftW, 48.0f + 58.0f * Shown + 38.0f * Launches, Panel);
-    P.Text(TEXT("SITES"), Margin + 18.0f, Y + 12.0f, 200.0f, 22.0f, Amber);
-    if (!Pawn.IsWholeMapShown())
-    {
-        const bool bOver = P.Hit(Margin + LeftW - 188.0f, Y + 6.0f, 180.0f, 34.0f, EWindSimHit::WholeMap, 0);
-        P.Box(Margin + LeftW - 188.0f, Y + 6.0f, 180.0f, 34.0f, bOver ? FLinearColor(0.16f, 0.46f, 0.66f, 1.0f) : FLinearColor(0.05f, 0.10f, 0.16f, 1.0f));
-        P.Text(WsTr(TEXT("Toute la carte"), TEXT("Whole map")), Margin + LeftW - 182.0f, Y + 14.0f, 168.0f, 18.0f, White, 0);
-    }
-    Y += 44.0f;
-    for (int32 I = 0; I < Shown; ++I)
-    {
-        const bool bOn = I == Pawn.GetSelectedSiteIndex();
-        const bool bOver = P.Hit(Margin + 8.0f, Y, LeftW - 16.0f, 54.0f, EWindSimHit::Site, I);
-        P.Box(Margin + 8.0f, Y, LeftW - 16.0f, 54.0f, bOver ? FLinearColor(0.05f, 0.17f, 0.27f, 0.95f)
-                                                 : bOn ? FLinearColor(0.20f, 0.065f, 0.010f, 0.96f) : FLinearColor(0.022f, 0.042f, 0.072f, 0.90f));
-        if (bOn) P.Box(Margin + 8.0f, Y, 5.0f, 54.0f, Orange);
-        P.Text(Sites[I].DisplayName, Margin + 24.0f, Y + 6.0f, LeftW - 44.0f, 22.0f, White);
-        P.Text(WS_PRINTF(TEXT("%s  -  %d decollage%s"), TEXT("%s  -  %d launch%s"), *Sites[I].RegionLabel, Sites[I].Launches.Num(), Sites[I].Launches.Num() > 1 ? WsTr(TEXT("s"), TEXT("es")) : TEXT("")),
-               Margin + 24.0f, Y + 31.0f, LeftW - 44.0f, 17.0f, Pale);
-        Y += 58.0f;
-        for (int32 J = 0; bOn && J < Launches; ++J)
-        {
-            const bool bChosen = J == Pawn.GetSelectedLaunchIndex() && Pawn.GetSelectedStart() == EWindSimStartKind::Launch;
-            const bool bOverLaunch = P.Hit(Margin + 32.0f, Y, LeftW - 40.0f, 34.0f, EWindSimHit::Launch, J);
-            P.Box(Margin + 32.0f, Y, LeftW - 40.0f, 34.0f, bOverLaunch ? FLinearColor(0.08f, 0.46f, 0.25f, 1.0f)
-                                                          : bChosen ? FLinearColor(0.04f, 0.26f, 0.15f, 1.0f) : FLinearColor(0.022f, 0.042f, 0.072f, 0.90f));
-            P.Text(Selected.Launches[J].Name, Margin + 46.0f, Y + 7.0f, 236.0f, 20.0f, White);
-            P.Text(FString::Printf(TEXT("%.0f m"), Selected.Launches[J].UpM), Margin + LeftW - 130.0f, Y + 8.0f, 108.0f, 18.0f, Pale, 1);
-            Y += 38.0f;
-        }
-    }
-
-    const float RightW = P.bVr ? P.Size.X - LeftW - 3.0f * Margin : 610.0f;
-    const float RightX = P.Size.X - Margin - RightW;
-    const float Bottom = DrawRows(P, Pawn, RightX, HeaderH + 20.0f, RightW, P.Size.Y - HeaderH - FooterH - 130.0f);
-    DrawHelpLine(P, Pawn, RightX, Bottom + 10.0f, RightW);
+    DrawHeader(P, TEXT("FREE FLIGHT LAB"),
+               Pawn.IsOpeningSite() ? WsTr(TEXT("CHARGEMENT DU SITE..."), TEXT("LOADING THE SITE...")) : Pawn.HasLaunchedOnce() ? WsTr(TEXT("VOL EN PAUSE"), TEXT("FLIGHT PAUSED"))
+                   : WsTr(TEXT("Simulateur de parapente sur de vrais sites"), TEXT("Paragliding simulator over real sites")), Margin);
+    DrawToolbar(P, Pawn);
+    const float Top = HeaderH + 16.0f, Bottom = P.Size.Y - FooterH - 16.0f;
+    const float LeftW = P.bVr ? 560.0f : HomeLeftW, RightW = P.bVr ? P.Size.X - LeftW - 3.0f * Margin : HomeRightW;
+    DrawEquipment(P, Pawn, Margin, Top, LeftW, Bottom - Top);
+    const float X = P.Size.X - Margin - RightW;
+    if (Pawn.IsWholeMapShown()) DrawSites(P, Pawn, X, Top, RightW);
+    else DrawFlight(P, Pawn, X, Top, RightW, Bottom - Top);
     DrawFooter(P, P.bVr ? WsTr(TEXT("Viser + Gachette D : choisir   |   Stick : ligne et reglage   |   A : valider   |   B : retour"), TEXT("Point + right trigger: choose   |   Stick: row and setting   |   A: select   |   B: back"))
-                        : WsTr(TEXT("Clic : choisir   |   Fleches : ligne et reglage   |   [Entree] Valider   |   [Esc] Retour   |   [F] Plein ecran"), TEXT("Click: choose   |   Arrows: row and setting   |   [Enter] Select   |   [Esc] Back   |   [F] Full screen")),
+                        : Pawn.IsWholeMapShown()
+                        ? WsTr(TEXT("Clic : choisir   |   Fleches : ligne et reglage   |   [Entree] Valider   |   [Esc] Retour   |   [F] Plein ecran"), TEXT("Click: choose   |   Arrows: row and setting   |   [Enter] Select   |   [Esc] Back   |   [F] Full screen"))
+                        : WsTr(TEXT("Clic : choisir   |   Fleches : ligne et reglage   |   [Entree] Valider   |   [Espace] Decoller   |   [Esc] Toute la carte"), TEXT("Click: choose   |   Arrows: row and setting   |   [Enter] Select   |   [Space] Take off   |   [Esc] Whole map")),
                WsTr(TEXT("Carte : IGN - RGE ALTI, BD ORTHO. Relief x2,5"), TEXT("Map: IGN - RGE ALTI, BD ORTHO. Relief x2.5")));
 }
 
@@ -466,7 +573,7 @@ void WindSimPages::DrawSite(const FWindSimPainter& P, const AWindSimFlightPawn& 
     DrawHeader(P, Site.DisplayName, Site.RegionLabel, 250.0f);
     const bool bOver = P.Hit(Margin, 18.0f, 190.0f, 48.0f, EWindSimHit::Row, AWindSimFlightPawn::RowIntroMap);
     P.Box(Margin, 18.0f, 190.0f, 48.0f, bOver ? FLinearColor(0.16f, 0.46f, 0.66f, 1.0f) : FLinearColor(0.05f, 0.12f, 0.19f, 1.0f));
-    P.Text(WsTr(TEXT("< Menu principal"), TEXT("< Main menu")), Margin + 10.0f, 32.0f, 170.0f, 21.0f, White, 0);
+    P.Text(WsTr(TEXT("< Carte"), TEXT("< Map")), Margin + 10.0f, 32.0f, 170.0f, 21.0f, White, 0);
     if (Pawn.HasLaunchedOnce()) P.Text(WsTr(TEXT("VOL EN PAUSE"), TEXT("FLIGHT PAUSED")), P.Size.X - 400.0f - Margin, 28.0f, 400.0f, 26.0f, Amber, 1);
 
     const float LeftW = P.bVr ? 0.56f * P.Size.X : 720.0f;
@@ -499,7 +606,6 @@ void WindSimPages::DrawControls(const FWindSimPainter& P, const AWindSimFlightPa
 
     const EWindSimVrBrakeMode Mode = Pawn.GetComfortSettings().VrBrakeMode;
     const TArray<FWindSimControlHelp> All = GetControls(Pawn.GetControlsTab(), Mode);
-    const float X = 0.5f * P.Size.X;
     const TCHAR* Ears = WsTr(TEXT("[Pg Suiv]"), TEXT("[Page Down]"));
     const TCHAR* Bar = WsTr(TEXT("[Espace]"), TEXT("[Space]"));
     const TCHAR* Lean = WsTr(TEXT("[Fleches G/D]"), TEXT("[Left/Right arrows]"));
@@ -509,17 +615,16 @@ void WindSimPages::DrawControls(const FWindSimPainter& P, const AWindSimFlightPa
         case EWindSimControlsTab::Quest:
             P.Text(WS_PRINTF(TEXT("Mode de freinage : %s. %s"), TEXT("Brake mode: %s. %s"), *FWindSimVrControls::GetVrBrakeModeLabel(Mode), *FWindSimVrControls::GetVrBrakeModeHint(Mode)),
                    Margin, 100.0f, P.Size.X - 2.0f * Margin, 21.0f, Pale, 0);
-            P.Text(WsTr(TEXT("MAIN GAUCHE"), TEXT("LEFT HAND")), Margin, 142.0f, 0.25f * P.Size.X, 21.0f, Amber);
-            P.Text(WsTr(TEXT("MAIN DROITE"), TEXT("RIGHT HAND")), P.Size.X - Margin - 0.25f * P.Size.X, 142.0f, 0.25f * P.Size.X, 21.0f, Amber, 1);
-            DrawTouch(P, All, 0, X - 0.105f * P.Size.X, 390.0f, true);
-            DrawTouch(P, All, 7, X + 0.105f * P.Size.X, 390.0f, false);
+            P.Text(WsTr(TEXT("MAIN GAUCHE"), TEXT("LEFT HAND")), Margin, 138.0f, 0.25f * P.Size.X, 21.0f, Amber);
+            P.Text(WsTr(TEXT("MAIN DROITE"), TEXT("RIGHT HAND")), P.Size.X - Margin - 0.25f * P.Size.X, 138.0f, 0.25f * P.Size.X, 21.0f, Amber, 1);
+            DrawController(P, Pawn, All, 168.0f, 670.0f, 7, 86.0f);
             Ears = WsTr(TEXT("appui bref sur A"), TEXT("short press on A"));
             Bar = WsTr(TEXT("stick en avant"), TEXT("stick forward"));
             Lean = WsTr(TEXT("stick de cote"), TEXT("stick sideways"));
             Start = WsTr(TEXT("tenir les 2 Grips, puis stick en avant"), TEXT("hold both Grips, then stick forward"));
             break;
         case EWindSimControlsTab::Gamepad:
-            DrawGamepad(P, All);
+            DrawController(P, Pawn, All, 110.0f, 728.0f, 5, 100.0f);
             Ears = WsTr(TEXT("appui bref sur LB"), TEXT("short press on LB"));
             Bar = WsTr(TEXT("stick G en avant"), TEXT("left stick forward"));
             Lean = WsTr(TEXT("stick G de cote"), TEXT("left stick sideways"));

@@ -12,13 +12,13 @@
 #include "Materials/MaterialInterface.h"
 #include "Misc/PackageName.h"
 #include "ProceduralMeshComponent.h"
+#include "WindSimPages.h"
 #include "WindSimUE.h"
 
 namespace
 {
     constexpr double PinHeightCm = 340.0;
     constexpr double PinHeadCm = 80.0;
-    constexpr double TableScale = 0.034;
     const FColor PinColor(20, 150, 235);
     const FColor SelectedColor(255, 92, 20);
     const FColor LaunchColor(245, 245, 245);
@@ -259,7 +259,7 @@ void AWindSimRegionMap::ShowAsTable(const FVector& EyeCm, const FVector& Forward
     FVector Flat(Forward.X, Forward.Y, 0.0);
     if (!Flat.Normalize()) Flat = FVector::ForwardVector;
     // North away from the pilot: -y of the mesh points along the view.
-    SetActorLocationAndRotation(EyeCm + Flat * 205.0 - FVector(0.0, 0.0, 88.0), FRotator(0.0, Flat.Rotation().Yaw + 90.0, 0.0));
+    SetActorLocationAndRotation(EyeCm + Flat * TableAheadCm - FVector(0.0, 0.0, TableBelowCm), FRotator(0.0, Flat.Rotation().Yaw + 90.0, 0.0));
     SetActorScale3D(FVector(TableScale));
     for (int32 I = 0; I < Labels.Num(); ++I)
     {
@@ -270,8 +270,15 @@ void AWindSimRegionMap::ShowAsTable(const FVector& EyeCm, const FVector& Forward
     Advance(0.0f);
 }
 
+double AWindSimRegionMap::GetTablePinBelowDeg(const FVector& PlaceCm)
+{
+    constexpr double NameCm = 150.0 + 1.2 / TableScale; // Height of the letters, and their gap to the pin
+    const double Up = (PlaceCm.Z + 14.0 * 2.0 + 0.62 * (PinHeightCm + PinHeadCm) + NameCm) * TableScale - TableBelowCm;
+    return -FMath::RadiansToDegrees(FMath::Atan2(Up, TableAheadCm - PlaceCm.Y * TableScale));
+}
+
 void AWindSimRegionMap::FrameCm(const TArray<FVector>& PlacesCm, double PitchDeg, double TanX, double TanY,
-                                const FBox2D& Free, FVector& OutFocusCm, double& OutDistanceCm)
+                                const FBox2D& Free, FVector& OutFocusCm, double& OutDistanceCm, double NearestCm)
 {
     const FRotator Look(-PitchDeg, -90.0, 0.0);
     const FVector Forward = Look.Vector();
@@ -294,7 +301,7 @@ void AWindSimRegionMap::FrameCm(const TArray<FVector>& PlacesCm, double PitchDeg
         OutFocusCm += Right * (Miss.X * TanX * OutDistanceCm);
         OutFocusCm.Y -= Miss.Y * TanY * OutDistanceCm / FMath::Sin(FMath::DegreesToRadians(PitchDeg));
         const double Fill = FMath::Max(Seen.GetSize().X / Free.GetSize().X, Seen.GetSize().Y / Free.GetSize().Y);
-        OutDistanceCm = FMath::Clamp(OutDistanceCm * FMath::Clamp(Fill, 0.5, 2.0), 3500.0, 26000.0);
+        OutDistanceCm = FMath::Clamp(OutDistanceCm * FMath::Clamp(Fill, 0.5, 2.0), NearestCm, 26000.0);
     }
 }
 
@@ -313,7 +320,6 @@ void AWindSimRegionMap::Advance(float DeltaSeconds)
         return;
     }
     // Far enough to see every site, or near enough to tell the launches of one site apart.
-    FBox Shown(ForceInit);
     TArray<FVector> Places;
     if (bWholeMap)
     {
@@ -324,22 +330,18 @@ void AWindSimRegionMap::Advance(float DeltaSeconds)
     }
     else if (Sites.IsValidIndex(SelectedSite))
     {
-        for (const FWindSimPlace& Launch : Sites[SelectedSite].Launches) Shown += PlaceOnMapCm(Sites[SelectedSite], Launch);
+        for (const FWindSimPlace& Launch : Sites[SelectedSite].Launches) Places.Add(PlaceOnMapCm(Sites[SelectedSite], Launch));
     }
-    FVector Target = Shown.IsValid ? Shown.GetCenter() : FVector::ZeroVector;
-    const double SpreadCm = Shown.IsValid ? Shown.GetSize().Size2D() : 0.0;
-    double WantedCm = FMath::Clamp(5.0 * SpreadCm, 1100.0, 2600.0);
-    const double WantedPitch = bWholeMap ? 62.0 : 36.0;
+    FVector Target = FVector::ZeroVector;
+    double WantedCm = 1100.0;
+    const double WantedPitch = bWholeMap ? 62.0 : 40.0;
     if (!Places.IsEmpty())
     {
         FVector2D View(1920.0, 1080.0);
         if (GEngine != nullptr && GEngine->GameViewport != nullptr) GEngine->GameViewport->GetViewportSize(View);
         const double Aspect = View.Y > 1.0 ? FMath::Clamp(View.X / View.Y, 1.2, 4.0) : 16.0 / 9.0;
         const double TanX = FMath::Tan(FMath::DegreesToRadians(0.5 * Camera->GetCameraComponent()->FieldOfView));
-        // Between the panels of WindSimPages::DrawHome, with room for the name above each pin.
-        const double PageW = 1080.0 * Aspect;
-        const FBox2D Free(FVector2D(2.0 * 630.0 / PageW - 1.0, -0.84), FVector2D(1.0 - 2.0 * 770.0 / PageW, 0.60));
-        FrameCm(Places, WantedPitch, TanX, TanX / Aspect, Free, Target, WantedCm);
+        FrameCm(Places, WantedPitch, TanX, TanX / Aspect, WindSimPages::GetFreeMap(1080.0 * Aspect), Target, WantedCm, bWholeMap ? 3500.0 : 1300.0);
     }
     const double Ease = 1.0 - FMath::Exp(-DeltaSeconds / 1.1);
     const double Away = FVector::Dist2D(Target, FocusCm);
@@ -347,7 +349,7 @@ void AWindSimRegionMap::Advance(float DeltaSeconds)
     // Climb on the way to a far site, then come down again.
     DistanceCm += (WantedCm + (bWholeMap ? 0.0 : 0.9) * Away - DistanceCm) * Ease;
     PitchDeg += (WantedPitch + (bWholeMap ? 0.0 : FMath::Min(24.0, Away * 0.008)) - PitchDeg) * Ease;
-    const FRotator Look(-PitchDeg, -90.0 + (bWholeMap ? 0.0 : 16.0) * FMath::Sin(0.11 * AgeS), 0.0);
+    const FRotator Look(-PitchDeg, -90.0 + (bWholeMap ? 0.0 : 4.0) * FMath::Sin(0.11 * AgeS), 0.0);
     const FVector Focus = GetActorTransform().TransformPosition(FocusCm);
     Camera->SetActorLocationAndRotation(Focus - Look.Vector() * DistanceCm, Look);
 }

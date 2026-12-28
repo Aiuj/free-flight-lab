@@ -18,6 +18,7 @@ class AWindSimPathOverlayActor;
 class AWindSimRegionMap;
 class AWindSimPlaceMarkersActor;
 class AWindSimRouteActor;
+class AWindSimStudio;
 class AWindSimWindsockActor;
 class UCameraComponent;
 class UCanvas;
@@ -208,6 +209,12 @@ public:
     EWindSimStartKind GetSelectedStart() const;
     bool IsOpeningSite() const { return bOpeningSite; }
     const AWindSimRegionMap* GetRegionMap() const { return RegionMap; }
+    /** 3D models for the pages. Null without a screen, as in tests. */
+    AWindSimStudio* GetStudio() const { return Studio; }
+    /** How far the main menu of the headset stands above the eyes, and its size and distance (cm). */
+    static constexpr float VrPageAheadCm = 148.0f;
+    static constexpr float VrPageHeightCm = 94.7f;
+    static constexpr float VrHomeUpCm = 24.0f;
     const FWindSimRotorAlert& GetRotorAlert() const { return RotorAlert; }
     bool IsRotorAlertEnabled() const { return bRotorAlertEnabled; }
 
@@ -292,6 +299,8 @@ public:
     TArray<int32> GetIntroRows() const;
     /** True for a row with a value to change with left and right. */
     static bool IsIntroRowSetting(int32 Row);
+    /** Row beside the map once a site is chosen on it. */
+    static bool IsFlightPanelRow(int32 Row);
     /** Title above the row, or empty. */
     static FString GetIntroRowHeading(int32 Row);
     /** The value is a wind to be careful with: shown in red. */
@@ -478,6 +487,8 @@ private:
     void OpenSelectedSite(bool bTakeOff);
     void ApplyWindowMode();
     void UpdateRegionMap(float DeltaSeconds);
+    void UpdateStudio(float DeltaSeconds);
+    void ShowWholeMap();
     void UpdateRotorAlert(float DeltaSeconds);
     /** Ground start from a launch of the site, with the wind that suits it. */
     void SelectLaunch(int32 LaunchIndex);
@@ -497,6 +508,11 @@ private:
     UPROPERTY(Transient)
     TObjectPtr<AWindSimRegionMap> RegionMap = nullptr;
     bool bRegionMapShown = false;
+    UPROPERTY(Transient)
+    TObjectPtr<AWindSimStudio> Studio = nullptr;
+    float StudioFilmS = 0.0f;
+    bool bTurningModel = false;      // The player holds the 3D model of a page
+    FVector2D TurningFrom = FVector2D::ZeroVector;
     bool bRegionMapOnTable = false;
 
     // Choice of the start page. The loaded site is ActiveSiteIndex, with the launch of FWindSimSiteOption.

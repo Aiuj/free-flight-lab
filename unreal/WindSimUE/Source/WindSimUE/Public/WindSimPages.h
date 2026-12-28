@@ -5,6 +5,7 @@
 class AWindSimFlightPawn;
 class UCanvas;
 class UFont;
+class UTexture;
 enum class EWindSimVrBrakeMode : uint8;
 
 /** Something on a page that the mouse or the VR pointer can press. */
@@ -17,7 +18,8 @@ enum class EWindSimHit : uint8
     Launch,      // Launch of the selected site on the map
     WholeMap,
     ControlsTab,
-    Close        // Leave the controller page
+    Close,       // Leave the controller page
+    Model        // 3D model: hold to turn it
 };
 
 struct FWindSimHit
@@ -56,6 +58,9 @@ struct FWindSimPainter
     TArray<FWindSimHit>* Hits = nullptr;
 
     void Box(float X, float Y, float W, float H, const FLinearColor& Color) const;
+    /** Box with round corners. */
+    void Round(float X, float Y, float W, float H, float Radius, const FLinearColor& Color) const;
+    void Picture(const UTexture* Texture, float X, float Y, float W, float H) const;
     void Disc(float X, float Y, float Radius, const FLinearColor& Color) const;
     void Line(float X0, float Y0, float X1, float Y1, float Thickness, const FLinearColor& Color) const;
     /** One line, H high, shrunk to fit MaxW. Align: -1 left, 0 centre, 1 right. */
@@ -72,11 +77,13 @@ private:
 /** The pages shown before a flight and the controller page, for the screen and the headset. */
 namespace WindSimPages
 {
-    /** Panels around the map: welcome, sites, pilot and wing. */
+    /** The part of the screen that the panels of the main menu leave to the map, in [-1, 1] with y up. */
+    FBox2D GetFreeMap(double PageWidth);
+    /** Around the map: the pilot and wing in 3D, and the sites or the flight from the chosen one. */
     void DrawHome(const FWindSimPainter& P, const AWindSimFlightPawn& Pawn);
     /** Everything about the flight from the chosen launch. */
     void DrawSite(const FWindSimPainter& P, const AWindSimFlightPawn& Pawn);
-    /** Picture of the controllers with the action of each button. */
+    /** 3D models of the controllers with the action of each button. */
     void DrawControls(const FWindSimPainter& P, const AWindSimFlightPawn& Pawn);
 
     /** Every control of a device, left hand first. BrakeMode changes the triggers and grips of the Quest. */

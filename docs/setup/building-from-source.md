@@ -134,6 +134,8 @@ Useful for reviews:
 | Option | Does |
 |---|---|
 | `-WindSimPage=map`, `launches`, `site` or `controls` | Opens that page |
+| `-WindSimPageSite=<n>`, `-WindSimPageRow=<n>` | Selects a site or a row on that page |
+| `-WindSimTurn=<yaw>,<pitch>` | Holds the 3D model of the page still, in degrees |
 | `-WindSimLang=fr` or `en` | Starts in that language |
 | `-WindSimSkipIntro` | Skips the menus |
 | `-WindSimScenario=<file>` | Flies the day of a scenario file |
