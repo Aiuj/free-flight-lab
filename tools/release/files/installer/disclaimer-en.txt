@@ -1,0 +1,9 @@
+﻿This is only a simulator.
+
+Do not use Free Flight Lab to decide anything about a real flight. It is a free simulator with a mainly educational purpose. The sites, the air and the wing are estimates that no flight has validated. It is not flight instruction: it does not replace a school, an instructor, a weather forecast, a site briefing or your own judgement.
+
+Do not copy in the air a manoeuvre you managed here.
+
+In a VR headset, sit down, clear the space around you and stop at the first discomfort.
+
+The software is provided "as is", without warranty, under the Apache License 2.0. You are responsible for how you use it. Licences and data credits are installed with the game.

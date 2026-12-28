@@ -1,0 +1,9 @@
+﻿Ce n'est qu'un simulateur.
+
+Ne vous fiez jamais à Free Flight Lab pour décider quoi que ce soit d'un vol réel. C'est un simulateur gratuit, à but surtout pédagogique. Les sites, l'air et la voile sont des estimations qu'aucun vol n'a validées. Ce n'est pas une formation au vol : il ne remplace ni une école, ni un moniteur, ni la météo, ni les consignes du site, ni votre jugement.
+
+N'essayez pas en vrai une manoeuvre réussie ici.
+
+En casque VR, asseyez-vous, dégagez l'espace autour de vous et arrêtez-vous à la première gêne.
+
+Le logiciel est fourni « en l'état », sans garantie, sous licence Apache 2.0. Vous êtes responsable de l'usage que vous en faites. Les licences et les crédits des données sont installés avec le jeu.

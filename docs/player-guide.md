@@ -29,12 +29,26 @@ To build it yourself, follow [Building from source](setup/building-from-source.m
 
 ## 3. Install
 
+The game comes as an installer or as a zip. Both hold the same game.
+
+**With the installer** (`FreeFlightLab-<version>-win64-setup.exe`):
+
+1. Run it. It asks for no administrator rights, and installs for your Windows account only, in `%LOCALAPPDATA%\Programs\FreeFlightLab`. Keep a folder where you can write.
+2. Windows may say that it protected your PC, because the installer is not signed. If you got it from the maintainer, choose **More info**, then **Run anyway**.
+3. Start the game from the Start menu: **Free Flight Lab**, or **Free Flight Lab (VR headset)** for VR.
+
+To remove it, open **Settings → Apps** in Windows. Your settings and flights stay in `%LOCALAPPDATA%\Programs\FreeFlightLab\WindSimUE\Saved`: delete that folder if you do not want them. To update, run the newer installer over the old one.
+
+**With the zip:**
+
 1. Unzip the whole folder where you can write, for example in *Documents*. Not in *Program Files*.
 2. Nothing else to install.
 3. On the first start, Windows may say that it protected your PC, because the program is not signed. If you got the folder from the maintainer, choose **More info**, then **Run anyway**.
 4. If the firewall asks, refuse. The game does not need the network.
 
 To remove the game, delete the folder. Your settings are in it.
+
+Below, paths such as `WindSimUE\Saved` start in the folder of the game.
 
 ## 4. Play on the screen
 

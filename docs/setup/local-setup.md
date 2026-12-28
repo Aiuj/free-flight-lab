@@ -135,6 +135,15 @@ winget install --id OSGeo.QGIS --source winget          # terrain and tracks on 
 
 ---
 
+### 2.8 Inno Setup 6.7.3 — installed, needed for the Windows installer
+
+Installs for the current account, without administrator rights (2026-12-28):
+
+```powershell
+winget install --id JRSoftware.InnoSetup -e --version 6.7.3
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" /?
+```
+
 ## 3. Windows settings
 
 ### 3.1 Long paths — admin

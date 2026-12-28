@@ -105,6 +105,15 @@ Without the start map, the menu keeps a plain background. Better trees and rocks
 
 `-Standalone` needs La Romanière and `annecy-planfait`. It adds the site data, the generic wing, the tester texts and the VR launcher, and refuses a package with a missing file or private data.
 
+**The Windows installer** wraps that package. It needs Inno Setup 6, which installs for your account only:
+
+```powershell
+winget install --id JRSoftware.InnoSetup -e --version 6.7.3
+.\scripts\unreal.ps1 installer -Version 0.1.0-alpha   # build\installer
+```
+
+It refuses a package that is incomplete or changed since its check, and leaves out the `Saved` folders of a package that was played. The installer is not signed. `WINDSIM_ISCC` names `ISCC.exe` if it is somewhere else.
+
 ### Build and launch in VS Code
 
 Open the repository folder in VS Code and install the Microsoft C/C++ extension for the launch configurations. Complete the site-data and Unreal-content steps above first. In **Terminal → Run Build Task**, choose **Unreal: Build Editor** to build the editor target, or **Unreal: Package Win64 Development** to build the playable package. The package task is the default build task (Ctrl+Shift+B). Close any running Unreal Editor before building or packaging.

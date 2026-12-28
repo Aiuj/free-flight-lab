@@ -36,6 +36,7 @@
 | **Unreal Engine** | `5.8.4` (Changelist `58902052`, `++UE5+Release-5.8`) | Epic Games Launcher (`C:\Program Files\Epic Games\UE_5.8`) | 2026-06-23 (5.8) / 2026 (5.8.4) | Unreal Engine EULA (X6 approved 2026-12-19) | **Installed** | Accepted |
 | **UE 5.8 Built-in Plugins** | `OpenXR`, `XRBase`, `ControlRig`, `IKRig`, `Fab`, `PythonScriptPlugin`, `EditorScriptingUtilities` | Bundled with UE 5.8.4 / Meta Horizon Link | Bundled with UE 5.8.4 | Unreal Engine EULA / Khronos OpenXR Apache-2.0 | **Installed** | Accepted |
 | **WindNinja** | `4.0.0` (Windows CLI `WindNinja_cli.exe`) | [GitHub `firelab/windninja` v4.0.0](https://github.com/firelab/windninja/releases/tag/4.0.0) | 2026-08-31 | MIT / USFS Public Domain (verify `LICENSE` file in installer/repo — **X6 check**) | Installed, verified `C:\WindNinja\WindNinja-4.0.0\bin\WindNinja_cli.exe` | Accepted (X6 approved 2026-12-19, X7 checksum recorded) |
+| **Inno Setup** | `6.7.3` (compiler `ISCC.exe`, per-user install) | [GitHub `jrsoftware/issrc` is-6_7_3](https://github.com/jrsoftware/issrc/releases/tag/is-6_7_3), `winget` `JRSoftware.InnoSetup` | 2026-05-26 | Inno Setup License (free for any use; its setup code ships inside our installer) | Installed 2026-12-28 at the owner's request | Accepted |
 | **Git & Git LFS** | Git `2.52.0.windows.1`, Git LFS `3.7.1` | Git for Windows | 2025–2026 | GPL-2.0 (Git, tool only) / MIT (Git LFS) | **Installed** | Accepted |
 
 ### Notes on Toolchain & External Tools
@@ -48,6 +49,7 @@
   - Installed CLI `C:\WindNinja\WindNinja-4.0.0\bin\WindNinja_cli.exe`: SHA-256 `3B168E9B2E57E830D295D76E87AC548018BF7E20F45A22C8AF76A31B5A68A79F`, Authenticode *Valid* with the same thumbprint.
   - Link between installer and installation: the installed binaries carry the same Forest Service signing certificate as the installer, and WindNinja was installed after the asset was last updated. File-level comparison was not done, because extracting the NSIS payload needs 7-Zip, which is not installed.
   - Reproduce: `Get-FileHash D:\windsim\data\installers\WindNinja-4.0.0-win64.exe -Algorithm SHA256` and `Get-AuthenticodeSignature <file>`. GitHub digest: `gh api repos/firelab/windninja/releases/tags/4.0.0 --jq '.assets[].digest'`.
+- **Inno Setup 6.7.3 checksum (P4-B6, 2026-12-28)**: installer `innosetup-6.7.3.exe` SHA-256 `9C73C3BAE7ED48D44112A0F48E66742C00090BDB5BEF71D9D3C056C66E97B732` (verified by `winget`). Installed `ISCC.exe` SHA-256 `0A8757031B33777E4C9CBFFEE40F11A5062B36D25CBE144C1DB73B6102B80AD7`. Licence: `license.txt` in the installed folder.
 - **Meta XR Plugin**: **Not adopted in P0.** P0 uses only the built-in UE 5.8 OpenXR plugin.
 
 ---

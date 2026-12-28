@@ -35,6 +35,7 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 | P4-B3 | Guided route, feedback form, trace | A→O | review | Claude, 2026-12-26 | Same branch. [ADR-0027](../../decisions/0027-flight-trace-and-standalone-package.md). A pilot that follows only the guide lands at Perroix, La Romanière and Lathuile |
 | P4-B4 | Standalone package and external tester | A→O | pending evidence | Claude, 2026-12-26 | Same branch and ADR. `scripts/unreal.ps1 package -Standalone`, 1.49 GB. Flown outside the repository on this PC, not on a clean machine |
 | P4-B5 | Documentation for players and contributors, disclaimer, VR launcher in the package (owner request) | A→O | review | Claude, 2026-12-27 | Branch `p4/B5-player-docs`, on top of A16. [Player guide](../../player-guide.md), [building from source](../../setup/building-from-source.md), [disclaimer](../../../DISCLAIMER.md). Human step 17 |
+| P4-B6 | Windows installer for the standalone package (owner request) | A→O | review | Claude, 2026-12-28 | Branch `p4/B6-windows-installer`. `scripts/unreal.ps1 installer`, 1.04 GB, not signed. `ci.ps1` passed; installed, started offscreen and removed on this PC. Human step 23 |
 
 ## Next step
 
@@ -252,6 +253,7 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 20. In the headset, open the main menu: is Annecy in plain view below it, and is the height comfortable? Turn the wing and the controllers with the trigger, and compare the labels with your own controllers. Is the picture steady at 72 Hz (P4-A19)? [Checklist](../../setup/flight-handling.md#checklist-for-the-menus-and-the-descent-on-ears-owner).
 21. At Planfait, turn *Vol guide* on, press Y (left X in VR) and follow the arrows to the landing. Are they clear without hiding the view, in the headset too? Then turn the guide off and choose a route. Compare the colours of the light EN-B with your wing, and say how the EN-A and the EN-C feel beside it (P4-A20).
 22. Fly the EN-A, the EN-B and the EN-C one after the other, in the same place and air: a turn reversal, a spiral with its exit, then a lee side with rotors, first hands up and then with some brake. Is the EN-C lively enough, and the EN-A calm enough? Is anything exaggerated (P4-A21)?
+23. Run `build\installer\FreeFlightLab-0.1.0-alpha-win64-setup.exe`. Read the disclaimer page, then start the game from the Start menu, on the screen and with *Free Flight Lab (casque VR)* with Link running. Remove it in Settings → Apps. Best on the clean PC of step 14, where SmartScreen also warns.
 
 ## Follow-ups
 

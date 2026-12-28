@@ -19,6 +19,10 @@ thermiques portent une voile. NE VOUS Y FIEZ JAMAIS POUR VOLER SUR UN VRAI SITE.
 
 INSTALLER
 
+Avec le programme d'installation (FreeFlightLab-...-setup.exe), rien d'autre à
+faire : lancez le jeu depuis le menu Démarrer, "Free Flight Lab", ou
+"Free Flight Lab (casque VR)" pour le casque. Sinon, avec le dossier compressé :
+
 1. Décompressez tout le dossier à un endroit où vous pouvez écrire, par exemple
    Documents. Pas dans "Program Files".
 2. Double-cliquez sur WindSimUE.exe.
@@ -116,4 +120,8 @@ compte Windows et de votre ordinateur.
 
 DÉSINSTALLER
 
-Supprimez le dossier.
+Avec le programme d'installation : Paramètres de Windows, Applications. Vos
+réglages et vos vols restent dans le dossier
+%LOCALAPPDATA%\Programs\FreeFlightLab\WindSimUE\Saved, à supprimer à la main.
+
+Avec le dossier compressé : supprimez le dossier.

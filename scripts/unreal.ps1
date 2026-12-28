@@ -1,14 +1,15 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    Wraps Unreal Engine 5.8 build, headless automation tests, level generation, and packaging.
+    Wraps Unreal Engine 5.8 build, headless automation tests, level generation, packaging and the
+    Windows installer.
 .DESCRIPTION
     Follows AGENTS.md §6:
       - Never modifies engine files in Program Files.
       - Refuses to build/package while UnrealEditor is running.
       - Requires Visual Studio 2026 / MSVC (prerequisite X0) for build and package.
 .PARAMETER Action
-    One of: build, test, package, profile, generate-level, generate-p1, generate-site, generate-region,
+    One of: build, test, package, installer, profile, generate-level, generate-p1, generate-site, generate-region,
     generate-pilot, generate-clouds. `generate-clouds` makes the material of the cumulus. `generate-region` makes the relief map of the start page (tools.site_pipeline.region).
 .PARAMETER Site
     Site id for `generate-site` (tools/site_pipeline/site_defs/<id>.json). `generate-p1` is La Romaniere.
@@ -19,6 +20,10 @@
 .PARAMETER Standalone
     With `package`: a game for a machine without this repository (P4-B4), in build\standalone.
     La Romaniere and Planfait only, with their data, the generic wing, notices and tester texts.
+.PARAMETER Version
+    With `installer`: the version shown by Windows and in the file name, such as 0.1.0-alpha.
+    `installer` makes build\installer from the package of `package -Standalone` (Inno Setup 6);
+    -ArchiveDir names that package folder when it is not build\standalone.
 .PARAMETER QualityProfile
     Optional quality profile for `profile`: VrComfort72Hz, VrQuality90Hz, or FlatScreen.
 .PARAMETER ProfileFrames
@@ -26,7 +31,7 @@
 #>
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('build', 'test', 'package', 'profile', 'generate-level', 'generate-p1', 'generate-site', 'generate-region', 'generate-pilot', 'generate-clouds')]
+    [ValidateSet('build', 'test', 'package', 'installer', 'profile', 'generate-level', 'generate-p1', 'generate-site', 'generate-region', 'generate-pilot', 'generate-clouds')]
     [string]$Action,
 
     [ValidateSet('Development', 'DebugGame', 'Shipping')]
@@ -35,6 +40,8 @@ param(
     [string]$ArchiveDir = '',
 
     [switch]$Standalone,
+
+    [string]$Version = '0.1.0-alpha',
 
     [ValidatePattern('^[a-z0-9][a-z0-9-]*$')]
     [string]$Site = 'romaniere-barres-rouges',
@@ -168,6 +175,14 @@ try {
             if ($LASTEXITCODE -ne 0 -or -not $Standalone) { exit $LASTEXITCODE }
             Write-Host '=== Adding the site data, the generic wing and the tester texts ==='
             & uv run python -m tools.release.stage --package (Join-Path $ArchiveDir 'Windows') --cli "build\$(if ($Configuration -eq 'Shipping') { 'win-release' } else { 'win-dev' })\apps\windsim-cli\windsim-cli.exe"
+            exit $LASTEXITCODE
+        }
+
+        'installer' {
+            if (-not $ArchiveDir) {
+                $ArchiveDir = Join-Path $env:WINDSIM_ROOT 'build\standalone'
+            }
+            & uv run python -m tools.release.installer --package (Join-Path $ArchiveDir 'Windows') --version $Version
             exit $LASTEXITCODE
         }
 

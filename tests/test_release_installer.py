@@ -1,0 +1,63 @@
+"""The Windows installer refuses a package that was not checked (P4-B6)."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from tools.release import installer
+
+
+@pytest.fixture
+def package(tmp_path: Path) -> Path:
+    (tmp_path / "sites").mkdir()
+    (tmp_path / "WindSimUE.exe").write_bytes(b"game")
+    (tmp_path / "sites/a.json").write_bytes(b"{}")
+    index = {
+        "schema": "windsim-standalone",
+        "schema_version": 1,
+        "complete": True,
+        "files": {"sites/a.json": hashlib.sha256(b"{}").hexdigest()},
+    }
+    (tmp_path / "package.json").write_text(json.dumps(index), encoding="utf-8")
+    return tmp_path
+
+
+def test_a_checked_package_is_accepted(package: Path) -> None:
+    assert installer.check(package)["complete"]
+
+
+def test_a_modified_file_is_refused(package: Path) -> None:
+    (package / "sites/a.json").write_bytes(b"[]")
+    with pytest.raises(ValueError, match="modified"):
+        installer.check(package)
+
+
+def test_an_added_file_is_refused(package: Path) -> None:
+    (package / "sites/track.igc").write_bytes(b"x")
+    with pytest.raises(ValueError, match="Unknown file"):
+        installer.check(package)
+
+
+def test_an_incomplete_package_is_refused(package: Path) -> None:
+    index = json.loads((package / "package.json").read_text(encoding="utf-8"))
+    index["complete"] = False
+    (package / "package.json").write_text(json.dumps(index), encoding="utf-8")
+    with pytest.raises(ValueError, match="complete"):
+        installer.check(package)
+
+
+def test_the_version_is_checked_and_passed_to_the_compiler(tmp_path: Path) -> None:
+    line = installer.command(tmp_path / "ISCC.exe", tmp_path, tmp_path, "1.2.3-alpha")
+    assert "/DNumericVersion=1.2.3" in line
+    with pytest.raises(ValueError):
+        installer.numeric_version('1.2" /x')
+
+
+def test_the_installer_never_takes_the_saved_folders() -> None:
+    script = installer.SCRIPT.read_text(encoding="utf-8")
+    assert r'Excludes: "\Saved,\Engine\Saved,\WindSimUE\Saved"' in script
+    assert "PrivilegesRequired=lowest" in script
