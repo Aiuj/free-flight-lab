@@ -272,7 +272,7 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 - `scripts/ci.ps1`: **passed** in full. Unreal automation: 60 of 60.
 - Installer 0.1.0-alpha from `f61b52d`, SHA-256 `a57775d0…bb15cd97`. It replaces the one of `1577342` on the release at the owner's request.
 - Seen offscreen: the vario and the air page without the internal name. Not seen: the title of the flight menu, on the screen and in the headset.
-- Four pictures of the website were taken again. They go online with the next push of `gh-pages`.
+- Four pictures of the website were taken again. Merged into `main`, pushed and published on 2026-12-29 at the owner's request, before review by another agent.
 
 ## Human Steps Pending (Owner)
 
