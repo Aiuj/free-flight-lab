@@ -295,7 +295,7 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 26. Run `build\installer\FreeFlightLab-0.1.0-alpha-win64-setup.exe` and choose the VR headset (P4-B8). Quit Meta Horizon Link and open it again. Is *Free Flight Lab* in the library with its picture, and does it start in the headset from there? Run the installer again with the screen choice: the entry should go.
 27. In the headset, open the flight menu (right B) in flight: is it in front of your eyes? Check also on the ground, and on the main menu that it does not hide the relief map (P4-B9). The installed game does not have this fix until it is packaged again.
 28. Go through the [checklist for the air and the guidance](../../setup/flight-handling.md#checklist-for-the-air-of-every-site-and-the-guidance-owner), on the desktop and in the headset (P4-B10). For the slope lift, fly *Facile* then *Realiste* on the air page (P4-B11), and say which one should be the default.
-29. After the next installer is built, install it over 0.1.1 (P4-B12). Are your settings still there, does the shortcut start `FreeFlightLab.exe`, and is there only one entry in Meta Horizon Link? For the development package, run `./scripts/link-card.ps1` again and restart Link.
+29. After the next installer is built, install it over the installed game (P4-B12). Are your settings still there, does the shortcut start `FreeFlightLab.exe`, and is there only one entry in Meta Horizon Link? For the development package, run `./scripts/link-card.ps1` again and restart Link.
 
 ## Follow-ups
 

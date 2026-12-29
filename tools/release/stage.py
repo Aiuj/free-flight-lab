@@ -27,7 +27,7 @@ WING = "generic-en-b-24"
 STAGED_FOLDERS = ("scenarios", "equipment", "sites")
 INDEX = "package.json"
 GAME = "FreeFlightLab.exe"
-OLD_GAME = "WindSimUE.exe"  # Its name up to 0.1.1 (ADR-0035)
+OLD_GAME = "WindSimUE.exe"  # Its name until 2026-12-29 (ADR-0035)
 SCHEMA = "windsim-standalone"
 NOTICES = (
     "LICENSE.txt",

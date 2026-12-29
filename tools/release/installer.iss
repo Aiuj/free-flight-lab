@@ -63,7 +63,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [InstallDelete]
 ; An update must not mount the packs or list the scenarios of the older version.
 Type: filesandordirs; Name: "{app}\WindSimUE\Content\Paks"; Check: IsUpdate
-; Name of the program up to 0.1.1 (ADR-0035).
+; Name of the program until 2026-12-29 (ADR-0035).
 Type: files; Name: "{app}\WindSimUE.exe"
 Type: files; Name: "{app}\WindSimUE\Binaries\Win64\WindSimUE.exe"
 Type: filesandordirs; Name: "{app}\scenarios"; Check: IsUpdate
@@ -141,7 +141,7 @@ begin
   Result := ExpandConstant('{app}\WindSimUE\Binaries\Win64\FreeFlightLab.exe');
 end;
 
-{ Its name up to 0.1.1 (ADR-0035). Link names an entry after the program, so the old one would stay. }
+{ Its name until 2026-12-29 (ADR-0035). Link names an entry after the program, so the old one would stay. }
 function OldGameProgram: String;
 begin
   Result := ExpandConstant('{app}\WindSimUE\Binaries\Win64\WindSimUE.exe');
