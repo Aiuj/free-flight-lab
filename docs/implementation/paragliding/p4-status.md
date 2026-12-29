@@ -64,6 +64,8 @@ P4-B6 and B7 were merged into `main` and pushed on 2026-12-28 at the owner's req
 
 P4-A22 was merged, pushed and put in the same release and website on 2026-12-28 at the owner's request, before review by another agent.
 
+P4-B8 and B9 were merged into `main` on 2026-12-29 at the owner's request, before review by another agent.
+
 ## Routes flown by an autopilot (Stable mode)
 
 | Route | Level | Distance | Time | Climbs used |
