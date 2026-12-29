@@ -680,7 +680,7 @@ void AWindSimFlightPawn::BeginPlay()
         {
             ActionOpenSitePage();
         }
-        // -WindSimPage=map|launches|site|controls opens a page for a review shot, -WindSimTab=0..2 a device,
+        // -WindSimPage=map|launches|site|air|controls opens a page for a review shot, -WindSimTab=0..2 a device,
         // -WindSimPageVr as in the headset (use a 3:2 window), -WindSimPageSite=0.. a site, -WindSimPageRow=0.. a row.
         bVrPageReview = FParse::Param(FCommandLine::Get(), TEXT("WindSimPageVr"));
         FString PageArg;
@@ -690,7 +690,8 @@ void AWindSimFlightPawn::BeginPlay()
             if (FParse::Value(FCommandLine::Get(), TEXT("WindSimPageSite="), Item)) ActionSelectSite(Item);
             if (PageArg == TEXT("launches")) bWholeMap = false;
             if (FParse::Value(FCommandLine::Get(), TEXT("WindSimPageRow="), Item) && GetIntroRows().Contains(Item)) MenuSelectedIndex = Item;
-            if (PageArg == TEXT("site")) ActionContinueToSite();
+            if (PageArg == TEXT("site") || PageArg == TEXT("air")) ActionContinueToSite();
+            if (PageArg == TEXT("air")) ActionMenuSelectAndActivate(RowIntroAerology);
             if (PageArg == TEXT("controls"))
             {
                 ActionOpenControlsPage();
@@ -1582,6 +1583,7 @@ void AWindSimFlightPawn::ActionSelectSite(int32 SiteIndex)
         Next = FWindSimAerologySettings::ForSite(GetSelectedSite(), GetSelectedLaunch());
         Next.Month = AerologySettings.Month;
     }
+    Next.bRealisticSlopeLift = AerologySettings.bRealisticSlopeLift;
     ApplyAerologySettings(Next);
 }
 
@@ -1714,7 +1716,9 @@ void AWindSimFlightPawn::ApplySettings(const FWindSimSavedSettings& Saved)
         Air.BreezeFromDeg = LaunchWindDeg;
     }
     ApplyAerologySettings(Air);
-    ActiveIntroPresetIndex = AerologySettings == FWindSimAerologySettings::ForSite(GetSelectedSite(), GetSelectedLaunch()) ? 0 : INDEX_NONE;
+    FWindSimAerologySettings Usual = FWindSimAerologySettings::ForSite(GetSelectedSite(), GetSelectedLaunch());
+    Usual.bRealisticSlopeLift = AerologySettings.bRealisticSlopeLift;
+    ActiveIntroPresetIndex = AerologySettings == Usual ? 0 : INDEX_NONE;
     bVrMenuDirty = true;
 }
 
@@ -3819,6 +3823,7 @@ void AWindSimFlightPawn::ActionApplyIntroPreset(int32 PresetIndex)
     {
         Preset.BreezeFromDeg = GetSelectedLaunch().WindFromDeg;
     }
+    Preset.bRealisticSlopeLift = AerologySettings.bRealisticSlopeLift; // A choice of the pilot, not of the day
     ApplyAerologySettings(Preset);
     bVrMenuDirty = true;
 }
@@ -4277,6 +4282,10 @@ void AWindSimFlightPawn::ActionMenuAdjust(int32 Delta)
             Next.InstabilityLevel = (Next.InstabilityLevel + Delta + 5) % 5;
             ApplyAerologySettings(Next);
             break;
+        case RowAeroSlopeLift: // Facile ou realiste
+            Next.bRealisticSlopeLift = !Next.bRealisticSlopeLift;
+            ApplyAerologySettings(Next);
+            break;
         case RowAeroTurbulence: // Turbulences & Fermetures (0..2)
             Next.TurbulenceMode = (Next.TurbulenceMode + Delta + 3) % 3;
             ApplyAerologySettings(Next);
@@ -4383,6 +4392,7 @@ void AWindSimFlightPawn::ActionMenuActivate()
                 FWindSimAerologySettings ThermalDay = FWindSimAerologySettings::ForActiveSite();
                 ThermalDay.BreezeSpeedMs = 18.0f / 3.6f;
                 ThermalDay.InstabilityLevel = 3;
+                ThermalDay.bRealisticSlopeLift = AerologySettings.bRealisticSlopeLift;
                 ApplyAerologySettings(ThermalDay);
                 break;
             }
@@ -4547,6 +4557,7 @@ FString AWindSimFlightPawn::GetMenuItemLabel(int32 Index) const
             case RowAeroWindSpeed: return WsTr(TEXT("Force de la brise"), TEXT("Wind speed"));
             case RowAeroWindDirection: return WsTr(TEXT("Direction de la brise"), TEXT("Wind direction"));
             case RowAeroInstability: return WsTr(TEXT("Instabilite masse d'air (Thermiques)"), TEXT("Instability of the air (thermals)"));
+            case RowAeroSlopeLift: return WsTr(TEXT("Ascendance de pente (estimation)"), TEXT("Slope lift (estimate)"));
             case RowAeroTurbulence: return AerologySettings.ThermalMode == EWindSimThermalMode::Free
                 ? WsTr(TEXT("Turbulences, Rouleaux & Fermetures"), TEXT("Turbulence, rotors & collapses")) : WsTr(TEXT("Intensite de l'air"), TEXT("Strength of the air"));
             case RowAeroThermalMode: return WsTr(TEXT("Mode des thermiques"), TEXT("Thermal mode"));
@@ -4738,6 +4749,9 @@ FString AWindSimFlightPawn::GetMenuItemValue(int32 Index) const
             case RowAeroWindSpeed: return FormatWindSpeed();
             case RowAeroWindDirection: return FormatWindDir();
             case RowAeroInstability: return FormatInstability();
+            case RowAeroSlopeLift: return AerologySettings.bRealisticSlopeLift
+                ? WsTr(TEXT("< Realiste (calee sur WindNinja) >"), TEXT("< Realistic (fitted on WindNinja) >"))
+                : WsTr(TEXT("< Facile (tenir en l'air sans souci) >"), TEXT("< Easy (stay up without trouble) >"));
             case RowAeroTurbulence: return FormatTurbulence();
             case RowAeroThermalMode: return Mode;
             case RowAeroDaySeed: return Day;

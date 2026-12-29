@@ -226,6 +226,10 @@ struct SyntheticSoaringParams {
 // Sets gusts, turbulence and rotors for one level of difficulty (P3T-C2, estimates).
 void apply_air_intensity(AirIntensity intensity, SyntheticSoaringParams& params) noexcept;
 
+// Slope lift fitted on the WindNinja winds of La Romaniere and Annecy, instead of the generous one
+// of the scenarios (ADR-0034, estimate): weaker near the slope, and it reaches higher.
+void apply_realistic_slope_lift(SyntheticSoaringParams& params) noexcept;
+
 // The user-placed thermal and the generic ones of the synthetic wind, as the sources of a site
 // without a thermal file.
 [[nodiscard]] std::vector<ThermalSiteSource> generic_thermal_sources(

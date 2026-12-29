@@ -624,6 +624,13 @@ bool FWindSimAerologyPageTest::RunTest(const FString& Parameters)
     TestFalse(TEXT("Turbulence switch"), Adjust(AWindSimFlightPawn::RowAeroRoughAir, 1).bTurbulence);
     TestFalse(TEXT("Rotors switch"), Adjust(AWindSimFlightPawn::RowAeroRotors, 1).bRotors);
     TestTrue(TEXT("and back"), Adjust(AWindSimFlightPawn::RowAeroRotors, -1).bRotors);
+    TestTrue(TEXT("Realistic slope lift"), Adjust(AWindSimFlightPawn::RowAeroSlopeLift, 1).bRealisticSlopeLift);
+    Pawn->SetMenuSelectedIndex(AWindSimFlightPawn::RowAeroPresetThermal);
+    Pawn->ActionMenuActivate();
+    TestTrue(TEXT("A preset keeps it"), Pawn->GetAerologySettings().bRealisticSlopeLift);
+    Pawn->ActionApplyIntroPreset(1);
+    TestTrue(TEXT("and so does a type of day"), Pawn->GetAerologySettings().bRealisticSlopeLift);
+    TestFalse(TEXT("and easy again"), Adjust(AWindSimFlightPawn::RowAeroSlopeLift, 1).bRealisticSlopeLift);
     TestTrue(TEXT("Mode"), Adjust(AWindSimFlightPawn::RowAeroThermalMode, 1).ThermalMode == EWindSimThermalMode::Stable);
     TestEqual(TEXT("The day number wraps"), Adjust(AWindSimFlightPawn::RowAeroDaySeed, -1).DaySeed, 999);
     TestEqual(TEXT("both ways"), Adjust(AWindSimFlightPawn::RowAeroDaySeed, 1).DaySeed, 1);

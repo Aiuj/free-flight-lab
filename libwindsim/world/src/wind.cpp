@@ -208,6 +208,15 @@ void apply_air_intensity(AirIntensity intensity, SyntheticSoaringParams& p) noex
     }
 }
 
+void apply_realistic_slope_lift(SyntheticSoaringParams& p) noexcept {
+    p.slope_upwind_m = 100.0;
+    p.slope_downwind_m = 20.0;
+    p.slope_gain = 1.0;  // The air follows the ground
+    p.slope_min = -0.35;
+    p.slope_max = 0.6;
+    p.slope_decay_height_m = 300.0;
+}
+
 std::vector<ThermalSiteSource> generic_thermal_sources(const SyntheticSoaringParams& params) {
     std::vector<ThermalSiteSource> out;
     for (const ThermalTriggerSpec& tr : thermal_triggers(params)) {

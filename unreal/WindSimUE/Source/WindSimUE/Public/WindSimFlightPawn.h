@@ -368,6 +368,7 @@ public:
         RowAeroWindSpeed,
         RowAeroWindDirection,
         RowAeroInstability,
+        RowAeroSlopeLift,
         RowAeroTurbulence,
         RowAeroThermalMode,
         RowAeroDaySeed,

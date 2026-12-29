@@ -48,6 +48,7 @@ FString FWindSimSavedSettings::ToJson() const
     Air->SetBoolField(TEXT("rough_air"), Aerology.bTurbulence);
     Air->SetBoolField(TEXT("rotors"), Aerology.bRotors);
     Air->SetBoolField(TEXT("lake_breeze"), Aerology.bLakeBreeze);
+    Air->SetBoolField(TEXT("realistic_slope_lift"), Aerology.bRealisticSlopeLift);
 
     const TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
     Root->SetNumberField(TEXT("version"), SettingsVersion);
@@ -119,6 +120,7 @@ bool FWindSimSavedSettings::FromJson(const FString& Text, FWindSimSavedSettings&
         A.TryGetBoolField(TEXT("rough_air"), D.bTurbulence);
         A.TryGetBoolField(TEXT("rotors"), D.bRotors);
         A.TryGetBoolField(TEXT("lake_breeze"), D.bLakeBreeze);
+        A.TryGetBoolField(TEXT("realistic_slope_lift"), D.bRealisticSlopeLift);
     }
     Out = MoveTemp(S);
     return true;

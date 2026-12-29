@@ -59,7 +59,7 @@ Every launch, in its own wind, has no rotor and rising air.
 
 - A flight recorded through sheltered air by an earlier version does not replay identically.
 - The wind costs more to compute: the route flights of La Romanière take 2.6 times longer in the autopilot test, still about 55 times faster than real time.
-- **Slope lift is 1.4 to 2.5 times that of WindNinja, or more.** It was left alone because it changes the handling and the routes. The owner and a local pilot should decide.
+- **Slope lift is 1.4 to 2.5 times that of WindNinja, or more.** It was left alone because it changes the handling and the routes. It became a setting in [ADR-0034](0034-easy-or-realistic-slope-lift.md).
 - The Verdon has no computed wind to compare with. The computed WindNinja winds still have no rotors.
 
 ## Reproduce

@@ -722,12 +722,12 @@ FString FWindSimAerologySettings::DescribeDay() const
 {
     // Saved with the route results and compared: always in French, whatever the language of the game.
     const FWindSimLanguageScope French(EWindSimLanguage::French);
-    // The breeze is named only when on: results saved before it existed still compare.
-    return FString::Printf(TEXT("%s, %s, jour %d, mois %d, %.1fh, %.1f m/s %.0f deg, meteo %d, instab %d, effets %d%d%d%d%s"),
+    // The breeze and the realistic slope lift are named only when on: results saved before they existed still compare.
+    return FString::Printf(TEXT("%s, %s, jour %d, mois %d, %.1fh, %.1f m/s %.0f deg, meteo %d, instab %d, effets %d%d%d%d%s%s"),
                            *GetThermalModeLabel(ThermalMode), *GetIntensityLabel(TurbulenceMode), DaySeed, Month,
                            TimeOfDayHours, BreezeSpeedMs, BreezeFromDeg, static_cast<int32>(Weather), InstabilityLevel,
                            bThermals ? 1 : 0, bGusts ? 1 : 0, bTurbulence ? 1 : 0, bRotors ? 1 : 0,
-                           bLakeBreeze ? TEXT(", brises") : TEXT(""));
+                           bLakeBreeze ? TEXT(", brises") : TEXT(""), bRealisticSlopeLift ? TEXT(", pente realiste") : TEXT(""));
 }
 
 FString FWindSimSessionAdapter::BuildCustomAerologyWindJson(const FWindSimAerologySettings& Settings)
@@ -742,6 +742,10 @@ FString FWindSimSessionAdapter::BuildCustomAerologyWindJson(const FWindSimAerolo
                                  FMath::Clamp(Settings.TimeOfDayHours, 6.0f, 21.0f), FMath::Clamp(Settings.Month, 1, 12),
                                  FWindSimSiteOption::Active().LatitudeDeg, Strength);
     }
+    // The values of the realistic one belong to the simulation, which checks them against WindNinja.
+    const TCHAR* Slope = Settings.bRealisticSlopeLift
+        ? TEXT("\"slope_lift\":\"realistic\",")
+        : TEXT("\"slope\":{\"upwind_m\":100.0,\"downwind_m\":20.0,\"gain\":2.5,\"min\":-0.35,\"max\":0.72,\"decay_height_m\":165.0},");
     const float SpeedMs = FMath::Clamp(Settings.BreezeSpeedMs, 0.0f, 15.0f);
     const float FromDeg = FMath::Fmod(Settings.BreezeFromDeg + 360.0f, 360.0f);
     const float BaseInstability = Settings.bThermals
@@ -771,12 +775,12 @@ FString FWindSimSessionAdapter::BuildCustomAerologyWindJson(const FWindSimAerolo
             TEXT("{%s\"type\":\"synthetic_soaring\",\"from_deg\":%.2f,\"speed_ms\":%.3f,\"intensity\":\"%s\",%s"
                  "\"airmass_instability\":%.3f,\"time_of_day_hours\":%.2f,"
                  "\"diurnal_scaling_enabled\":true,\"wind_coupled_thermal_lean\":true,\"surface_layer\":true,%s%s%s"
-                 "\"slope\":{\"upwind_m\":100.0,\"downwind_m\":20.0,\"gain\":2.5,\"min\":-0.35,\"max\":0.72,\"decay_height_m\":165.0},"
+                 "%s"
                  "\"thermal\":{\"center_enu_m\":[-180.0,-80.0],\"reference_alt_m\":250.0,\"radius_m\":88.0,"
                  "\"mean_ms\":0.0,\"variation_ms\":0.0}}"),
             *Breeze, FromDeg, SpeedMs, Intensity[FMath::Clamp(Settings.TurbulenceMode, 0, 2)], *Thermals, Instability, Hour,
             Settings.bGusts ? TEXT("") : TEXT("\"gusts_enabled\":false,"),
-            Settings.bTurbulence ? TEXT("") : TEXT("\"turbulence_enabled\":false,"), Rotors);
+            Settings.bTurbulence ? TEXT("") : TEXT("\"turbulence_enabled\":false,"), Rotors, Slope);
     }
 
     const bool bTurbOn = Settings.TurbulenceMode > 0 && Settings.bTurbulence;
@@ -796,12 +800,12 @@ FString FWindSimSessionAdapter::BuildCustomAerologyWindJson(const FWindSimAerolo
              "\"surface_layer\":true,\"lee_rotor\":true,%s"
              "\"turbulence_enabled\":%s,\"turbulence_scale\":%.2f,"
              "\"gusts_enabled\":%s,\"gust_factor\":0.28,\"wind_direction_shift_deg\":12.0,\"gust_cycle_s\":19.0,"
-             "\"slope\":{\"upwind_m\":100.0,\"downwind_m\":20.0,\"gain\":2.5,\"min\":-0.35,\"max\":0.72,\"decay_height_m\":165.0},"
+             "%s"
              "\"thermal\":{\"center_enu_m\":[-180.0,-80.0],\"reference_alt_m\":250.0,\"radius_m\":88.0,"
              "\"mean_ms\":0.0,\"variation_ms\":0.0,\"cycle_s\":69.81,\"drift_ratio\":0.5,\"decay_height_m\":1050.0}}"),
         *Breeze, FromDeg, SpeedMs, SpeedVar, Instability, Hour, Rotors,
         bTurbOn ? TEXT("true") : TEXT("false"), TurbScale,
-        bGusts ? TEXT("true") : TEXT("false"));
+        bGusts ? TEXT("true") : TEXT("false"), Slope);
 }
 
 bool FWindSimSessionAdapter::ApplyCustomAerology(const FWindSimAerologySettings& Settings)

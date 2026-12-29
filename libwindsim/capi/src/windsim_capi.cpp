@@ -387,6 +387,13 @@ std::shared_ptr<const windsim::WindField> build_base_wind(
         p.surface_layer_enabled = flag("surface_layer", p.surface_layer_enabled);
         p.lee_rotor_enabled = flag("lee_rotor", p.lee_rotor_enabled);
         p.rotors_allowed = flag("rotors", p.rotors_allowed);
+        if (const auto* f = w.find("slope_lift"); f != nullptr) {
+            // The keys of "slope" below still win.
+            if (!f->is_string() || f->as_string() != "realistic") {
+                throw std::runtime_error("synthetic_soaring: 'slope_lift' can only be 'realistic'");
+            }
+            windsim::apply_realistic_slope_lift(p);
+        }
         if (const auto* s = w.find("slope")) {
             const auto snum = [s](const char* key, double fallback) {
                 const auto* v = s->find(key);

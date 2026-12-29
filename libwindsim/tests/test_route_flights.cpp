@@ -38,7 +38,7 @@ double wrap(double a) {
     return std::remainder(a, 2.0 * kPi);
 }
 
-Outcome fly(const std::string& repo, const Site& site, int64_t index) {
+Outcome fly(const std::string& repo, const Site& site, int64_t index, bool realistic) {
     std::ostringstream log;
     // The weather is the steady mode of the game.
     std::ostringstream place;
@@ -55,7 +55,7 @@ Outcome fly(const std::string& repo, const Site& site, int64_t index) {
         "equipment": {"file": "equipment/paragliding/generic-en-b-p0.json"},
         "simulation": {"tick_rate_hz": 1000, "integrator": "rk4", "seed": 1},
         "wind": {"type": "synthetic_soaring", )" +
-        from + R"(, "speed_ms": 2.5,
+        from + (realistic ? R"(, "slope_lift": "realistic")" : "") + R"(, "speed_ms": 2.5,
                  "surface_layer": true, "intensity": "light",
                  "thermals": {"file": "thermal/thermals.json", "predictability": "steady"}},
         "initial_state": {"position_m": )" +
@@ -201,6 +201,8 @@ Outcome fly(const std::string& repo, const Site& site, int64_t index) {
 int main(int argc, char** argv) {
     const std::filesystem::path root(WINDSIM_SOURCE_DIR);
     const std::string id = argc > 1 ? argv[1] : kSites[0].id;
+    // By hand only: the routes are rated for the easy slope lift (ADR-0034).
+    const bool realistic = argc > 2 && std::string(argv[2]) == "realistic";
     const Site* chosen = nullptr;
     for (const Site& s : kSites) {
         chosen = id == s.id ? &s : chosen;
@@ -226,7 +228,8 @@ int main(int argc, char** argv) {
     std::vector<Outcome> results(static_cast<std::size_t>(kRoutes));
     std::vector<std::thread> threads;
     for (int i = 0; i < kRoutes; ++i) {
-        threads.emplace_back([&, i] { results[static_cast<size_t>(i)] = fly(repo, *chosen, i); });
+        threads.emplace_back(
+            [&, i] { results[static_cast<size_t>(i)] = fly(repo, *chosen, i, realistic); });
     }
     for (std::thread& t : threads) {
         t.join();

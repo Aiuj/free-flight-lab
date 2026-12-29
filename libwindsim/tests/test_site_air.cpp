@@ -85,14 +85,16 @@ public:
         return done;
     }
     // The wind of the game (BuildCustomAerologyWindJson), without what changes with time.
-    bool soaring(double from, double speed, bool rotors, const std::string& more = "") {
+    bool soaring(double from, double speed, bool rotors, const std::string& more = "",
+                 bool realistic = false) {
         std::ostringstream w;
         w << R"({"type": "synthetic_soaring", "from_deg": )" << from << R"(, "speed_ms": )" << speed
           << R"(, "intensity": "normal", "gusts_enabled": false, "turbulence_enabled": false,
              "surface_layer": true, "rotors": )"
           << (rotors ? "true" : "false") << more
-          << R"(, "slope": {"upwind_m": 100, "downwind_m": 20, "gain": 2.5, "min": -0.35,
-             "max": 0.72, "decay_height_m": 165}})";
+          << (realistic ? R"(, "slope_lift": "realistic"})"
+                        : R"(, "slope": {"upwind_m": 100, "downwind_m": 20, "gain": 2.5,
+             "min": -0.35, "max": 0.72, "decay_height_m": 165}})");
         return set(w.str());
     }
     [[nodiscard]] double ground(double e, double n) const {
@@ -283,6 +285,7 @@ void compare_solved(Air& air, const std::string& repo, const Site& site) {
         std::printf("  no solved wind for this site\n");
         return;
     }
+    std::vector<double> lift[3];  // Solved, easy, realistic, all directions together
     for (int d = 0; d < 8; ++d) {
         const double from = 45.0 * d;
         struct P {
@@ -325,7 +328,25 @@ void compare_solved(Air& air, const std::string& repo, const Site& site) {
                 from, rotors ? "on " : "off", r, std::sqrt(sww / c), std::sqrt(sss / c), hw / c,
                 hs / c);
         }
+        for (const P& p : pts) {
+            lift[0].push_back(p.v.z);
+        }
+        for (const bool realistic : {false, true}) {
+            air.soaring(from, 6.0, false, "", realistic);
+            for (const P& p : pts) {
+                lift[realistic ? 2 : 1].push_back(air.wind(p.e, p.n, p.z).z);
+            }
+        }
     }
+    // The good slopes, 60 m above the ground: one place in ten rises more than this.
+    const double solved = percentile(lift[0], 0.9);
+    const double easy = percentile(lift[1], 0.9);
+    const double realistic = percentile(lift[2], 0.9);
+    std::printf("  lift of the good slopes, wind 6 m/s: %.2f solved, %.2f realistic, %.2f easy\n",
+                solved, realistic, easy);
+    check(std::abs(realistic / solved - 1.0) < 0.25,
+          site.id + ": the realistic slope lift is that of WindNinja");
+    check(easy > 1.4 * realistic, site.id + ": the easy slope lift is easier");
 }
 
 }  // namespace

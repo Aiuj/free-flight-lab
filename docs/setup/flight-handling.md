@@ -343,6 +343,7 @@ Choose **Mode des thermiques** on the start page or the aerology page.
 - **Jour** is a number from 1 to 999. The same number and settings give the same air.
 - In these modes each cumulus belongs to one thermal and lags it slightly. A shrinking cloud means the lift below is ending.
 - The aerology page has a switch for thermals, gusts, turbulence and rotors.
+- **Ascendance de pente** is *Facile* or *Realiste* ([ADR-0034](../decisions/0034-easy-or-realistic-slope-lift.md)). The routes are rated for *Facile*. With *Realiste*, the autopilot misses 3 of 20: the first one of Moustiers, *Vers les gorges* and the *Grand tour du lac*.
 - The windsocks at launch and landing follow the simulated wind.
 
 Thermal places and strengths are *estimates* from the terrain. No flight confirms them.
@@ -556,7 +557,7 @@ With the air shown, red coils show the rollers ([ADR-0033](../decisions/0033-wak
 | Route | Guide off, choose a route. Is the next beacon clear? | |
 | Headset | Are the signs and arrows readable, without hiding the view? | |
 | Lee sides | Each site, 20 to 30 km/h, fly behind the main relief. Are the rotors where you expect them? | |
-| Slope lift | Soar the main slope of each site. Too strong, right or too weak? | |
+| Slope lift | Soar the main slope of each site with *Ascendance de pente* on *Facile*, then on *Realiste*, in the same wind. Which one is closest to the real site? Is *Facile* easy enough? | |
 
 ### Checklist for the guided flight and the alpha package (owner)
 

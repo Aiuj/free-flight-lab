@@ -101,6 +101,44 @@ bool FWindSimLakeBreezeSettingTest::RunTest(const FString& Parameters)
     return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWindSimSlopeLiftSettingTest, "WindSim.P4.SlopeLift", AlphaFlags)
+
+bool FWindSimSlopeLiftSettingTest::RunTest(const FString& Parameters)
+{
+    (void)Parameters;
+    const FAlphaSiteScope Scope;
+    FWindSimAerologySettings Easy;
+    TestFalse(TEXT("Easy by default"), Easy.bRealisticSlopeLift);
+    TestFalse(TEXT("Results saved before it existed keep their name"), Easy.DescribeDay().Contains(TEXT("pente")));
+    FWindSimAerologySettings Real = Easy;
+    Real.bRealisticSlopeLift = true;
+    TestFalse(TEXT("Results of the two do not mix"), Real == Easy);
+    FWindSimSavedSettings Saved, Read;
+    Saved.Aerology = Real;
+    TestTrue(TEXT("Saved with the settings"), FWindSimSavedSettings::FromJson(Saved.ToJson(), Read) && Read.Aerology.bRealisticSlopeLift);
+
+    FWindSimSessionAdapter Adapter;
+    if (!TestTrue(TEXT("Session"), Adapter.CreateGroundLaunchSession())) return true;
+    const FWindSimPlace& Launch = FWindSimSiteOption::ActiveLaunch();
+    for (const EWindSimThermalMode Mode : {EWindSimThermalMode::Free, EWindSimThermalMode::Stable})
+    {
+        double Up[2] = {0.0, 0.0};
+        for (int32 K = 0; K < 2; ++K)
+        {
+            FWindSimAerologySettings Air = K == 0 ? Easy : Real;
+            Air.ThermalMode = Mode;
+            Air.BreezeSpeedMs = 6.0f;
+            Air.BreezeFromDeg = Launch.WindFromDeg;
+            Air.bThermals = Air.bGusts = Air.bTurbulence = false;
+            FVector Wind = FVector::ZeroVector;
+            TestTrue(TEXT("The air loads"), Adapter.ApplyCustomAerology(Air) && Adapter.QueryWindEnuMs(Launch.EastM, Launch.NorthM, Launch.UpM + 40.0, Wind));
+            Up[K] = Wind.Z;
+        }
+        TestTrue(FString::Printf(TEXT("Above the launch the air rises %.2f m/s, %.2f when realistic"), Up[0], Up[1]), Up[1] > 0.1 && Up[1] < 0.75 * Up[0]);
+    }
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWindSimFlightTraceTest, "WindSim.P4.FlightTrace", AlphaFlags)
 
 bool FWindSimFlightTraceTest::RunTest(const FString& Parameters)

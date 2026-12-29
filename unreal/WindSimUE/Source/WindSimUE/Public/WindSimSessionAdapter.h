@@ -169,6 +169,7 @@ struct WINDSIMUE_API FWindSimAerologySettings
     bool bTurbulence = true;
     bool bRotors = true;
     bool bLakeBreeze = false; // Breeze of the lake and the slopes (P4-B1, estimate), where the site has a lake
+    bool bRealisticSlopeLift = false; // As WindNinja computes it, instead of the easy one (P4-B11, estimate)
 
     /** The usual day of the active site: wind onto its launch, and thermals from its own file. */
     static FWindSimAerologySettings ForActiveSite();

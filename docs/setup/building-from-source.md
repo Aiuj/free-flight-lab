@@ -142,7 +142,7 @@ Useful for reviews:
 
 | Option | Does |
 |---|---|
-| `-WindSimPage=map`, `launches`, `site` or `controls` | Opens that page |
+| `-WindSimPage=map`, `launches`, `site`, `air` or `controls` | Opens that page |
 | `-WindSimPageSite=<n>`, `-WindSimPageRow=<n>` | Selects a site or a row on that page |
 | `-WindSimTurn=<yaw>,<pitch>` | Holds the 3D model of the page still, in degrees |
 | `-WindSimLang=fr` or `en` | Starts in that language |
