@@ -95,6 +95,23 @@ constexpr double kMaxFacingSlope = 0.7;
 // The wake also stirs the air above the line that closes it.
 constexpr double kMixingShare = 0.9;
 constexpr double kMixingMinM = 15.0;
+// Behind a mountain the mixing stays a layer around that line (estimates, ADR-0033).
+constexpr double kMixingLinearM = 54.0;
+constexpr double kMixingMaxM = 105.0;
+// The air only leaves the relief where the ground turns away from it: slope up before the crest
+// plus slope down after it.
+constexpr double kAttachedTurn = 0.15;
+constexpr double kSeparatedTurn = 0.40;
+// The wake of a mountain fades out between these distances.
+constexpr double kWakeFadeM = 1800.0;
+constexpr double kWakeEndM = 2650.0;
+// Far below the top of a deep wake the air is sheltered rather than rough.
+constexpr double kDeepFromM = 150.0;
+constexpr double kDeepToM = 500.0;
+constexpr double kDeepCalm = 0.65;
+constexpr double kShelterSlowdown = 0.55;  // Share of the wind lost near the ground in full shelter
+constexpr double kShelteredLiftLoss = 0.9;
+constexpr double kTornThermalLoss = 0.6;  // A strong rotor over its source tears a thermal
 // A light breeze gives no rotor, even in the learning days whose air is otherwise smooth.
 constexpr double kRotorMinWindMs = 1.5;
 constexpr double kLightAirRotorWindMs = 4.0;
@@ -503,6 +520,13 @@ SyntheticSoaringWind::SyntheticSoaringWind(const SyntheticSoaringParams& params,
             c.depth_m = std::max(100.0, th.source.top_alt_m - th.base_alt_m);
             columns_.push_back(c);
         }
+        for (ScheduledThermal& th : planned_) {
+            for (ThermalLife& life : th.lives) {
+                const double torn =
+                    shelter({life.east_m, life.north_m}, life.base_alt_m, params.speed_ms).strength;
+                life.core_ms *= 1.0 - kTornThermalLoss * torn;
+            }
+        }
         constexpr std::array<double, 3> kSinkShare = {0.08, 0.16, 0.28};
         sink_share_ = kSinkShare[static_cast<std::size_t>(plan->intensity)];
         return;
@@ -640,17 +664,18 @@ double SyntheticSoaringWind::roll_phase(Vec2 xy, SimTime t) const {
 SyntheticSoaringWind::Shelter SyntheticSoaringWind::shelter(Vec2 xy, double ground_m,
                                                             double speed_ms) const {
     Shelter out;
-    out.top_m = ground_m;
+    out.line_m = out.top_m = ground_m;
     const double strength_scale =
         std::max(params_.turbulence_enabled ? clamp(params_.turbulence_scale, 0.0, 1.5) : 0.0,
                  params_.lee_rotor_enabled ? 1.0 : 0.0);
-    if (terrain_ == nullptr || !params_.rotors_allowed || strength_scale <= 0.0 ||
-        speed_ms <= kRotorMinWindMs) {
+    const bool rotor = params_.rotors_allowed && strength_scale > 0.0 && speed_ms > kRotorMinWindMs;
+    // The relief shelters from the wind even when there is no rotor.
+    if (terrain_ == nullptr || (!rotor && !params_.surface_layer_enabled)) {
         return out;
     }
-    constexpr std::array<double, 15> kProbeDists = {20.0,  45.0,  75.0,  110.0, 150.0,
-                                                    195.0, 245.0, 300.0, 360.0, 430.0,
-                                                    510.0, 600.0, 700.0, 810.0, 930.0};
+    constexpr std::array<double, 23> kProbeDists = {
+        20.0,  45.0,  75.0,  110.0,  150.0,  195.0,  245.0,  300.0,  360.0,  430.0,  510.0, 600.0,
+        700.0, 810.0, 930.0, 1060.0, 1210.0, 1380.0, 1570.0, 1790.0, 2040.0, 2330.0, 2650.0};
     std::array<double, kProbeDists.size()> height{};
     std::size_t count = 0;
     for (; count < kProbeDists.size(); ++count) {
@@ -671,14 +696,32 @@ SyntheticSoaringWind::Shelter SyntheticSoaringWind::shelter(Vec2 xy, double grou
         }
         const double overshoot =
             kOvershootShare * facing * kOvershootLengthM * (1.0 - std::exp(-d / kOvershootLengthM));
-        line = std::max(line, height[i] + overshoot - kShelterSlope * d);
+        const double rise = height[i] + overshoot - kShelterSlope * d - ground_m;
+        if (rise <= line - ground_m) {
+            continue;
+        }
+        // Slope just downwind of this point
+        const double lee = i >= 2 ? (height[i] - height[i - 2]) / (d - kProbeDists[i - 2])
+                                  : (height[i] - ground_m) / d;
+        const double leaves =
+            smoothstep(kAttachedTurn, kSeparatedTurn, facing + std::max(0.0, lee)) *
+            (1.0 - smoothstep(kWakeFadeM, kWakeEndM, d));
+        line = std::max(line, ground_m + leaves * rise);
     }
-    out.depth_m = line - ground_m;
-    // A light breeze behind a ridge is mild, a strong one is severe.
-    const double wind = clamp(std::pow((speed_ms - kRotorMinWindMs) / 5.5, 1.3), 0.0, 1.4);
-    out.strength =
-        clamp(clamp((out.depth_m - 3.0) / 22.0, 0.0, 1.0) * wind * strength_scale, 0.0, 1.0);
-    out.top_m = line + kMixingShare * out.depth_m + kMixingMinM;
+    const double depth = line - ground_m;
+    out.line_m = line;
+    out.cover = clamp((depth - 3.0) / 22.0, 0.0, 1.0);
+    double mixing = kMixingShare * depth;
+    if (mixing > kMixingLinearM) {
+        constexpr double kRoom = kMixingMaxM - kMixingLinearM;
+        mixing = kMixingLinearM + kRoom * (1.0 - std::exp(-(mixing - kMixingLinearM) / kRoom));
+    }
+    out.top_m = line + mixing + kMixingMinM;
+    if (rotor) {
+        // A light breeze behind a ridge is mild, a strong one is severe.
+        const double wind = clamp(std::pow((speed_ms - kRotorMinWindMs) / 5.5, 1.3), 0.0, 1.4);
+        out.strength = clamp(out.cover * wind * strength_scale, 0.0, 1.0);
+    }
     return out;
 }
 
@@ -806,6 +849,25 @@ SyntheticSoaringWind::EvaluatedField SyntheticSoaringWind::evaluate(Vec3 p, SimT
     if (k.surface_layer_enabled && here.in_bounds) {
         gradient = 1.0 - (1.0 - surface_wind_factor(agl_m)) * (1.0 - kExposedThinning * exposure);
         ridge *= 0.3 + 0.7 * smoothstep(0.0, 30.0, agl_m);
+    }
+    // Behind the relief the wind is weaker, and a slope there gives no lift.
+    Shelter lee{};
+    double z_norm = 0.0;
+    double shade = 0.0;
+    if (here.in_bounds && agl_m > -5.0) {
+        lee = shelter({p.x, p.y}, here.height_m, speed);
+        if (lee.cover > 0.0 && p.z < lee.top_m) {
+            z_norm =
+                clamp((p.z - here.height_m) / std::max(20.0, lee.top_m - here.height_m), 0.0, 1.0);
+            shade = 1.0 - smoothstep(0.65, 1.0, z_norm);
+        }
+    }
+    if (k.surface_layer_enabled) {
+        const double sheltered = lee.cover * shade;
+        gradient *= 1.0 - kShelterSlowdown * (1.0 - 0.5 * z_norm) * sheltered;
+        if (ridge > 0.0) {
+            ridge *= 1.0 - kShelteredLiftLoss * sheltered;
+        }
     }
     Vec3 total_vel{speed * gradient * east, speed * gradient * north, ridge};
     // Eddies travel with the mean wind: see roll_phase.
@@ -981,36 +1043,34 @@ SyntheticSoaringWind::EvaluatedField SyntheticSoaringWind::evaluate(Vec3 p, SimT
     }
 
     // 2. Terrain lee-side rotors ("rouleaux de turbulence derrière un relief")
-    if (here.in_bounds && agl_m > -5.0) {
-        const Shelter lee = shelter({p.x, p.y}, here.height_m, speed);
-        if (lee.strength > 0.04 && p.z < lee.top_m) {
-            const double z_norm =
-                clamp((p.z - here.height_m) / std::max(20.0, lee.top_m - here.height_m), 0.0, 1.0);
-            const double rotor_intensity = lee.strength * (1.0 - smoothstep(0.65, 1.0, z_norm)) *
-                                           clamp(agl_m / 12.0, 0.25, 1.0);
-            if (rotor_intensity > 0.02) {
-                // Rolls across the wind that all turn the same way: the top runs downwind, the
-                // downwind side sinks and the flow near the ground runs back to the ridge.
-                const double phase = roll_phase({p.x, p.y}, t);
-                const double roll_horiz = -std::cos(kPi * z_norm) * (0.5 + 0.5 * std::cos(phase));
-                const double roll_vert = -std::sin(kPi * z_norm) * std::sin(phase);
+    if (lee.strength > 0.04 && shade > 0.0) {
+        const double deep = smoothstep(kDeepFromM, kDeepToM, lee.line_m - p.z);
+        const double rotor_intensity =
+            lee.strength * shade * clamp(agl_m / 12.0, 0.25, 1.0) * (1.0 - kDeepCalm * deep);
+        if (rotor_intensity > 0.02) {
+            // Rolls across the wind that all turn the same way: the top runs downwind, the
+            // downwind side sinks and the flow near the ground runs back to the ridge.
+            const double phase = roll_phase({p.x, p.y}, t);
+            const double roll_horiz = -std::cos(kPi * z_norm) * (0.5 + 0.5 * std::cos(phase));
+            const double roll_vert = -std::sin(kPi * z_norm) * std::sin(phase);
 
-                const double along =
-                    speed * rotor_intensity * (-0.55 * (1.0 - 0.5 * z_norm) + 0.75 * roll_horiz);
-                total_vel.x += along * east;
-                total_vel.y += along * north;
-                total_vel.z += (0.45 * speed * roll_vert - 0.85) * rotor_intensity;
+            // With the surface layer, the shelter above already slows the mean wind.
+            const double slowed =
+                k.surface_layer_enabled ? 0.0 : -kShelterSlowdown * (1.0 - 0.5 * z_norm);
+            const double along = speed * rotor_intensity * (slowed + 0.75 * roll_horiz);
+            total_vel.x += along * east;
+            total_vel.y += along * north;
+            total_vel.z += (0.45 * speed * roll_vert - 0.85) * rotor_intensity;
 
-                // Gusts with an 11 m base wavelength hit the two half-wings differently.
-                const double gust_amp = (1.6 + 0.36 * speed) * rotor_intensity;
-                const Vec3 eddy =
-                    deterministic_eddy_3d(p, t, mean_east * 0.45, mean_north * 0.45, 11.0, 7.23);
-                total_vel.x += eddy.x * gust_amp;
-                total_vel.y += eddy.y * gust_amp;
-                total_vel.z += eddy.z * gust_amp * 1.25;
+            // Gusts with an 11 m base wavelength hit the two half-wings differently.
+            const double gust_amp = (1.6 + 0.36 * speed) * rotor_intensity;
+            const Vec3 eddy =
+                deterministic_eddy_3d(p, t, mean_east * 0.45, mean_north * 0.45, 11.0, 7.23);
+            total_vel.x += eddy.x * gust_amp;
+            total_vel.y += eddy.y * gust_amp;
+            total_vel.z += eddy.z * gust_amp * 1.25;
 
-                update_turb(rotor_intensity, gust_amp, TurbulenceZone::TerrainRotor);
-            }
+            update_turb(rotor_intensity, gust_amp, TurbulenceZone::TerrainRotor);
         }
     }
 

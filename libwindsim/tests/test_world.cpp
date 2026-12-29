@@ -361,6 +361,69 @@ void test_aerology_turbulence_rotors_and_tilted_thermals() {
     check(behind_dip(2.5, AirIntensity::Light) == 0.0 && behind_dip(4.5, AirIntensity::Light) > 0.1,
           "Light air has rotors only in a real wind");
 
+    // Behind a mountain (P4-B10): 1000 m high, a steep lee, then a small slope that faces the wind.
+    class Mountain final : public TerrainProvider {
+    public:
+        TerrainSample sample(Vec2 xy) const override {
+            const double y = xy.y;
+            double h = 500.0;
+            if (y < 0.0) {
+                h = 1500.0 + 0.5 * std::max(y, -2000.0);
+            } else if (y < 1000.0) {
+                h = 1500.0 - y;
+            } else if (y > 1400.0) {
+                h = 500.0 + 0.4 * std::min(y - 1400.0, 300.0);
+            }
+            return TerrainSample{h, Vec3{0.0, 0.0, 1.0}, true};
+        }
+    };
+    const Mountain mountain;
+    const auto over = [&mountain](double speed_ms, const TerrainProvider* terrain) {
+        SyntheticSoaringParams q;
+        q.from_deg = 180.0;
+        q.speed_ms = speed_ms;
+        q.surface_layer_enabled = true;
+        q.lee_rotor_enabled = speed_ms > 4.0;
+        q.rotors_allowed = speed_ms > 4.0;
+        return SyntheticSoaringWind(q, terrain != nullptr ? terrain : &mountain);
+    };
+    const SyntheticSoaringWind windy = over(7.0, nullptr);
+    double highest_top = 0.0;
+    for (double y = 0.0; y < 4000.0; y += 50.0) {
+        highest_top = std::max(highest_top, windy.lee_rotor({0.0, y}, 0.0).top_m);
+    }
+    check(highest_top > 1500.0 && highest_top < 1650.0,
+          "The rotor of a mountain is a layer over its crest, not a second mountain");
+    check(windy.lee_rotor({0.0, 1300.0}, 0.0).intensity > 0.3 &&
+              windy.lee_rotor({0.0, 3900.0}, 0.0).intensity == 0.0,
+          "The wake covers the valley behind it and ends further on");
+    check(windy.sample_turbulence({0.0, 1300.0, 550.0}, 0.0).intensity <
+              0.6 * windy.sample_turbulence({0.0, 300.0, 1400.0}, 0.0).intensity,
+          "Deep under the crest the air is sheltered rather than rough");
+    const SyntheticSoaringWind calm = over(2.5, nullptr);
+    check(calm.sample({0.0, 1550.0, 600.0}, 0.0).z < 0.2 &&
+              calm.sample({0.0, -300.0, 1400.0}, 0.0).z > 1.0,
+          "A slope behind a mountain gives no lift, the one in front does");
+    check(
+        calm.sample({0.0, 1300.0, 550.0}, 0.0).y < 0.6 * calm.sample({0.0, -300.0, 1400.0}, 0.0).y,
+        "The wind is weaker in the shelter, without any rotor");
+
+    // A gentle rounded hill: the air follows the ground.
+    class Gentle final : public TerrainProvider {
+    public:
+        TerrainSample sample(Vec2 xy) const override {
+            return TerrainSample{100.0 + 60.0 * std::exp(-(xy.y / 1200.0) * (xy.y / 1200.0)),
+                                 Vec3{0.0, 0.0, 1.0}, true};
+        }
+    };
+    const Gentle gentle;
+    const SyntheticSoaringWind over_gentle = over(7.0, &gentle);
+    double gentle_rotor = 0.0;
+    for (double y = -500.0; y < 4000.0; y += 50.0) {
+        gentle_rotor = std::max(gentle_rotor, over_gentle.lee_rotor({0.0, y}, 0.0).intensity);
+    }
+    check(gentle_rotor == 0.0, "No rotor behind a gentle hill");
+
     // Replay determinism (sampling order independence)
     const Vec3 v_a = f_rotor.sample(lee_pos, 12.34);
     (void)f_rotor.sample({50.0, 180.0, 250.0}, 99.0);

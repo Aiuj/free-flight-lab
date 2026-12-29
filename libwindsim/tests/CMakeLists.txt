@@ -159,6 +159,20 @@ if(WINDSIM_WITH_PARAGLIDING)
         set_tests_properties(windsim.p4.route_flights.${site} PROPERTIES SKIP_RETURN_CODE 77)
     endforeach()
 
+    # The air over the relief of every real site (P4-B10). Skipped without a local package.
+    add_executable(windsim_test_site_air test_site_air.cpp)
+    target_compile_definitions(windsim_test_site_air PRIVATE
+        WINDSIM_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+    )
+    target_link_libraries(windsim_test_site_air PRIVATE windsim::capi windsim::core)
+    if(TARGET windsim_compiler_flags)
+        target_link_libraries(windsim_test_site_air PRIVATE windsim_compiler_flags)
+    endif()
+    foreach(site romaniere-barres-rouges annecy-planfait moustiers-verdon aiguines-verdon)
+        add_test(NAME windsim.p4.site_air.${site} COMMAND windsim_test_site_air ${site})
+        set_tests_properties(windsim.p4.site_air.${site} PROPERTIES SKIP_RETURN_CODE 77)
+    endforeach()
+
     # P0-D7 Integration rate study benchmark (run directly in win-release)
     add_executable(windsim_bench_rate_study bench_rate_study.cpp)
     target_link_libraries(windsim_bench_rate_study PRIVATE

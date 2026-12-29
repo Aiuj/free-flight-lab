@@ -263,8 +263,9 @@ private:
         double depth_m = 0.0;  // From the ground to the top
     };
     struct Shelter {
-        double depth_m = 0.0;  // Height of the separated zone above the ground
-        double top_m = 0.0;
+        double line_m = 0.0;    // Altitude under which the relief shelters this place
+        double top_m = 0.0;     // The same with the layer it stirs above
+        double cover = 0.0;     // [0, 1] how sheltered the ground is, whatever the wind
         double strength = 0.0;  // [0, 1] before the vertical envelope
     };
     struct EvaluatedField {
