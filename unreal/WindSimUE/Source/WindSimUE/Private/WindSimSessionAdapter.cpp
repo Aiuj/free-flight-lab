@@ -437,7 +437,7 @@ bool FWindSimSessionAdapter::CreateFromScenarioFile(
 #endif
 #else
     (void)ScenarioFilePath; (void)Mode; (void)WindMode;
-    LastError = TEXT("WindSimUE built without libwindsim");
+    LastError = TEXT("Free Flight Lab built without libwindsim");
     return false;
 #endif
 }
@@ -484,7 +484,7 @@ bool FWindSimSessionAdapter::CreateFromScenarioJson(
     return true;
 #else
     (void)ScenarioJson; (void)Mode; (void)WindMode;
-    LastError = TEXT("WindSimUE built without libwindsim");
+    LastError = TEXT("Free Flight Lab built without libwindsim");
     return false;
 #endif
 }

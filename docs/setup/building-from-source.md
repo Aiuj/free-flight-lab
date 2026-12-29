@@ -118,7 +118,7 @@ It refuses a package that is incomplete or changed since its check, and leaves o
 
 Open the repository folder in VS Code and install the Microsoft C/C++ extension for the launch configurations. Complete the site-data and Unreal-content steps above first. In **Terminal → Run Build Task**, choose **Unreal: Build Editor** to build the editor target, or **Unreal: Package Win64 Development** to build the playable package. The package task is the default build task (Ctrl+Shift+B). Close any running Unreal Editor before building or packaging.
 
-In **Run and Debug**, select **WindSimUE — Desktop** or **WindSimUE — VR** to launch the existing package with F5. The **Build package and launch** variants run the package task first. If the task fails, resolve the error before launching: an existing package may be out of date. Packaging can take a while; rebuilding the editor alone does not update the packaged game. The desktop configuration disables the headset; for VR, start Meta Horizon Link first. Both use `build/packages/Windows/WindSimUE.exe` and can debug native C++ with the C/C++ extension. Generated site assets and data remain prerequisites, and the VR experience requires a headset check.
+In **Run and Debug**, select **Free Flight Lab — Desktop** or **Free Flight Lab — VR** to launch the existing package with F5. The **Build package and launch** variants run the package task first. If the task fails, resolve the error before launching: an existing package may be out of date. Packaging can take a while; rebuilding the editor alone does not update the packaged game. The desktop configuration disables the headset; for VR, start Meta Horizon Link first. Both use `build/packages/Windows/FreeFlightLab.exe` and can debug native C++ with the C/C++ extension. Generated site assets and data remain prerequisites, and the VR experience requires a headset check.
 
 If a copied build folder still points to a different checkout, run `./scripts/build.ps1 -Preset win-dev -Clean` before packaging. The other CMake presets can be rebuilt with the same command and their respective preset names. A copied Python environment may also need to be recreated with `uv sync` from this checkout.
 
@@ -126,12 +126,12 @@ If a copied build folder still points to a different checkout, run `./scripts/bu
 
 ```powershell
 # On the screen
-.\build\packages\Windows\WindSimUE.exe
-.\build\packages\Windows\WindSimUE.exe -windowed -ResX=1600 -ResY=900
+.\build\packages\Windows\FreeFlightLab.exe
+.\build\packages\Windows\FreeFlightLab.exe -windowed -ResX=1600 -ResY=900
 
 # In the headset, with Meta Horizon Link running (72 Hz by default)
-.\build\packages\Windows\WindSimUE.exe -vr
-.\build\packages\Windows\WindSimUE.exe -vr -WindSimProfile=VrQuality90Hz
+.\build\packages\Windows\FreeFlightLab.exe -vr
+.\build\packages\Windows\FreeFlightLab.exe -vr -WindSimProfile=VrQuality90Hz
 ```
 
 **Without `-vr` the game always opens on the screen.** `-nohmd` keeps it from looking for a headset at all. `-log` opens a console with the log.

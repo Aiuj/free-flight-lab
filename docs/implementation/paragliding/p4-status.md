@@ -42,6 +42,7 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 | P4-B9 | Flight menu too low in the headset in flight (owner report) | A→O | review | Claude, 2026-12-29 | Branch `p4/B9-vr-menu-height`, on top of B8. The rig update cleared the tracked head position, so the VR menu and the table map were placed about one head height too low; above ground a clamp hid part of it. Human step 27 |
 | P4-B10 | Air checked on the relief of every site; guidance shown apart from the air, with named goals (owner request) | A→O | review | Claude, 2026-12-29 | Branch `p4/B10-air-audit-and-guidance`. [ADR-0033](../../decisions/0033-wakes-of-mountains-and-guidance-apart-from-the-air.md). All values *estimates*. Slope lift: see P4-B11. Human step 28 |
 | P4-B11 | Slope lift, easy or realistic, as a setting (owner request) | A→O | review | Claude, 2026-12-29 | Branch `p4/B11-slope-lift-setting`, on top of B10. [ADR-0034](../../decisions/0034-easy-or-realistic-slope-lift.md). Easy by default and unchanged; realistic fitted on WindNinja. *Estimates*. Human step 28 |
+| P4-B12 | The program is `FreeFlightLab.exe` (owner request) | A→O | review | Claude, 2026-12-29 | Branch `p4/B12-program-name`, on top of B11. [ADR-0035](../../decisions/0035-name-of-the-program.md). The Unreal project and its folder keep their name, so players keep their settings. Human step 29 |
 
 ## Next step
 
@@ -257,6 +258,12 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 - `scripts/ci.ps1`: the first run failed on the linker error of P4-B10 (LNK1235 in `win-debug`), for another test program this time. Run again without any change to the code, it **passed** in full.
 - Seen offscreen: the row on the air page. Not checked: the headset, a flight by a person. The packages were not built again.
 
+## Checks for P4-B12 (2026-12-29, Ryzen 9 9950X, RTX 5080)
+
+- `scripts/unreal.ps1 package` in a separate folder: `FreeFlightLab.exe` starts, offscreen on the desktop. The site list shows *Moustiers - Verdon* once, with four launches.
+- `scripts/ci.ps1`: **passed** in full on the first run, 161 Python tests. Unreal automation: 60 of 60. The package of the owner in `build\packages` was replaced, with its `Saved` folder kept.
+- The installer script compiles, but no installer was built, and an update over 0.1.1 was not tried. Not checked: the headset, the entry in Meta Horizon Link.
+
 ## Human Steps Pending (Owner)
 
 1. Fly the [checklist](../../setup/flight-handling.md#checklist-for-planfait-and-the-lake-owner) on the desktop, then in the headset (P4-A7).
@@ -288,9 +295,11 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 26. Run `build\installer\FreeFlightLab-0.1.0-alpha-win64-setup.exe` and choose the VR headset (P4-B8). Quit Meta Horizon Link and open it again. Is *Free Flight Lab* in the library with its picture, and does it start in the headset from there? Run the installer again with the screen choice: the entry should go.
 27. In the headset, open the flight menu (right B) in flight: is it in front of your eyes? Check also on the ground, and on the main menu that it does not hide the relief map (P4-B9). The installed game does not have this fix until it is packaged again.
 28. Go through the [checklist for the air and the guidance](../../setup/flight-handling.md#checklist-for-the-air-of-every-site-and-the-guidance-owner), on the desktop and in the headset (P4-B10). For the slope lift, fly *Facile* then *Realiste* on the air page (P4-B11), and say which one should be the default.
+29. After the next installer is built, install it over 0.1.1 (P4-B12). Are your settings still there, does the shortcut start `FreeFlightLab.exe`, and is there only one entry in Meta Horizon Link? For the development package, run `./scripts/link-card.ps1` again and restart Link.
 
 ## Follow-ups
 
+- VR: five non-fatal OpenXR errors (`xrAcquireSwapchainImage`, `XR_ERROR_CALL_ORDER_INVALID`) in the development package on 28 and 29 December, seen while doing P4-B12. Cause unknown; the game went on. Ask the owner what the headset showed.
 - `win-debug`: the linker sometimes reports `windsim_world.lib` as damaged (LNK1235) after the library changed, for one program out of many, and works on the next build. Seen twice on 2026-12-29, not reproduced in five forced rebuilds. Incremental linking is the suspect: try `/INCREMENTAL:NO` in that preset.
 - Moustiers, level 1 route: the autopilot lands out in realistic slope lift (P4-B11). Consider an easier first route there.
 - The entry of Meta Horizon Link uses a format that Meta does not document. A Link update may break it.

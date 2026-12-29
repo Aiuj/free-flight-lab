@@ -26,6 +26,8 @@ SCENARIO_PREFIX = {"romaniere-barres-rouges": "romaniere"}
 WING = "generic-en-b-24"
 STAGED_FOLDERS = ("scenarios", "equipment", "sites")
 INDEX = "package.json"
+GAME = "FreeFlightLab.exe"
+OLD_GAME = "WindSimUE.exe"  # Its name up to 0.1.1 (ADR-0035)
 SCHEMA = "windsim-standalone"
 NOTICES = (
     "LICENSE.txt",
@@ -251,7 +253,7 @@ def stage(
     *,
     cli: Path | None = None,
 ) -> dict[str, object]:
-    if not (package / "WindSimUE.exe").is_file():
+    if not (package / GAME).is_file():
         raise FileNotFoundError(f"No packaged game in {package}")
     previous = _previous_files(package)
     _incomplete(package, previous)
@@ -322,7 +324,9 @@ def main() -> None:
     if args.prepare_archive:
         if package.exists() and any(package.iterdir()):
             previous = _previous_files(package)
-            if not (package / INDEX).exists() or not (package / "WindSimUE.exe").is_file():
+            if not (package / INDEX).exists() or not any(
+                (package / name).is_file() for name in (GAME, OLD_GAME)
+            ):
                 raise FileExistsError(f"Choose a fresh -ArchiveDir instead of {package}")
             _incomplete(package, previous)
         return

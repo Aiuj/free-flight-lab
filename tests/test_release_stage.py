@@ -44,7 +44,7 @@ def repo(tmp_path: Path) -> Path:
         put(root / glider["file"], glider)
     put(root / "LICENSE")
     put(root / "LICENSE-DATA")
-    put(tmp_path / "game/WindSimUE.exe")
+    put(tmp_path / "game/FreeFlightLab.exe")
     return root
 
 
@@ -60,7 +60,7 @@ def test_the_package_holds_what_the_game_reads_and_no_more(repo: Path) -> None:
     assert f"scenarios/{SITE}-p1.json" in files
     assert set(release.NOTICES) <= files
     launcher = (repo.parent / "game/LANCER-EN-VR.bat").read_text("utf-8")
-    assert "WindSimUE.exe" in launcher and "-vr" in launcher.split()
+    assert "FreeFlightLab.exe" in launcher and "-vr" in launcher.split()
     for name in files:
         assert "ortho_tiles" not in name and "elsewhere" not in name and "-test" not in name
     catalog = json.loads(

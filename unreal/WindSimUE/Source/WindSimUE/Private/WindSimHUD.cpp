@@ -739,7 +739,7 @@ void AWindSimHUD::DrawP0SmokeHud(float Fps, const FString& GpuName, const FStrin
     if (bHmdActive)
     {
         const FString VrText = FString::Printf(
-            TEXT("WindSimUE - Phase 0 VR Check\nlibwindsim C API: %s\nFrame: %.1f FPS (%.2f ms)\nGPU: %s (%s)\nOpenXR: %s\n[Esc] Quit  |  [R] Recenter VR & Panel  |  [WASD] Move"),
+            TEXT("Free Flight Lab - Phase 0 VR Check\nlibwindsim C API: %s\nFrame: %.1f FPS (%.2f ms)\nGPU: %s (%s)\nOpenXR: %s\n[Esc] Quit  |  [R] Recenter VR & Panel  |  [WASD] Move"),
             *CApiVersionStr, Fps, SmoothedFrameTimeMs, *GpuName, *RhiName, *HmdStatus);
         UpdateVrWorldPanel(VrText);
         return;
@@ -761,7 +761,7 @@ void AWindSimHUD::DrawP0SmokeHud(float Fps, const FString& GpuName, const FStrin
     float TextY = BoxY + 14.0f;
     const float LineStep = 22.0f;
 
-    DrawText(TEXT("WindSimUE - Phase 0 Smoke & VR Check"),
+    DrawText(TEXT("Free Flight Lab - Phase 0 Smoke & VR Check"),
              FLinearColor(0.35f, 0.85f, 1.0f, 1.0f), TextX, TextY, Font, 1.15f);
     TextY += LineStep + 4.0f;
 

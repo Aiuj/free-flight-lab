@@ -28,7 +28,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'env.ps1')
 
-$exe = Join-Path $env:WINDSIM_ROOT 'build\packages\Windows\WindSimUE\Binaries\Win64\WindSimUE.exe'
+$exe = Join-Path $env:WINDSIM_ROOT 'build\packages\Windows\WindSimUE\Binaries\Win64\FreeFlightLab.exe'
 # Link names an entry after the path of the program: C:\Dev\a b\c.exe becomes C_Dev_ab_c
 $name = ([IO.Path]::ChangeExtension($exe, $null).TrimEnd('.')) -replace ':\\', '_' -replace '\\', '_' -replace ' ', ''
 $manifests = Join-Path $CoreData 'Manifests'

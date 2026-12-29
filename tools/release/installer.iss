@@ -20,7 +20,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 SetupIconFile=..\..\unreal\WindSimUE\Build\Windows\Application.ico
-UninstallDisplayIcon={app}\WindSimUE.exe
+UninstallDisplayIcon={app}\FreeFlightLab.exe
 Compression=lzma2/max
 SolidCompression=yes
 LZMAUseSeparateProcess=yes
@@ -63,6 +63,9 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [InstallDelete]
 ; An update must not mount the packs or list the scenarios of the older version.
 Type: filesandordirs; Name: "{app}\WindSimUE\Content\Paks"; Check: IsUpdate
+; Name of the program up to 0.1.1 (ADR-0035).
+Type: files; Name: "{app}\WindSimUE.exe"
+Type: files; Name: "{app}\WindSimUE\Binaries\Win64\WindSimUE.exe"
 Type: filesandordirs; Name: "{app}\scenarios"; Check: IsUpdate
 Type: filesandordirs; Name: "{app}\equipment"; Check: IsUpdate
 Type: filesandordirs; Name: "{app}\sites"; Check: IsUpdate
@@ -76,16 +79,16 @@ Source: "{#PackageDir}\*"; DestDir: "{app}"; Excludes: "\Saved,\Engine\Saved,\Wi
 Source: "{#CardDir}\*"; DestDir: "{app}\meta-link"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\Free Flight Lab"; Filename: "{app}\WindSimUE.exe"; Parameters: "{code:GameParameters}"
-Name: "{group}\{cm:PlayVR}"; Filename: "{app}\WindSimUE.exe"; Parameters: "-vr"; Check: not IsVR
-Name: "{group}\{cm:PlayScreen}"; Filename: "{app}\WindSimUE.exe"; Check: IsVR
+Name: "{group}\Free Flight Lab"; Filename: "{app}\FreeFlightLab.exe"; Parameters: "{code:GameParameters}"
+Name: "{group}\{cm:PlayVR}"; Filename: "{app}\FreeFlightLab.exe"; Parameters: "-vr"; Check: not IsVR
+Name: "{group}\{cm:PlayScreen}"; Filename: "{app}\FreeFlightLab.exe"; Check: IsVR
 Name: "{group}\{cm:ReadMe}"; Filename: "{app}\LISEZ-MOI.txt"
 Name: "{group}\{cm:Credits}"; Filename: "{app}\ATTRIBUTIONS.txt"
 Name: "{group}\{cm:UninstallProgram,Free Flight Lab}"; Filename: "{uninstallexe}"
-Name: "{userdesktop}\Free Flight Lab"; Filename: "{app}\WindSimUE.exe"; Parameters: "{code:GameParameters}"; Tasks: desktopicon
+Name: "{userdesktop}\Free Flight Lab"; Filename: "{app}\FreeFlightLab.exe"; Parameters: "{code:GameParameters}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\WindSimUE.exe"; Parameters: "{code:GameParameters}"; Description: "{cm:LaunchProgram,Free Flight Lab}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\FreeFlightLab.exe"; Parameters: "{code:GameParameters}"; Description: "{cm:LaunchProgram,Free Flight Lab}"; Flags: nowait postinstall skipifsilent
 
 #include "meta_link.iss"
 
@@ -135,6 +138,12 @@ end;
 { The program that Link watches is the game itself, not the small launcher above it. }
 function GameProgram: String;
 begin
+  Result := ExpandConstant('{app}\WindSimUE\Binaries\Win64\FreeFlightLab.exe');
+end;
+
+{ Its name up to 0.1.1 (ADR-0035). Link names an entry after the program, so the old one would stay. }
+function OldGameProgram: String;
+begin
   Result := ExpandConstant('{app}\WindSimUE\Binaries\Win64\WindSimUE.exe');
 end;
 
@@ -142,6 +151,7 @@ procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep <> ssPostInstall then
     exit;
+  UnregisterMetaLink(MetaCoreData, OldGameProgram);
   if not IsVR then
     UnregisterMetaLink(MetaCoreData, GameProgram)
   else if RegisterMetaLink(MetaCoreData, GameProgram, ExpandConstant('{app}\meta-link')) then

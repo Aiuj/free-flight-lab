@@ -42,7 +42,7 @@ Below, paths such as `WindSimUE\Saved` start in the folder of the game, `%LOCALA
 
 ## 4. Play on the screen
 
-Double-click **WindSimUE.exe**. The game opens in full screen on the map. **F** switches to a window.
+Double-click **FreeFlightLab.exe**. The game opens in full screen on the map. **F** switches to a window.
 
 It always opens on the screen this way, even with a headset plugged in.
 
@@ -54,7 +54,7 @@ It always opens on the screen this way, even with a headset plugged in.
 4. If you chose VR at install, quit Link on the PC and open it again after the install, then start **Free Flight Lab** from the Link library or from the Start menu. Otherwise double-click **Free Flight Lab (VR headset)** or **LANCER-EN-VR.bat**. All start the game with the option `-vr`.
 5. Put the headset on, sit down, and press **Y** on the left controller to recentre the view.
 
-If your folder has no `LANCER-EN-VR.bat`, make a shortcut to `WindSimUE.exe` and add ` -vr` at the end of its *Target*.
+If your folder has no `LANCER-EN-VR.bat`, make a shortcut to `FreeFlightLab.exe` and add ` -vr` at the end of its *Target*.
 
 **In the menus**, point the right controller at a row or at a pin on the map and pull the trigger. Hold the trigger on a 3D model to turn it. The stick and A also work. **B** goes back.
 

@@ -59,7 +59,7 @@ libwindsim/sports/testing/drift_point  test-only fixture, never in production bu
 apps/windsim-cli     headless runner
 tools/               Python: site pipeline, IGC, WindNinja, analysis (uv project)
 scenarios/ equipment/ tests/fixtures/ sites/
-unreal/WindSimUE/    Unreal host project
+unreal/WindSimUE/    Unreal host project (internal name; players see Free Flight Lab, FreeFlightLab.exe, ADR-0035)
 scripts/             PowerShell entry points (build, test, ci, unreal)
 docs/                design, implementation plans, decisions, reports
 ```

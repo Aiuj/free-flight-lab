@@ -27,7 +27,7 @@ VERSION_PATTERN = re.compile(r"(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.]+)?")
 def check(package: Path) -> dict:
     """The index of a package that may be distributed. Raises otherwise."""
     index_path = package / stage.INDEX
-    if not (package / "WindSimUE.exe").is_file() or not index_path.is_file():
+    if not (package / stage.GAME).is_file() or not index_path.is_file():
         raise FileNotFoundError(f"No standalone package in {package}")
     index = stage._json(index_path)
     if index.get("schema") != stage.SCHEMA or index.get("complete") is not True:

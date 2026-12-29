@@ -42,7 +42,7 @@ menus cités ici sont ceux de la version française.
 
 JOUER SUR L'ÉCRAN
 
-Double-cliquez sur WindSimUE.exe. Clavier, ou manette de type Xbox. Le jeu
+Double-cliquez sur FreeFlightLab.exe. Clavier, ou manette de type Xbox. Le jeu
 s'ouvre toujours sur l'écran de cette façon, même avec un casque branché.
 
 

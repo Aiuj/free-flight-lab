@@ -53,4 +53,4 @@ About 100 thermal flights over several seasons are needed for a first map (*esti
 
 ## 4. Pilot check (P3T-D4)
 
-Fly the [checklist](../../setup/flight-handling.md#checklist-for-thermals-routes-and-effects-owner) in the packaged build, `build\packages\Windows\WindSimUE.exe`. The same flights serve P3-D1.
+Fly the [checklist](../../setup/flight-handling.md#checklist-for-thermals-routes-and-effects-owner) in the packaged build, `build\packages\Windows\FreeFlightLab.exe`. The same flights serve P3-D1.

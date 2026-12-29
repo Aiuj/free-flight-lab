@@ -41,8 +41,8 @@ begin
   Result := False;
 end;
 """
-EXE = r"C:\Jeux d'été\Free Flight Lab\WindSimUE.exe"
-NAME = "C_Jeuxd'été_FreeFlightLab_WindSimUE"
+EXE = r"C:\Jeux d'été\Free Flight Lab\FreeFlightLab.exe"
+NAME = "C_Jeuxd'été_FreeFlightLab_FreeFlightLab"
 
 
 @pytest.fixture(scope="module")

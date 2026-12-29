@@ -2,9 +2,9 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Launch WindSimUE (Desktop, No VR)",
+      "label": "Launch Free Flight Lab (Desktop, No VR)",
       "type": "shell",
-      "command": "${workspaceFolder}/build/packages/Windows/WindSimUE.exe",
+      "command": "${workspaceFolder}/build/packages/Windows/FreeFlightLab.exe",
       "args": [
         "-windowed",
         "-ResX=1600",
@@ -21,9 +21,9 @@
       "problemMatcher": []
     },
     {
-      "label": "Launch WindSimUE (VR — Quest 3 / OpenXR)",
+      "label": "Launch Free Flight Lab (VR — Quest 3 / OpenXR)",
       "type": "shell",
-      "command": "${workspaceFolder}/build/packages/Windows/WindSimUE.exe",
+      "command": "${workspaceFolder}/build/packages/Windows/FreeFlightLab.exe",
       "args": [
         "-vr",
         "-log"

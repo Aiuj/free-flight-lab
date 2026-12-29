@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -14,7 +15,7 @@ from tools.release import installer
 @pytest.fixture
 def package(tmp_path: Path) -> Path:
     (tmp_path / "sites").mkdir()
-    (tmp_path / "WindSimUE.exe").write_bytes(b"game")
+    (tmp_path / "FreeFlightLab.exe").write_bytes(b"game")
     (tmp_path / "sites/a.json").write_bytes(b"{}")
     index = {
         "schema": "windsim-standalone",
@@ -61,3 +62,12 @@ def test_the_installer_never_takes_the_saved_folders() -> None:
     script = installer.SCRIPT.read_text(encoding="utf-8")
     assert r'Excludes: "\Saved,\Engine\Saved,\WindSimUE\Saved"' in script
     assert "PrivilegesRequired=lowest" in script
+
+
+def test_an_update_removes_the_program_under_its_old_name() -> None:
+    script = installer.SCRIPT.read_text(encoding="utf-8")
+    for old in (r"{app}\WindSimUE.exe", r"{app}\WindSimUE\Binaries\Win64\WindSimUE.exe"):
+        assert f'Type: files; Name: "{old}"' in script
+    assert "UnregisterMetaLink(MetaCoreData, OldGameProgram)" in script
+    # The settings and flights of the player are in this folder: it keeps its name.
+    assert not re.search(r'Name: "\{app\}\\WindSimUE(\\Saved)?"', script)

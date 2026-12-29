@@ -1,9 +1,10 @@
 using UnrealBuildTool;
 using System.Collections.Generic;
 
-public class WindSimUETarget : TargetRules
+// The name of the program that players start (ADR-0035). The project and its module stay WindSimUE.
+public class FreeFlightLabTarget : TargetRules
 {
-    public WindSimUETarget(TargetInfo Target) : base(Target)
+    public FreeFlightLabTarget(TargetInfo Target) : base(Target)
     {
         Type = TargetType.Game;
         DefaultBuildSettings = BuildSettingsVersion.V7;

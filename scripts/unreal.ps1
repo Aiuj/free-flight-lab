@@ -164,7 +164,7 @@ try {
                 Write-Error 'No site level to package. Run ./scripts/unreal.ps1 generate-p1 first.'
                 exit 1
             }
-            Write-Host "=== Packaging WindSimUE (Win64 $Configuration) -> $ArchiveDir ==="
+            Write-Host "=== Packaging Free Flight Lab (Win64 $Configuration) -> $ArchiveDir ==="
             Write-Host "Site levels: $($maps -join ', ')"
             & $runUat BuildCookRun `
                 "-project=$projectPath" `
@@ -174,7 +174,13 @@ try {
                 -build -cook -stage -pak -archive `
                 "-archivedirectory=$ArchiveDir" `
                 -unattended -utf8output @extra
-            if ($LASTEXITCODE -ne 0 -or -not $Standalone) { exit $LASTEXITCODE }
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            # The program was named after the Unreal project until P4-B12 (ADR-0035). Unreal leaves the old one there.
+            foreach ($old in 'WindSimUE.exe', 'WindSimUE\Binaries\Win64\WindSimUE.exe', 'WindSimUE\Binaries\Win64\WindSimUE.pdb') {
+                $path = Join-Path $ArchiveDir "Windows\$old"
+                if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Confirm:$false }
+            }
+            if (-not $Standalone) { exit 0 }
             Write-Host '=== Adding the site data, the generic wing and the tester texts ==='
             & uv run python -m tools.release.stage --package (Join-Path $ArchiveDir 'Windows') --cli "build\$(if ($Configuration -eq 'Shipping') { 'win-release' } else { 'win-dev' })\apps\windsim-cli\windsim-cli.exe"
             exit $LASTEXITCODE
@@ -192,7 +198,7 @@ try {
             if (-not $ArchiveDir) {
                 $ArchiveDir = Join-Path $env:WINDSIM_ROOT 'build\packages'
             }
-            $exePath = Join-Path $ArchiveDir 'Windows\WindSimUE.exe'
+            $exePath = Join-Path $ArchiveDir 'Windows\FreeFlightLab.exe'
             if (-not (Test-Path -LiteralPath $exePath)) {
                 Write-Error "Packaged executable not found at: $exePath. Run ./scripts/unreal.ps1 package first."
                 exit 1

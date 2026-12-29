@@ -34,8 +34,8 @@ Install the game from the [releases page](https://github.com/Aiuj/free-flight-la
 
 | Mode | How |
 |---|---|
-| **On the screen** | Double-click `WindSimUE.exe`. Keyboard or gamepad. It opens on the screen even if a headset is plugged in |
-| **In VR** (Quest 3) | Start Meta Horizon Link in the headset, then double-click `LANCER-EN-VR.bat` on the PC (or run `WindSimUE.exe -vr`) |
+| **On the screen** | Double-click `FreeFlightLab.exe`. Keyboard or gamepad. It opens on the screen even if a headset is plugged in |
+| **In VR** (Quest 3) | Start Meta Horizon Link in the headset, then double-click `LANCER-EN-VR.bat` on the PC (or run `FreeFlightLab.exe -vr`) |
 
 Then click a site and a launch on the map, set *Vol guide* to *OUI*, and choose *ALLER AU DECOLLAGE*. The [player guide](docs/player-guide.md) covers the rest.
 
