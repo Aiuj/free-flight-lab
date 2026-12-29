@@ -122,6 +122,10 @@ public:
                                           bool bSeatedVrMode = false,
                                           float Fallen = 0.0f);
 
+    /** Camera offset in its rig. In the headset the offset is the tracked head, which the engine writes:
+     *  clearing it would put everything placed from the camera, like the menus, under the pilot. */
+    static void SetPilotCameraOffset(USceneComponent& Camera, bool bDriftPoint, bool bHmdActive);
+
     /** What happened at the end of the flight, in one line, and whether it was a crash. */
     static FString DescribeLanding(const FWindSimTelemetry& Telemetry);
     /** The same with the duration and the impact, empty before the end of the flight. */
@@ -786,7 +790,7 @@ private:
     bool bVrMenuDirty = true;
     bool bVrMenuPlacementPending = true;
     bool bLastVrMenuIntro = false;
-    FVector LastVrMenuCamPosCm = FVector::ZeroVector;
+    FVector LastVrMenuRigPosCm = FVector::ZeroVector;
 
     // Live configurable aerology & time-of-day settings
     FWindSimAerologySettings AerologySettings;

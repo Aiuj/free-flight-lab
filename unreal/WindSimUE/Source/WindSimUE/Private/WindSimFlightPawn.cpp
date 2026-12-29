@@ -930,7 +930,7 @@ void AWindSimFlightPawn::UpdateVrFlightDeck(float DeltaSeconds)
             {
                 const FVector CamWorldPos = PilotCamera->GetComponentLocation();
                 const bool bHeadJumped = !bVrMenuPlacementPending &&
-                    FVector::Dist(CamWorldPos, LastVrMenuCamPosCm) > 25.0;
+                    FVector::Dist(CameraGimbal->GetComponentLocation(), LastVrMenuRigPosCm) > 25.0;
                 const bool bModeSwitched = (IsPainterPageOpen() != bLastVrMenuIntro);
                 if (bVrMenuPlacementPending || bHeadJumped || bModeSwitched)
                 {
@@ -980,7 +980,7 @@ void AWindSimFlightPawn::UpdateVrFlightDeck(float DeltaSeconds)
                     }
 
                     VrMenuLayer->SetWorldLocationAndRotation(WorldMenuPos, WorldMenuRot);
-                    LastVrMenuCamPosCm = CamWorldPos;
+                    LastVrMenuRigPosCm = CameraGimbal->GetComponentLocation();
                     bLastVrMenuIntro = IsPainterPageOpen();
                     bVrMenuPlacementPending = false;
                     if (bIntroPageOpen && !bSitePage && IsValid(RegionMap) && RegionMap->HasRelief())
@@ -2370,9 +2370,17 @@ void AWindSimFlightPawn::UpdateComfortVisuals(const FWindSimTelemetry& Telemetry
                 bHmdActive ? FRotator::ZeroRotator : FRotator(LookPitchDeg, LookYawDeg, 0));
             if (PilotCamera != nullptr)
             {
-                PilotCamera->SetRelativeLocation(bIsDrift ? FVector(-450.0f, 0.0f, 120.0f) : FVector::ZeroVector);
+                SetPilotCameraOffset(*PilotCamera, bIsDrift, bHmdActive);
             }
         }
+    }
+}
+
+void AWindSimFlightPawn::SetPilotCameraOffset(USceneComponent& Camera, bool bDriftPoint, bool bHmdActive)
+{
+    if (bDriftPoint || !bHmdActive)
+    {
+        Camera.SetRelativeLocation(bDriftPoint ? FVector(-450.0f, 0.0f, 120.0f) : FVector::ZeroVector);
     }
 }
 

@@ -599,6 +599,16 @@ bool FWindSimHarnessTest::RunTest(const FString& Parameters)
         TestTrue(TEXT("Seated VR eye height stays constant across takeoff"),
                  SeatedGround.Equals(SeatedFlight, 0.01));
     }
+    // The menus are placed from the camera: the rig update must keep the tracked head.
+    USceneComponent* Camera = NewObject<USceneComponent>();
+    const FVector Head(8.0, -3.0, 118.0);
+    Camera->SetRelativeLocation(Head);
+    AWindSimFlightPawn::SetPilotCameraOffset(*Camera, false, true);
+    TestTrue(TEXT("The rig update keeps the head position in the headset"),
+             Camera->GetRelativeLocation().Equals(Head));
+    AWindSimFlightPawn::SetPilotCameraOffset(*Camera, false, false);
+    TestTrue(TEXT("On a screen the camera is at the pilot eye"), Camera->GetRelativeLocation().IsZero());
+
     FWindSimComfortSettings Settings;
     FWindSimVrControls::ApplyQualityProfile(EWindSimQualityProfile::VrComfort72Hz, Settings, false);
     for (const double Side : {-1.0, 1.0})
