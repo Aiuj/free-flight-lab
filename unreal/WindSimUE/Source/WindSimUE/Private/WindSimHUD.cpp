@@ -216,7 +216,7 @@ void AWindSimHUD::DrawP1FlightHud(const AWindSimFlightPawn* FlightPawn, float Fp
 
             // Subtle equipment, zoom & camera caption along bottom bezel lip
             const FString BezelCaption = FString::Printf(
-                TEXT("WINDSIM XC-VARIO [%s]  |  %s  |  [F3] Zoom  [%s]"),
+                TEXT("XC-VARIO [%s]  |  %s  |  [F3] Zoom  [%s]"),
                 *FlightPawn->GetVarioZoomLabel(),
                 *WsName(FlightPawn->GetActiveGliderDisplayName()),
                 FlightPawn->IsExternalCameraActive() ? TEXT("DRONE") : WsTr(TEXT("PILOTE"), TEXT("PILOT")));
@@ -618,7 +618,7 @@ void AWindSimHUD::DrawInteractiveMenu(AWindSimFlightPawn* FlightPawn)
     }
     else
     {
-        DrawText(bForm ? WsTr(TEXT("VOTRE AVIS SUR CE VOL"), TEXT("YOUR OPINION OF THIS FLIGHT")) : bAero ? WsTr(TEXT("CONDITIONS AEROLOGIQUES & METEO — WINDSIM"), TEXT("AIR & WEATHER")) : WsTr(TEXT("MENU DE VOL — WINDSIM"), TEXT("FLIGHT MENU")),
+        DrawText(bForm ? WsTr(TEXT("VOTRE AVIS SUR CE VOL"), TEXT("YOUR OPINION OF THIS FLIGHT")) : bAero ? WsTr(TEXT("CONDITIONS AEROLOGIQUES & METEO"), TEXT("AIR & WEATHER")) : WsTr(TEXT("MENU DE VOL"), TEXT("FLIGHT MENU")),
                  FLinearColor(0.32f, 0.88f, 1.0f, 1.0f), MenuBoxX + 20.0f, MenuBoxY + 14.0f, Font, 1.15f);
     }
     if (!RouteText.IsEmpty())

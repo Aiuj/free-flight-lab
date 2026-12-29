@@ -43,6 +43,7 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 | P4-B10 | Air checked on the relief of every site; guidance shown apart from the air, with named goals (owner request) | A→O | review | Claude, 2026-12-29 | Branch `p4/B10-air-audit-and-guidance`. [ADR-0033](../../decisions/0033-wakes-of-mountains-and-guidance-apart-from-the-air.md). All values *estimates*. Slope lift: see P4-B11. Human step 28 |
 | P4-B11 | Slope lift, easy or realistic, as a setting (owner request) | A→O | review | Claude, 2026-12-29 | Branch `p4/B11-slope-lift-setting`, on top of B10. [ADR-0034](../../decisions/0034-easy-or-realistic-slope-lift.md). Easy by default and unchanged; realistic fitted on WindNinja. *Estimates*. Human step 28 |
 | P4-B12 | The program is `FreeFlightLab.exe` (owner request) | A→O | review | Claude, 2026-12-29 | Branch `p4/B12-program-name`, on top of B11. [ADR-0035](../../decisions/0035-name-of-the-program.md). The Unreal project and its folder keep their name, so players keep their settings. Human step 29 |
+| P4-B13 | No internal name left in the texts of the game (owner request) | A→O | review | Claude, 2026-12-29 | Branch `p4/B13-last-old-names`. Four titles; `tests/test_game_name.py` keeps them out |
 
 ## Next step
 

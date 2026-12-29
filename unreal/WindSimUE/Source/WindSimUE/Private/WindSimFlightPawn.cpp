@@ -1095,7 +1095,7 @@ void AWindSimFlightPawn::HandleVrMenuCanvasUpdate(UCanvas* Canvas, int32 Width, 
     }
     else
     {
-        DrawStr(bMenuAerologyPage ? WsTr(TEXT("CONDITIONS AEROLOGIQUES & METEO (VR)"), TEXT("AIR & WEATHER (VR)")) : WsTr(TEXT("MENU DE VOL — WINDSIM VR (PAUSE)"), TEXT("FLIGHT MENU (PAUSED)")),
+        DrawStr(bMenuAerologyPage ? WsTr(TEXT("CONDITIONS AEROLOGIQUES & METEO (VR)"), TEXT("AIR & WEATHER (VR)")) : WsTr(TEXT("MENU DE VOL (PAUSE)"), TEXT("FLIGHT MENU (PAUSED)")),
                 28.0f, 18.0f, W - 56.0f, 46.0f, Cyan);
     }
     const int32 ItemCount = GetCurrentMenuItemCount();
