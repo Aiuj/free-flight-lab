@@ -267,6 +267,13 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 - `scripts/ci.ps1`: **passed** in full on the first run, 161 Python tests. Unreal automation: 60 of 60. The package of the owner in `build\packages` was replaced, with its `Saved` folder kept.
 - `package -Standalone`, then `installer -Version 0.1.0-alpha` at the owner's request: build `1577342`, 1.93 GB, SHA-256 `33884b35…f560ef`. A variant with its own `AppId` was run over a copy of the installed game: the old program is gone, `Saved` is identical, the shortcuts and the game start. The Link entry was checked in a stand-in folder: the old one is replaced, and removed on uninstall. It is not written when its paths go past 260 characters, which the default folder does not reach. Not checked: the headset, the real Meta Horizon Link. At the owner's request, the installer and the player guide of the release `v0.1.0-alpha` were replaced by these on 2026-12-29, before the merge of B10 to B12.
 
+## Checks for P4-B13 (2026-12-29, Ryzen 9 9950X, RTX 5080)
+
+- `scripts/ci.ps1`: **passed** in full. Unreal automation: 60 of 60.
+- Installer 0.1.0-alpha from `f61b52d`, SHA-256 `a57775d0…bb15cd97`. It replaces the one of `1577342` on the release at the owner's request.
+- Seen offscreen: the vario and the air page without the internal name. Not seen: the title of the flight menu, on the screen and in the headset.
+- Four pictures of the website were taken again. They go online with the next push of `gh-pages`.
+
 ## Human Steps Pending (Owner)
 
 1. Fly the [checklist](../../setup/flight-handling.md#checklist-for-planfait-and-the-lake-owner) on the desktop, then in the headset (P4-A7).
