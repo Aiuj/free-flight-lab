@@ -33,7 +33,8 @@ The game comes as an installer, `FreeFlightLab-<version>-win64-setup.exe`.
 
 1. Run it. It asks for no administrator rights, and installs for your Windows account only, in `%LOCALAPPDATA%\Programs\FreeFlightLab`. Keep a folder where you can write.
 2. Windows may say that it protected your PC, because the installer is not signed. If you got it from the releases page, choose **More info**, then **Run anyway**.
-3. Start the game from the Start menu: **Free Flight Lab**, or **Free Flight Lab (VR headset)** for VR.
+3. Choose how you want to play. **On the PC screen**: the shortcuts start the game on the screen, and a second one, **Free Flight Lab (VR headset)**, starts it in VR. **In a VR headset**: the shortcuts start it in VR, a second one, **Free Flight Lab (screen)**, starts it on the screen, and the game is added to the library of Meta Horizon Link. Run the installer again to change.
+4. Start the game from the Start menu: **Free Flight Lab**.
 
 To remove it, open **Settings → Apps** in Windows. Your settings and flights stay in `%LOCALAPPDATA%\Programs\FreeFlightLab\WindSimUE\Saved`: delete that folder if you do not want them. To update, run the newer installer over the old one.
 
@@ -50,7 +51,7 @@ It always opens on the screen this way, even with a headset plugged in.
 1. Install **Meta Horizon Link** on the PC and connect the Quest 3. A USB 3 Link cable is the most stable. Air Link works over Wi-Fi, best with the PC on Ethernet.
 2. In the Link app, under **Settings → General**, make Meta Horizon Link the active **OpenXR Runtime**.
 3. Start Link in the headset, so that you see the Link home.
-4. On the PC, double-click **LANCER-EN-VR.bat**. It starts the game with the option `-vr`.
+4. If you chose VR at install, quit Link on the PC and open it again after the install, then start **Free Flight Lab** from the Link library or from the Start menu. Otherwise double-click **Free Flight Lab (VR headset)** or **LANCER-EN-VR.bat**. All start the game with the option `-vr`.
 5. Put the headset on, sit down, and press **Y** on the left controller to recentre the view.
 
 If your folder has no `LANCER-EN-VR.bat`, make a shortcut to `WindSimUE.exe` and add ` -vr` at the end of its *Target*.

@@ -15,10 +15,12 @@ import re
 import subprocess
 from pathlib import Path
 
+from tools.link_card import build as link_card
 from tools.release import stage
 
 SCRIPT = Path(__file__).resolve().parent / "installer.iss"
 VERSION = "0.1.0-alpha"
+CARD = "link-card"  # Images of the entry in the Meta Horizon Link library
 VERSION_PATTERN = re.compile(r"(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.]+)?")
 
 
@@ -68,6 +70,7 @@ def command(compiler: Path, package: Path, output: Path, version: str) -> list[s
         str(compiler),
         "/Qp",
         f"/DPackageDir={package}",
+        f"/DCardDir={output / CARD}",
         f"/DOutputDir={output}",
         f"/DAppVersion={version}",
         f"/DNumericVersion={numeric_version(version)}",
@@ -85,6 +88,7 @@ def main() -> None:
     numeric_version(args.version)
     index = check(package)
     output.mkdir(parents=True, exist_ok=True)
+    link_card.build(output / CARD)
     subprocess.run(command(find_compiler(), package, output, args.version), check=True)
     setup = output / f"FreeFlightLab-{args.version}-win64-setup.exe"
     print(f"Installer of build {index['build']}: {setup}")

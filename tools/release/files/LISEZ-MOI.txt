@@ -19,8 +19,14 @@ thermiques portent une voile. NE VOUS Y FIEZ JAMAIS POUR VOLER SUR UN VRAI SITE.
 
 INSTALLER
 
-Lancez le programme d'installation (FreeFlightLab-...-setup.exe), puis lancez le jeu depuis le menu Démarrer, "Free Flight Lab", ou
-"Free Flight Lab (casque VR)" pour le casque.
+Lancez le programme d'installation (FreeFlightLab-...-setup.exe). Il demande
+comment vous voulez jouer :
+- Sur l'écran du PC : "Free Flight Lab" lance le jeu sur l'écran, et
+  "Free Flight Lab (casque VR)" le lance en casque.
+- En casque VR : "Free Flight Lab" lance le jeu en casque, "Free Flight Lab
+  (écran)" le lance sur l'écran, et le jeu est ajouté à la bibliothèque de Meta
+  Horizon Link.
+Relancez l'installateur pour changer. Puis lancez le jeu depuis le menu Démarrer.
 
 Rien d'autre à installer. Il faut Windows 10 ou 11 en 64 bits et une carte
 graphique DirectX 12. Le jeu vise une RTX 4070, mais il n'a été mesuré que sur
@@ -47,7 +53,9 @@ JOUER EN CASQUE (Meta Quest 3)
 2. Dans Link, Paramètres, Général : choisissez Meta Horizon Link comme moteur
    d'exécution OpenXR.
 3. Ouvrez Link dans le casque.
-4. Sur le PC, double-cliquez sur LANCER-EN-VR.bat.
+4. Si vous avez choisi le casque à l'installation, quittez Link sur le PC et
+   rouvrez-le, puis lancez "Free Flight Lab" depuis sa bibliothèque. Sinon,
+   double-cliquez sur LANCER-EN-VR.bat.
 5. Asseyez-vous, mettez le casque et appuyez sur Y pour recentrer la vue.
 
 Dans les menus, visez avec la manette droite et appuyez sur la gâchette.

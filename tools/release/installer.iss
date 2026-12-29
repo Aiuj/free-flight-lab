@@ -1,5 +1,5 @@
 ; Windows installer of Free Flight Lab (P4-B6). Compiled by tools/release/installer.py, which
-; checks the package first and passes the four values below.
+; checks the package first and passes the four values below and the images of the Link card.
 #ifndef PackageDir
   #error Compile with scripts/unreal.ps1 installer
 #endif
@@ -36,6 +36,22 @@ Name: "fr"; MessagesFile: "compiler:Languages\French.isl"; InfoBeforeFile: "file
 [CustomMessages]
 en.PlayVR=Free Flight Lab (VR headset)
 fr.PlayVR=Free Flight Lab (casque VR)
+en.PlayScreen=Free Flight Lab (screen)
+fr.PlayScreen=Free Flight Lab (écran)
+en.ModeTitle=How do you want to play?
+fr.ModeTitle=Comment voulez-vous jouer ?
+en.ModeText=The game is the same. This choice sets what its shortcuts start.
+fr.ModeText=Le jeu est le même. Ce choix règle ce que lancent ses raccourcis.
+en.ModeHelp=Run this installer again to change.
+fr.ModeHelp=Relancez cet installateur pour changer.
+en.ModeScreen=On the PC screen, with a keyboard or a gamepad
+fr.ModeScreen=Sur l'écran du PC, au clavier ou à la manette
+en.ModeVR=In a VR headset (Meta Quest), and add the game to the Meta Horizon Link library
+fr.ModeVR=En casque VR (Meta Quest), et ajouter le jeu à la bibliothèque Meta Horizon Link
+en.LinkDone=Free Flight Lab was added to the Meta Horizon Link library. Quit Meta Horizon Link and open it again to see it.
+fr.LinkDone=Free Flight Lab a été ajouté à la bibliothèque Meta Horizon Link. Quittez Meta Horizon Link puis rouvrez-le pour l'y voir.
+en.LinkFailed=Free Flight Lab could not be added to the Meta Horizon Link library. Install Meta Horizon Link, then run this installer again. The VR shortcut works without it.
+fr.LinkFailed=Free Flight Lab n'a pas pu être ajouté à la bibliothèque Meta Horizon Link. Installez Meta Horizon Link, puis relancez cet installateur. Le raccourci VR fonctionne sans cela.
 en.ReadMe=Read me (French)
 fr.ReadMe=Lisez-moi
 en.Credits=Credits and licences
@@ -50,23 +66,96 @@ Type: filesandordirs; Name: "{app}\WindSimUE\Content\Paks"; Check: IsUpdate
 Type: filesandordirs; Name: "{app}\scenarios"; Check: IsUpdate
 Type: filesandordirs; Name: "{app}\equipment"; Check: IsUpdate
 Type: filesandordirs; Name: "{app}\sites"; Check: IsUpdate
+; The other mode may have left its shortcut.
+Type: files; Name: "{group}\{cm:PlayVR}.lnk"
+Type: files; Name: "{group}\{cm:PlayScreen}.lnk"
 
 [Files]
 ; Saved holds the settings, traces and feedback of whoever ran the package: never shipped.
 Source: "{#PackageDir}\*"; DestDir: "{app}"; Excludes: "\Saved,\Engine\Saved,\WindSimUE\Saved"; Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "{#CardDir}\*"; DestDir: "{app}\meta-link"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\Free Flight Lab"; Filename: "{app}\WindSimUE.exe"
-Name: "{group}\{cm:PlayVR}"; Filename: "{app}\WindSimUE.exe"; Parameters: "-vr"
+Name: "{group}\Free Flight Lab"; Filename: "{app}\WindSimUE.exe"; Parameters: "{code:GameParameters}"
+Name: "{group}\{cm:PlayVR}"; Filename: "{app}\WindSimUE.exe"; Parameters: "-vr"; Check: not IsVR
+Name: "{group}\{cm:PlayScreen}"; Filename: "{app}\WindSimUE.exe"; Check: IsVR
 Name: "{group}\{cm:ReadMe}"; Filename: "{app}\LISEZ-MOI.txt"
 Name: "{group}\{cm:Credits}"; Filename: "{app}\ATTRIBUTIONS.txt"
 Name: "{group}\{cm:UninstallProgram,Free Flight Lab}"; Filename: "{uninstallexe}"
-Name: "{userdesktop}\Free Flight Lab"; Filename: "{app}\WindSimUE.exe"; Tasks: desktopicon
+Name: "{userdesktop}\Free Flight Lab"; Filename: "{app}\WindSimUE.exe"; Parameters: "{code:GameParameters}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\WindSimUE.exe"; Description: "{cm:LaunchProgram,Free Flight Lab}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\WindSimUE.exe"; Parameters: "{code:GameParameters}"; Description: "{cm:LaunchProgram,Free Flight Lab}"; Flags: nowait postinstall skipifsilent
+
+#include "meta_link.iss"
 
 [Code]
+var
+  ModePage: TInputOptionWizardPage;
+
+function IsVR: Boolean;
+begin
+  Result := ModePage.SelectedValueIndex = 1;
+end;
+
+function GameParameters(Param: String): String;
+begin
+  if IsVR then
+    Result := '-vr'
+  else
+    Result := '';
+end;
+
+procedure InitializeWizard;
+var
+  Mode: String;
+begin
+  ModePage := CreateInputOptionPage(wpSelectDir, CustomMessage('ModeTitle'),
+    CustomMessage('ModeText'), CustomMessage('ModeHelp'), True, False);
+  ModePage.Add(CustomMessage('ModeScreen'));
+  ModePage.Add(CustomMessage('ModeVR'));
+  { /MODE=vr or /MODE=screen for a silent install, else the choice of the last install. }
+  Mode := ExpandConstant('{param:MODE|}');
+  if Mode = '' then
+    Mode := GetPreviousData('Mode', 'screen');
+  if CompareText(Mode, 'vr') = 0 then
+    ModePage.SelectedValueIndex := 1
+  else
+    ModePage.SelectedValueIndex := 0;
+end;
+
+procedure RegisterPreviousData(PreviousDataKey: Integer);
+begin
+  if IsVR then
+    SetPreviousData(PreviousDataKey, 'Mode', 'vr')
+  else
+    SetPreviousData(PreviousDataKey, 'Mode', 'screen');
+end;
+
+{ The program that Link watches is the game itself, not the small launcher above it. }
+function GameProgram: String;
+begin
+  Result := ExpandConstant('{app}\WindSimUE\Binaries\Win64\WindSimUE.exe');
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep <> ssPostInstall then
+    exit;
+  if not IsVR then
+    UnregisterMetaLink(MetaCoreData, GameProgram)
+  else if RegisterMetaLink(MetaCoreData, GameProgram, ExpandConstant('{app}\meta-link')) then
+    SuppressibleMsgBox(CustomMessage('LinkDone'), mbInformation, MB_OK, IDOK)
+  else
+    SuppressibleMsgBox(CustomMessage('LinkFailed'), mbError, MB_OK, IDOK);
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usUninstall then
+    UnregisterMetaLink(MetaCoreData, GameProgram);
+end;
+
 function IsUpdate: Boolean;
 begin
   { package.json marks a folder that already holds the game. }

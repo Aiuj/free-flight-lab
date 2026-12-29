@@ -29,8 +29,8 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'env.ps1')
 
 $exe = Join-Path $env:WINDSIM_ROOT 'build\packages\Windows\WindSimUE\Binaries\Win64\WindSimUE.exe'
-# Link names an entry after the path of the program: C:\Dev\a\b.exe becomes C_Dev_a_b
-$name = ([IO.Path]::ChangeExtension($exe, $null).TrimEnd('.')) -replace ':\\', '_' -replace '[\\ ]', '_'
+# Link names an entry after the path of the program: C:\Dev\a b\c.exe becomes C_Dev_ab_c
+$name = ([IO.Path]::ChangeExtension($exe, $null).TrimEnd('.')) -replace ':\\', '_' -replace '\\', '_' -replace ' ', ''
 $manifests = Join-Path $CoreData 'Manifests'
 $appManifest = Join-Path $manifests "$name.json"
 $cardManifest = Join-Path $manifests "${name}_assets.json"
