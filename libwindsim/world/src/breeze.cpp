@@ -249,8 +249,12 @@ Vec3 BreezeWind::breeze(Vec3 p) const {
         return {};
     }
     const double agl = std::max(0.0, p.z - ground.height_m);
+    const double steep = std::hypot(m.slope.x, m.slope.y);
+    const double slope_exposure = smooth(0.04, 0.20, steep);
     const double near_ground = surface_wind_factor(agl);
-    const double lift_ramp = 0.3 + 0.7 * smooth(0.0, 30.0, agl);
+    const double flat_lift_ramp = 0.3 + 0.7 * smooth(0.0, 30.0, agl);
+    const double slope_lift_ramp = 0.70 + 0.30 * smooth(0.0, 6.0, agl);
+    const double lift_ramp = flat_lift_ramp + (slope_lift_ramp - flat_lift_ramp) * slope_exposure;
     Vec3 out{};
 
     // 1. Lake and valley breeze: a layer above the water that stops at the relief.
@@ -264,23 +268,25 @@ Vec3 BreezeWind::breeze(Vec3 p) const {
         const double full = std::hypot(east, north);
         const double rise =
             clamp(east * m.slope.x + north * m.slope.y, -0.35 * full, kMaxLiftSlope * full);
-        out.x += east * near_ground;
-        out.y += north * near_ground;
+        const double horiz_factor = 1.0 - (1.0 - near_ground) * (1.0 - 0.8 * slope_exposure);
+        out.x += east * horiz_factor;
+        out.y += north * horiz_factor;
         out.z += rise * std::exp(-agl / kLiftDecayM) * lift_ramp;
     }
 
     // 2. Slope wind: up where the sun heats the ground, down at night.
-    const double steep = std::hypot(m.slope.x, m.slope.y);
     if (steep > 1.0e-6) {
         const double norm = std::sqrt(1.0 + steep * steep);
         const double lit = (sun_.z * 1.0 - sun_.x * m.slope.x - sun_.y * m.slope.y) / norm;
         const double heat = (1.0 - night_) * clamp(lit / 0.8, 0.0, 1.0);
-        const auto shape = [&](double depth) {
-            return near_ground * std::exp(-(agl / depth) * (agl / depth));
+        // Sunny anabatic flow hugs the slope closely; flat-ground gradient does not kill it.
+        const double anabatic_ground = 0.55 + 0.45 * smooth(0.0, 10.0, agl);
+        const auto shape = [&](double depth, double ground_fac) {
+            return ground_fac * std::exp(-(agl / depth) * (agl / depth));
         };
-        const double along =
-            slope_speed_ms_ * smooth(0.08, 0.35, steep) *
-            (heat * shape(kSlopeLayerM) - kNightShare * night_ * shape(kNightLayerM));
+        const double along = slope_speed_ms_ * smooth(0.08, 0.35, steep) *
+                             (heat * shape(kSlopeLayerM, anabatic_ground) -
+                              kNightShare * night_ * shape(kNightLayerM, near_ground));
         // Along the ground: the horizontal part and the rise share the speed.
         out.x += along * m.slope.x / (steep * norm);
         out.y += along * m.slope.y / (steep * norm);

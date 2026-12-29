@@ -44,6 +44,7 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 | P4-B11 | Slope lift, easy or realistic, as a setting (owner request) | A→O | review | Claude, 2026-12-29 | Branch `p4/B11-slope-lift-setting`, on top of B10. [ADR-0034](../../decisions/0034-easy-or-realistic-slope-lift.md). Easy by default and unchanged; realistic fitted on WindNinja. *Estimates*. Human step 28 |
 | P4-B12 | The program is `FreeFlightLab.exe` (owner request) | A→O | review | Claude, 2026-12-29 | Branch `p4/B12-program-name`, on top of B11. [ADR-0035](../../decisions/0035-name-of-the-program.md). The Unreal project and its folder keep their name, so players keep their settings. Human step 29 |
 | P4-B13 | No internal name left in the texts of the game (owner request) | A→O | review | Claude, 2026-12-29 | Branch `p4/B13-last-old-names`. Four titles; `tests/test_game_name.py` keeps them out |
+| P4-B14 | Stronger ridge/crest lift near relief, flat-ground vertical gradient, and mini-thermal bubbles (owner request) | A→O | review | Antigravity, 2026-12-29 | Branch `p4/B14-ridge-lift-and-bubbles`. Amends [ADR-0034](../../decisions/0034-easy-or-realistic-slope-lift.md). All values *estimates*. Human step 30 |
 
 ## Next step
 
@@ -274,6 +275,16 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 - Seen offscreen: the vario and the air page without the internal name. Not seen: the title of the flight menu, on the screen and in the headset.
 - Four pictures of the website were taken again. Merged into `main`, pushed and published on 2026-12-29 at the owner's request, before review by another agent.
 
+## Checks for P4-B14 (2026-12-29, Ryzen 9 9950X, RTX 5080)
+
+- `libwindsim/world/src/wind.cpp` and `breeze.cpp`: vertical surface-layer damping now applies to flat/gentle ground while steep windward slopes keep dynamic lift down to ~6 m AGL; convex upper ridges and cliff lips get a near-relief compression boost; procedural deterministic mini-thermal bubbles detach from sun-warmed terrain (stronger on slopes/crests, above the flat-ground landing layer, fading above ~520 m AGL, gentler in calm learning air). All values *estimates*.
+- `windsim.world`: new `test_p4_ridge_crest_and_mini_thermals` passed.
+- `windsim.p4.site_air`: passed on all four sites (60 m AGL, 6 m/s: La Romanière 1.23 vs 1.03 WindNinja; Annecy 2.12 vs 1.75 WindNinja).
+- Autopilot in realistic lift, by hand: 18 of 20 routes finished (Moustiers level-1 now finishes with 0 climbs).
+- `scripts/ci.ps1`: dependency rule, ruff, clang-format, 162 Python tests, `win-release` (21/21), `win-dev` (22/22), `win-release-core` (8/8), and `win-debug` (22/22 after the known LNK1235 incremental-link flake on the first build) all passed.
+- Unreal automation: 60 of 60 passed (rebuilt against updated `libwindsim`).
+- Not checked by an agent: headset, soaring feel along ridges/barres, mini-thermal feel, packaged build. Unreal slot released.
+
 ## Human Steps Pending (Owner)
 
 1. Fly the [checklist](../../setup/flight-handling.md#checklist-for-planfait-and-the-lake-owner) on the desktop, then in the headset (P4-A7).
@@ -306,6 +317,7 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 27. In the headset, open the flight menu (right B) in flight: is it in front of your eyes? Check also on the ground, and on the main menu that it does not hide the relief map (P4-B9). The installed game does not have this fix until it is packaged again.
 28. Go through the [checklist for the air and the guidance](../../setup/flight-handling.md#checklist-for-the-air-of-every-site-and-the-guidance-owner), on the desktop and in the headset (P4-B10). For the slope lift, fly *Facile* then *Realiste* on the air page (P4-B11), and say which one should be the default.
 29. After the next installer is built, install it over the installed game (P4-B12). Are your settings still there, does the shortcut start `FreeFlightLab.exe`, and is there only one entry in Meta Horizon Link? For the development package, run `./scripts/link-card.ps1` again and restart Link.
+30. Fly in *Realiste* slope-lift mode close to the ridges/barres (e.g., Barres Rouges, Planfait/Mont Veyrier, Montdenier/Les Vernis) on the desktop and in the headset (P4-B14). Check that hugging the upper relief holds lift without the flat-ground gradient pulling you down, that landing flares on flat fields stay clean, and that small convective bubbles help you stay aloft on lively days.
 
 ## Follow-ups
 

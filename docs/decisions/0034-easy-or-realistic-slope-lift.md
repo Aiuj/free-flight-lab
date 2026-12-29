@@ -40,6 +40,10 @@ In realistic lift, the autopilot finishes 17 of the 20 routes in the Stable mode
 
 - Realistic lift is weaker near the slope and reaches higher than the easy one.
 - Above about 250 m, WindNinja still gives more lift than both, up to 400 m. A stronger value there has no other evidence.
+- **P4-B14 adjustment (2026-12-29, *estimates*)**:
+  - The 30 m AGL vertical lift damping (`surface_layer`) now applies to flat/gentle ground; steep windward slopes keep dynamic lift down to ~6 m AGL (and similarly for lake/slope breezes in `breeze.cpp`).
+  - Upper ridges and cliff lips (convex relief) get a near-relief compression boost (+45 % crest prominence decaying over 70 m, +16 % steep face decaying over 40 m) and un-diluted approach slope close to the lip. At 60 m AGL in 6 m/s wind, `site_air` measures 1.23 m/s at La Romanière (vs 1.03 WindNinja) and 2.12 m/s at Annecy (vs 1.75 WindNinja); autopilot finishes 18 of 20 routes in realistic mode.
+  - Procedural deterministic mini-thermal bubbles (36–56 m radius, +0.55 to +1.20 m/s core, fading above ~520 m AGL) detach from sun-warmed terrain when convection is active, stronger on slopes/crests and starting above the flat-ground landing layer (15–50 m AGL on flat ground, 0–18 m AGL on steep slopes).
 - All values are *estimates*. WindNinja is a model too, and no flight has confirmed them.
 
 ## Reproduce

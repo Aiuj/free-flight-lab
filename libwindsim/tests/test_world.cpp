@@ -559,6 +559,106 @@ void test_p3_gusts_shifts_and_surface_layer() {
     check(rejected, "Soaring field rejects a zero gust cycle");
 }
 
+void test_p4_ridge_crest_and_mini_thermals() {
+    using namespace windsim;
+
+    // 1. Steep windward slope keeps dynamic lift close to the relief (gradient is for flat ground)
+    class RampTerrain final : public TerrainProvider {
+    public:
+        TerrainSample sample(Vec2 xy) const override {
+            return TerrainSample{200.0 + 0.35 * xy.y, {0.0, 0.0, 1.0}, true};
+        }
+    };
+    class CrestTerrain final : public TerrainProvider {
+    public:
+        TerrainSample sample(Vec2 xy) const override {
+            // Rises at 35 % up to y = 0, then flattens into a plateau.
+            const double h = xy.y <= 0.0 ? 200.0 + 0.35 * xy.y : 200.0;
+            return TerrainSample{h, {0.0, 0.0, 1.0}, true};
+        }
+    };
+    RampTerrain ramp;
+    CrestTerrain crest;
+
+    SyntheticSoaringParams rp;
+    rp.from_deg = 180.0;  // Blows North (+y) up the slope
+    rp.speed_ms = 5.0;
+    rp.surface_layer_enabled = true;
+    apply_realistic_slope_lift(rp);
+
+    const SyntheticSoaringWind on_ramp(rp, &ramp);
+    const SyntheticSoaringWind on_crest(rp, &crest);
+
+    const double w_ramp_8m = on_ramp.sample({0.0, 0.0, 208.0}, 0.0).z;
+    const double w_ramp_35m = on_ramp.sample({0.0, 0.0, 235.0}, 0.0).z;
+    check(w_ramp_8m > w_ramp_35m,
+          "On a steep windward slope, lift at 8 m AGL is not crushed by the flat-ground gradient");
+
+    // Near the upper crest, compression gives stronger lift than on an endless uniform ramp.
+    const double w_crest_15m = on_crest.sample({0.0, -5.0, 215.0}, 0.0).z;
+    const double w_ramp_15m = on_ramp.sample({0.0, -5.0, 215.0}, 0.0).z;
+    check(w_crest_15m > w_ramp_15m * 1.15,
+          "Upper ridge crest gives extra dynamic lift near the relief");
+
+    // 2. Mini-thermal bubbles: absent when convection is off, present and smooth when on,
+    // stronger on slopes than over flat ground, and fading above ~520 m AGL.
+    FlatTerrain flat(200.0);
+    SyntheticSoaringParams mp;
+    mp.from_deg = 180.0;
+    mp.speed_ms = 2.0;
+    mp.surface_layer_enabled = true;
+    mp.diurnal_scaling_enabled = true;
+    mp.time_of_day_hours = 14.0;
+    mp.airmass_instability = 0.6;
+    mp.gusts_enabled = true;
+    mp.thermal_mean_ms = 0.0;
+    // Place the primary thermal far away so we isolate mini-thermal bubbles around x = 2000.
+    mp.thermal_center_enu_m = {-5000.0, -5000.0, 0.0};
+    const SyntheticSoaringWind flat_bubbles(mp, &flat);
+    const SyntheticSoaringWind slope_bubbles(mp, &ramp);
+
+    // Pure mechanical wind (no instability) has no bubbles on flat ground.
+    SyntheticSoaringParams no_conv = mp;
+    no_conv.airmass_instability = 0.0;
+    const SyntheticSoaringWind dry_flat(no_conv, &flat);
+    const SyntheticSoaringWind dry_ramp(no_conv, &ramp);
+
+    double max_flat_bubble = 0.0;
+    double max_slope_bubble = 0.0;
+    double max_high_bubble = 0.0;
+    for (int ix = 0; ix < 16; ++ix) {
+        for (int iy = 0; iy < 16; ++iy) {
+            const double x = 2000.0 + 30.0 * static_cast<double>(ix);
+            const double y = 2000.0 + 30.0 * static_cast<double>(iy);
+            const double wf = flat_bubbles.sample({x, y, 300.0}, 40.0).z;
+            const double df = dry_flat.sample({x, y, 300.0}, 40.0).z;
+            check(near(df, 0.0, 1e-9), "No mini-thermal bubbles when convection is off");
+            max_flat_bubble = std::max(max_flat_bubble, wf);
+
+            const double z_slope = ramp.sample({x, y}).height_m + 100.0;
+            const double ws = slope_bubbles.sample({x, y, z_slope}, 40.0).z -
+                              dry_ramp.sample({x, y, z_slope}, 40.0).z;
+            max_slope_bubble = std::max(max_slope_bubble, ws);
+
+            max_high_bubble = std::max(max_high_bubble, flat_bubbles.sample({x, y, 750.0}, 40.0).z);
+        }
+    }
+    double max_jump = 0.0;
+    double prev_w = flat_bubbles.sample({2000.0, 2000.0, 300.0}, 40.0).z;
+    for (int i = 1; i < 200; ++i) {
+        const double step_w =
+            flat_bubbles.sample({2000.0 + 2.0 * static_cast<double>(i), 2000.0, 300.0}, 40.0).z;
+        max_jump = std::max(max_jump, std::abs(step_w - prev_w));
+        prev_w = step_w;
+    }
+    check(max_flat_bubble > 0.15 && max_flat_bubble < 1.2,
+          "Mini-thermal bubbles create gentle rising puffs over sun-warmed ground");
+    check(max_slope_bubble > max_flat_bubble * 1.25,
+          "Mini-thermal bubbles are stronger over exposed slopes than flat ground");
+    check(near(max_high_bubble, 0.0, 1e-9), "Mini-thermal bubbles fade out above ~520 m AGL");
+    check(max_jump < 0.15, "Mini-thermal bubble field is smooth in space");
+}
+
 }  // namespace
 
 int main() {
@@ -570,6 +670,7 @@ int main() {
     test_gridded_wind();
     test_aerology_turbulence_rotors_and_tilted_thermals();
     test_p3_gusts_shifts_and_surface_layer();
+    test_p4_ridge_crest_and_mini_thermals();
     if (g_failures > 0) {
         std::cerr << g_failures << " test(s) failed.\n";
         return 1;

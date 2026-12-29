@@ -120,6 +120,92 @@ constexpr double kLightAirRotorWindMs = 4.0;
 constexpr double kExposedThinning = 0.92;
 constexpr double kRollWavelengthM = 75.0;
 
+// Deterministic 64-bit hash (SplitMix64) for procedural mini-thermal bubbles.
+std::uint64_t splitmix64(std::uint64_t x) noexcept {
+    x += 0x9E3779B97F4A7C15ULL;
+    x = (x ^ (x >> 30U)) * 0xBF58476D1CE4E5B9ULL;
+    x = (x ^ (x >> 27U)) * 0x94D049BB133111EBULL;
+    return x ^ (x >> 31U);
+}
+
+double hash_unit(std::int64_t ix, std::int64_t iy, std::int64_t slot, std::uint64_t salt) noexcept {
+    std::uint64_t h = splitmix64(static_cast<std::uint64_t>(ix) ^ (salt * 0x9E3779B97F4A7C15ULL));
+    h = splitmix64(h ^ static_cast<std::uint64_t>(iy));
+    h = splitmix64(h ^ static_cast<std::uint64_t>(slot));
+    return static_cast<double>(h >> 11U) * (1.0 / 9007199254740992.0);
+}
+
+// Small short-lived convective bubbles ("mini thermiques", estimate): detached from sun-warmed
+// ground, drifting with the wind, stronger over exposed slopes and crests, fading by ~500 m AGL.
+double mini_thermal_bubbles(Vec3 p, double agl_m, double t, Vec3 downwind, double speed_ms,
+                            double exposure, double crest_prominence,
+                            double convective_scale) noexcept {
+    constexpr double kBubbleCellM = 175.0;
+    constexpr double kBubbleSlotS = 130.0;
+    constexpr double kBubbleRiseMs = 1.4;
+    constexpr double kBubbleTopStartM = 260.0;
+    constexpr double kBubbleTopEndM = 520.0;
+
+    if (convective_scale <= 0.01 || agl_m <= 0.0 || agl_m >= kBubbleTopEndM) {
+        return 0.0;
+    }
+    // Over flat ground bubbles organize above the landing surface layer (15..50 m AGL);
+    // on steep exposed slopes they detach close to the relief (0..18 m AGL).
+    const double z_low_flat = smoothstep(15.0, 50.0, agl_m);
+    const double z_low_slope = smoothstep(0.0, 18.0, agl_m);
+    const double z_low = z_low_flat + (z_low_slope - z_low_flat) * exposure;
+    const double z_high = 1.0 - smoothstep(kBubbleTopStartM, kBubbleTopEndM, agl_m);
+    const double z_env = z_low * z_high;
+    if (z_env <= 1e-6) {
+        return 0.0;
+    }
+
+    const double lean = clamp(0.45 * speed_ms / kBubbleRiseMs, 0.0, 0.85);
+    const double ox = p.x - lean * agl_m * downwind.x;
+    const double oy = p.y - lean * agl_m * downwind.y;
+    const double t_ground = t - agl_m / kBubbleRiseMs;
+
+    const auto base_ix = static_cast<std::int64_t>(std::floor(ox / kBubbleCellM - 0.5));
+    const auto base_iy = static_cast<std::int64_t>(std::floor(oy / kBubbleCellM - 0.5));
+    double sum = 0.0;
+    for (std::int64_t di = 0; di <= 1; ++di) {
+        for (std::int64_t dj = 0; dj <= 1; ++dj) {
+            const std::int64_t ix = base_ix + di;
+            const std::int64_t iy = base_iy + dj;
+            const double phase_s = hash_unit(ix, iy, 0, 1U) * kBubbleSlotS;
+            const double local_t = t_ground + phase_s;
+            const auto slot = static_cast<std::int64_t>(std::floor(local_t / kBubbleSlotS));
+            const double frac = (local_t - static_cast<double>(slot) * kBubbleSlotS) / kBubbleSlotS;
+
+            const double life = 0.55 + 0.27 * hash_unit(ix, iy, slot, 2U);
+            const double start = (1.0 - life) * hash_unit(ix, iy, slot, 3U);
+            const double u = (frac - start) / life;
+            if (u <= 0.0 || u >= 1.0) {
+                continue;
+            }
+            const double time_env = smoothstep(0.0, 0.22, u) * (1.0 - smoothstep(0.70, 1.0, u));
+
+            // Center in [0.25, 0.75] of the cell so cutoff at 2.3 * R (<= 129 m) stays inside 2x2.
+            const double cx =
+                (static_cast<double>(ix) + 0.25 + 0.50 * hash_unit(ix, iy, slot, 4U)) *
+                kBubbleCellM;
+            const double cy =
+                (static_cast<double>(iy) + 0.25 + 0.50 * hash_unit(ix, iy, slot, 5U)) *
+                kBubbleCellM;
+            const double radius_m = 36.0 + 20.0 * hash_unit(ix, iy, slot, 6U);
+            const double r_norm = std::hypot(ox - cx, oy - cy) / radius_m;
+            if (r_norm >= 2.3) {
+                continue;
+            }
+            const double cutoff = 1.0 - smoothstep(1.7, 2.3, r_norm);
+            const double core_ms = 0.55 + 0.65 * hash_unit(ix, iy, slot, 7U);
+            sum += core_ms * time_env * std::exp(-r_norm * r_norm) * cutoff;
+        }
+    }
+    const double relief_affinity = 0.55 + 0.45 * exposure + 0.25 * crest_prominence;
+    return sum * z_env * convective_scale * relief_affinity;
+}
+
 }  // namespace
 
 double surface_wind_factor(double agl_m) noexcept {
@@ -805,8 +891,11 @@ SyntheticSoaringWind::EvaluatedField SyntheticSoaringWind::evaluate(Vec3 p, SimT
     // Sample the approach slope over a long baseline rather than injecting
     // metre-scale DEM steps into the wing panel velocities.
     double ridge = 0.0;
-    double exposure = 0.0;  // 1 on a slope facing the wind, where the gradient is thin
+    double exposure = 0.0;          // 1 on a slope facing the wind, where the gradient is thin
+    double crest_prominence = 0.0;  // 1 near the top of a windward ridge or cliff
+    TerrainSample here{};
     if (terrain_ != nullptr) {
+        here = terrain_->sample({p.x, p.y});
         // Average a short footprint along the flow so a cliff cell does not
         // instantaneously redirect the full air mass. Keep legacy fields exact.
         auto ground = [&](double distance) {
@@ -827,12 +916,38 @@ SyntheticSoaringWind::EvaluatedField SyntheticSoaringWind::evaluate(Vec3 p, SimT
             const double slope =
                 (crest.height_m - upwind.height_m) / (k.slope_upwind_m + k.slope_downwind_m);
             const double above = std::max(0.0, p.z - crest.height_m);
-            exposure = smoothstep(0.04, 0.20, slope);
+            const auto here_smooth = ground(0.0);
+            const double approach =
+                here_smooth.in_bounds ? (here_smooth.height_m - upwind.height_m) / k.slope_upwind_m
+                                      : slope;
+            // Right at a cliff lip or ridge crest, the plateau 20 m downwind should not dilute
+            // the approach slope that just deflected the air upward; higher up it averages out.
+            const double effective_slope =
+                (k.surface_layer_enabled && slope > 0.0)
+                    ? slope + std::max(0.0, approach - slope) * std::exp(-above / 40.0)
+                    : slope;
+            exposure = smoothstep(0.04, 0.20, effective_slope);
             // Undulations of a landing field are no slope lift.
-            const double lift_slope =
-                (k.surface_layer_enabled && slope > 0.0) ? slope * exposure : slope;
+            const double lift_slope = (k.surface_layer_enabled && effective_slope > 0.0)
+                                          ? effective_slope * exposure
+                                          : effective_slope;
             ridge = speed * std::clamp(k.slope_gain * lift_slope, k.slope_min, k.slope_max) *
                     std::exp(-above / k.slope_decay_height_m);
+            if (k.surface_layer_enabled && here_smooth.in_bounds && effective_slope > 0.0) {
+                // Upper slopes and ridge crests compress the flow and hold a stronger dynamic
+                // lift band close to the relief (estimate).
+                const auto behind = ground(90.0);
+                if (behind.in_bounds) {
+                    const double after_slope = (behind.height_m - here_smooth.height_m) / 90.0;
+                    const double convexity = approach - std::max(0.0, after_slope);
+                    crest_prominence =
+                        smoothstep(0.08, 0.40, convexity) * smoothstep(0.12, 0.35, approach);
+                }
+                const double crest_boost =
+                    0.45 * crest_prominence * std::exp(-above / 70.0) +
+                    0.16 * smoothstep(0.22, 0.50, effective_slope) * std::exp(-above / 40.0);
+                ridge = std::min(ridge * (1.0 + crest_boost), 0.92 * speed);
+            }
         }
     }
 
@@ -849,15 +964,15 @@ SyntheticSoaringWind::EvaluatedField SyntheticSoaringWind::evaluate(Vec3 p, SimT
         return EvaluatedField{{speed * east, speed * north, ridge + thermal}, TurbulenceSample{}};
     }
 
-    TerrainSample here{};
-    if (terrain_ != nullptr) {
-        here = terrain_->sample({p.x, p.y});
-    }
     const double agl_m = here.in_bounds ? p.z - here.height_m : 1e9;
     double gradient = 1.0;
     if (k.surface_layer_enabled && here.in_bounds) {
         gradient = 1.0 - (1.0 - surface_wind_factor(agl_m)) * (1.0 - kExposedThinning * exposure);
-        ridge *= 0.3 + 0.7 * smoothstep(0.0, 30.0, agl_m);
+        // Flat ground damps vertical flow over 30 m AGL; steep windward slopes keep their
+        // dynamic lift right down to a few metres above the relief (estimate).
+        const double flat_lift_ramp = 0.3 + 0.7 * smoothstep(0.0, 30.0, agl_m);
+        const double slope_lift_ramp = 0.70 + 0.30 * smoothstep(0.0, 6.0, agl_m);
+        ridge *= flat_lift_ramp + (slope_lift_ramp - flat_lift_ramp) * exposure;
     }
     // Behind the relief the wind is weaker, and a slope there gives no lift.
     Shelter lee{};
@@ -1049,6 +1164,20 @@ SyntheticSoaringWind::EvaluatedField SyntheticSoaringWind::evaluate(Vec3 p, SimT
                 }
             }
         }
+    }
+
+    // 1c. Small convective bubbles ("petites bulles / mini thermiques", estimate):
+    // short-lived rising puffs detached from sun-warmed ground, stronger on slopes and crests.
+    if (k.surface_layer_enabled && here.in_bounds && (has_plan_ || allow_thermals)) {
+        const double conv_instab =
+            has_plan_ ? (k.airmass_instability > 0.0 ? 0.45 + 0.75 * instab : 0.75) : instab;
+        // Calm learning air (no turbulence or gusts) keeps bubbles gentler than a lively day.
+        const double air_life = (k.turbulence_enabled || k.gusts_enabled) ? 1.0 : 0.45;
+        const double convective_scale = clamp(conv_instab * diurnal * air_life, 0.0, 1.2);
+        const double bubble_w = mini_thermal_bubbles(p, agl_m, t, downwind_, speed, exposure,
+                                                     crest_prominence, convective_scale) *
+                                (1.0 - kTornThermalLoss * lee.strength);
+        total_vel.z += bubble_w;
     }
 
     // 2. Terrain lee-side rotors ("rouleaux de turbulence derrière un relief")
