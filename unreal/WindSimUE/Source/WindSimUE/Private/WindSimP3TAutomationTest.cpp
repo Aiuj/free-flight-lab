@@ -474,14 +474,20 @@ bool FWindSimRoutesTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("No result before the start"), Pawn->GetRouteText().IsEmpty());
 
     AWindSimRouteActor* Actor = NewObject<AWindSimRouteActor>();
-    Actor->ShowRoute(&Route, 0);
-    TestEqual(TEXT("A cylinder for each turnpoint"), Actor->GetCylinderCount(), 2);
-    Actor->ShowRoute(&Route, 1);
-    TestEqual(TEXT("A passed cylinder is removed"), Actor->GetCylinderCount(), 1);
-    Actor->ShowRoute(nullptr, 0);
-    TestEqual(TEXT("No route, no cylinder"), Actor->GetCylinderCount(), 0);
+    const FWindSimGuide NoGuide;
+    const FVector Eye = S.GetTelemetry().PositionUeCm;
+    Actor->ShowTargets(AWindSimRouteActor::FindTargets(NoGuide, &Route, 0, S), S, Eye);
+    TestTrue(TEXT("Inside the start, the goal is the place to reach"), Actor->GetTargets().Num() == 1 && Actor->GetTargets()[0].bNext);
+    TestTrue(TEXT("with its name and distance"), Actor->GetSignText(0).StartsWith(TEXT("ARRIVEE : ")) && Actor->GetSignText(0).EndsWith(TEXT("m")));
+    FWindSimRoute Outside = Route;
+    Outside.Turnpoints[0].CenterEnuM += FVector(2000.0, 0.0, 0.0);
+    Actor->ShowTargets(AWindSimRouteActor::FindTargets(NoGuide, &Outside, 0, S), S, Eye);
+    TestTrue(TEXT("Outside, the start first and then the goal"), Actor->GetTargets().Num() == 2 && Actor->GetTargets()[0].bNext && !Actor->GetTargets()[1].bNext);
+    Actor->ShowTargets(AWindSimRouteActor::FindTargets(NoGuide, nullptr, 0, S), S, Eye);
+    TestEqual(TEXT("No route, nothing to reach"), Actor->GetTargets().Num(), 0);
+    TestTrue(TEXT("The order names the place and the side"), FWindSimGuide::GetRouteOrder(Route, S.GetRouteProgress(), S.GetTelemetry()).StartsWith(TEXT("2/2 ")));
 
-    // The legs, shown with the aerology
+    // The legs, as arrows
     AWindSimGuidePathActor* Arrows = NewObject<AWindSimGuidePathActor>();
     const uint64 BeforeArrows = S.GetStateHash();
     Arrows->ShowPath(FWindSimGuide(), &Route, 0, S);

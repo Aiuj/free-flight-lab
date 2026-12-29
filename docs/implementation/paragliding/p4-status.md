@@ -40,6 +40,7 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 | P4-A22 | One place for the Verdon, with its launches; Verdon in the package and on the website (owner request) | A→O | review | Claude, 2026-12-28 | Branch `p4/A22-verdon-one-place`. [ADR-0023](../../decisions/0023-sites-with-several-launches.md). Unreal 59 of 59. Package 2.51 GB, installer 1.93 GB, close to GitHub's limit. Unreal slot released. Human step 25 |
 | P4-B8 | Installer asks for screen or VR; VR adds the game to the Meta Horizon Link library (owner request) | A→O | review | Claude, 2026-12-29 | Branch `p4/B8-installer-vr-mode`. Choice page, or `/MODE=vr`. `ci.ps1` passed, installer not run. At the owner's request, it replaced the one of release v0.1.0-alpha on 2026-12-29, before review and merge (package restaged from `1e03af7`). Human step 26 |
 | P4-B9 | Flight menu too low in the headset in flight (owner report) | A→O | review | Claude, 2026-12-29 | Branch `p4/B9-vr-menu-height`, on top of B8. The rig update cleared the tracked head position, so the VR menu and the table map were placed about one head height too low; above ground a clamp hid part of it. Human step 27 |
+| P4-B10 | Air checked on the relief of every site; guidance shown apart from the air, with named goals (owner request) | A→O | review | Claude, 2026-12-29 | Branch `p4/B10-air-audit-and-guidance`. [ADR-0033](../../decisions/0033-wakes-of-mountains-and-guidance-apart-from-the-air.md). All values *estimates*. Slope lift against WindNinja needs a decision. Human step 28 |
 
 ## Next step
 
@@ -238,6 +239,15 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 - `scripts/ci.ps1`: **failed, for the two causes listed under P4-A19**. Its dependency rule, ruff and clang-format passed.
 - Not checked: a flight by a person, the headset. The packages were not built again.
 
+## Checks for P4-B10 (2026-12-29, Ryzen 9 9950X, RTX 5080)
+
+- New test `windsim.p4.site_air.<site>` goes over the ground of the four site files: height of the rotors, jumps of the wake, lift on sheltered slopes, launches and thermals. Figures before and after are in the ADR.
+- `scripts/ci.ps1`: **one failure**, a linker error in `win-debug` (LNK1235, damaged symbol table in `windsim_world.lib`). The same preset, built again without any change, linked and passed 22 of 22, with its three long route flights skipped as usual. In the CI run `win-release` passed 21, `win-dev` 22, `win-release-core` 8, and pytest 160.
+- Unreal automation: 59 of 59. A pilot that follows only the guide lands at FFVL 1876, Perroix and Lathuile.
+- One test limit changed: at least 12 arrows from the launch instead of 20. Far arrows ran together, so beyond 200 m one in two is drawn. The checks that the way has no gap are unchanged.
+- Seen offscreen at Planfait: guidance alone, with the air, a route, thermals, strong wind.
+- Not checked: the headset, a flight by a person, the look of the rotor coils from close by. The packages and the installer were not built again.
+
 ## Human Steps Pending (Owner)
 
 1. Fly the [checklist](../../setup/flight-handling.md#checklist-for-planfait-and-the-lake-owner) on the desktop, then in the headset (P4-A7).
@@ -268,6 +278,7 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 25. Open *Moustiers - Verdon* on the map. Choose Montdenier, then Les Vernis, and take off from each, on the screen and in the headset. Is it one place with four launches, and does each one open with full detail?
 26. Run `build\installer\FreeFlightLab-0.1.0-alpha-win64-setup.exe` and choose the VR headset (P4-B8). Quit Meta Horizon Link and open it again. Is *Free Flight Lab* in the library with its picture, and does it start in the headset from there? Run the installer again with the screen choice: the entry should go.
 27. In the headset, open the flight menu (right B) in flight: is it in front of your eyes? Check also on the ground, and on the main menu that it does not hide the relief map (P4-B9). The installed game does not have this fix until it is packaged again.
+28. Go through the [checklist for the air and the guidance](../../setup/flight-handling.md#checklist-for-the-air-of-every-site-and-the-guidance-owner), on the desktop and in the headset (P4-B10). Then decide on the slope lift: it is 1.4 to 2.5 times that of WindNinja, or more. Lowering it makes soaring harder and changes the routes.
 
 ## Follow-ups
 

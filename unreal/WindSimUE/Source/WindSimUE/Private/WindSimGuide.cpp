@@ -1,11 +1,11 @@
 #include "WindSimGuide.h"
 
 #include "WindSimLanguage.h"
+#include "WindSimRouteActor.h"
 
 namespace
 {
     constexpr double HoldDistanceM = 170.0;
-    constexpr double TurnRadiusM = 70.0;
     // Glide counted on over the ground: about 9 in still air, less the wind and the turns (estimates).
     constexpr double PlannedGlide = 6.0;
     constexpr double AirspeedMs = 9.8;
@@ -20,6 +20,16 @@ namespace
     double DropM(const FVector2D& Way, const FVector2D& WindTo)
     {
         return Way.Size() * SinkMs / FMath::Max(3.0, AirspeedMs + FVector2D::DotProduct(WindTo, Way.GetSafeNormal()));
+    }
+
+    FString TurnText(double Deg)
+    {
+        const double A = FMath::Abs(Deg);
+        if (A < 12.0) return FString(WsTr(TEXT("tout droit"), TEXT("straight on")));
+        const FString Side = WS_PRINTF(TEXT("%s a %s"), TEXT("%s %s"), A < 45.0 ? WsTr(TEXT("un peu"), TEXT("slightly")) : WsTr(TEXT("tournez"), TEXT("turn")), Deg > 0.0 ? WsTr(TEXT("DROITE"), TEXT("RIGHT")) : WsTr(TEXT("GAUCHE"), TEXT("LEFT")));
+        // The side reads at a glance
+        const TCHAR* Mark = Deg > 0.0 ? (A < 45.0 ? TEXT(" >") : TEXT(" >>")) : (A < 45.0 ? TEXT("< ") : TEXT("<< "));
+        return Deg > 0.0 ? Side + Mark : Mark + Side;
     }
 
     /** Over the ground all the way in a straight line, counting on a modest glide. */
@@ -224,14 +234,24 @@ TArray<FWindSimPathPoint> FWindSimGuide::PlanPath(const FWindSimSessionAdapter& 
     return Out;
 }
 
+FString FWindSimGuide::GetRouteOrder(const FWindSimRoute& Route, const FWindSimRouteProgress& Progress, const FWindSimTelemetry& T)
+{
+    if (!T.bValid || T.FlightPhase != EWindSimFlightPhase::Airborne || Progress.bFinished || !Route.Turnpoints.IsValidIndex(Progress.Next)) return FString();
+    const int32 K = AWindSimRouteActor::FirstTurnpoint(Route, Progress.Next, T);
+    const FWindSimTurnpoint& P = Route.Turnpoints[K];
+    const FVector2D To(P.CenterEnuM.X - T.EastM, P.CenterEnuM.Y - T.NorthM);
+    const double EdgeM = FMath::Max(0.0, To.Size() - P.RadiusM);
+    // Too low for a usual glide in this wind: the arrows show the way, not the climb it needs.
+    const FVector2D WindTo(T.AmbientWindEastMs, T.AmbientWindNorthMs);
+    const bool bLow = EdgeM > 100.0 && T.UpM - DropM(To.GetSafeNormal() * EdgeM, WindTo) < P.CenterEnuM.Z + ClearanceM;
+    return WS_PRINTF(TEXT("%d/%d %s, %s : %s%s"), TEXT("%d/%d %s, %s: %s%s"), K + 1, Route.Turnpoints.Num(), *WsName(P.Name), *FWindSimSign::Distance(EdgeM),
+                     *TurnText(FMath::FindDeltaAngleDegrees(HeadingDeg(T), CourseDeg(To))),
+                     bLow ? WsTr(TEXT(" - trop bas, montez"), TEXT(" - too low, climb")) : TEXT(""));
+}
+
 FString FWindSimGuide::GetText(bool bVr) const
 {
-    const auto Turn = [this]()
-    {
-        const double A = FMath::Abs(TurnDeg);
-        if (A < 12.0) return FString(WsTr(TEXT("tout droit"), TEXT("straight on")));
-        return WS_PRINTF(TEXT("%s a %s"), TEXT("%s %s"), A < 45.0 ? WsTr(TEXT("un peu"), TEXT("slightly")) : WsTr(TEXT("tournez"), TEXT("turn")), TurnDeg > 0.0 ? WsTr(TEXT("DROITE"), TEXT("RIGHT")) : WsTr(TEXT("GAUCHE"), TEXT("LEFT")));
-    };
+    const auto Turn = [this]() { return TurnText(TurnDeg); };
     switch (Step)
     {
         case EWindSimGuideStep::OutOfReach:

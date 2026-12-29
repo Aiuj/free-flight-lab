@@ -1,6 +1,5 @@
 #include "WindSimPlaceMarkersActor.h"
 
-#include "Components/TextRenderComponent.h"
 #include "Materials/MaterialInterface.h"
 #include "ProceduralMeshComponent.h"
 #include "WindSimCoord.h"
@@ -69,11 +68,9 @@ void AWindSimPlaceMarkersActor::Build(const FWindSimSessionAdapter& Session)
     }
     BuiltSite = Site.Id;
     for (UProceduralMeshComponent* Pole : Poles) if (IsValid(Pole)) Pole->DestroyComponent();
-    for (UTextRenderComponent* Label : Labels) if (IsValid(Label)) Label->DestroyComponent();
-    for (UProceduralMeshComponent* Sign : Signs) if (IsValid(Sign)) Sign->DestroyComponent();
+    for (FWindSimSign& Sign : Signs) Sign.Destroy();
     Poles.Reset();
     Signs.Reset();
-    Labels.Reset();
     Markers.Reset();
     NearestLanding = INDEX_NONE;
     Ground->ClearAllMeshSections();
@@ -118,14 +115,14 @@ void AWindSimPlaceMarkersActor::Build(const FWindSimSessionAdapter& Session)
                            FVector::UpVector, LaunchColor);
             }
         }
-        Markers.Add({P.Name, FVector(P.EastM, P.NorthM, P.UpM), false, FString()});
+        Markers.Add({P.Name, FVector(P.EastM, P.NorthM, P.UpM), false});
     }
     for (const FWindSimPlace& P : Site.Landings)
     {
         Ring(P, 5.0, 2.0, LandingColor);
         Ring(P, 15.0, 2.0, LandingColor);
         Ring(P, 28.0, 2.5, LandingColor);
-        Markers.Add({P.Name, FVector(P.EastM, P.NorthM, P.UpM), true, FString()});
+        Markers.Add({P.Name, FVector(P.EastM, P.NorthM, P.UpM), true});
     }
     Marks.Fill(*Ground, Material);
 
@@ -142,48 +139,18 @@ void AWindSimPlaceMarkersActor::Build(const FWindSimSessionAdapter& Session)
         Mesh->SetRelativeLocation(WindSimCoord::EnuMetersToUeCm(M.EnuM.X, M.EnuM.Y, M.EnuM.Z));
         Pole.Fill(*Mesh, Material);
 
-        UTextRenderComponent* Label = NewObject<UTextRenderComponent>(this);
-        Label->SetupAttachment(Ground);
-        Label->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        Label->SetCastShadow(false);
-        Label->SetHorizontalAlignment(EHTA_Center);
-        Label->SetVerticalAlignment(EVRTA_TextBottom);
-        Label->SetTextRenderColor(FColor::White);
-        // One metre square in the plane of the name, a little behind it.
-        FStrips Board;
-        Board.Quad({0.0, -0.5, -0.5}, {0.0, 0.5, -0.5}, {0.0, 0.5, 0.5}, {0.0, -0.5, 0.5}, FVector(1.0, 0.0, 0.0),
-                   M.bLanding ? LandingSign : LaunchSign);
-        UProceduralMeshComponent* Sign = NewObject<UProceduralMeshComponent>(this);
-        MakePlain(*Sign);
-        Sign->SetupAttachment(Label);
-        Board.Fill(*Sign, Material);
-        if (GetWorld() != nullptr)
-        {
-            Mesh->RegisterComponent();
-            Label->RegisterComponent();
-            Sign->RegisterComponent();
-        }
+        if (GetWorld() != nullptr) Mesh->RegisterComponent();
         Poles.Add(Mesh);
-        Labels.Add(Label);
-        Signs.Add(Sign);
-    }
-}
-
-void AWindSimPlaceMarkersActor::SetLabel(int32 Index, const FString& Text)
-{
-    if (Markers[Index].Shown != Text)
-    {
-        Markers[Index].Shown = Text;
-        Labels[Index]->SetText(FText::FromString(Text));
+        Signs.AddDefaulted_GetRef().Create(*this, M.bLanding ? LandingSign : LaunchSign);
     }
 }
 
 FString AWindSimPlaceMarkersActor::GetLabelText(int32 Index) const
 {
-    return Markers.IsValidIndex(Index) ? Markers[Index].Shown : FString();
+    return Signs.IsValidIndex(Index) ? Signs[Index].GetText() : FString();
 }
 
-void AWindSimPlaceMarkersActor::UpdateView(const FVector& EyeUeCm, double PilotEastM, double PilotNorthM)
+void AWindSimPlaceMarkersActor::UpdateView(const FVector& EyeUeCm, double PilotEastM, double PilotNorthM, const FString& Guided)
 {
     if (Markers.IsEmpty())
     {
@@ -203,19 +170,13 @@ void AWindSimPlaceMarkersActor::UpdateView(const FVector& EyeUeCm, double PilotE
         Poles[I]->SetRelativeScale3D(FVector(WidthM, WidthM, HeightM));
 
         const double Km = FMath::Sqrt(FMath::Square(M.EnuM.X - PilotEastM) + FMath::Square(M.EnuM.Y - PilotNorthM)) / 1000.0;
-        // Not on the head of a pilot who stands there
-        const bool bClear = Km > 0.04;
-        Poles[I]->SetVisibility(bClear);
-        Labels[I]->SetVisibility(bClear, true);
-        const FString Distance = Km < 1.0 ? FString::Printf(TEXT("%d m"), FMath::RoundToInt32(Km * 100.0) * 10)
-                                          : FString::Printf(TEXT("%.1f km"), Km);
-        SetLabel(I, FString::Printf(TEXT("%s %s<br>%s"), M.bLanding ? WsTr(TEXT("ATTERRO"), TEXT("LANDING")) : WsTr(TEXT("DECO"), TEXT("LAUNCH")), *M.Name, *Distance));
         const FVector Top = Foot + FVector(0.0, 0.0, HeightM * 100.0);
-        Labels[I]->SetWorldSize(static_cast<float>(FMath::Max(80.0, 100.0 * 0.024 * EyeM) * Weight));
-        Labels[I]->SetRelativeLocationAndRotation(Top, FRotator(0.0, (EyeUeCm - Top).Rotation().Yaw, 0.0));
-        const FVector Size = Labels[I]->GetTextLocalSize();
-        const double Margin = 0.35 * Labels[I]->WorldSize;
-        Signs[I]->SetRelativeLocation(FVector(-0.1 * Labels[I]->WorldSize, 0.0, 0.5 * Size.Z));
-        Signs[I]->SetRelativeScale3D(FVector(1.0, FMath::Max(Size.Y + Margin, 1.0) / 100.0, FMath::Max(Size.Z + Margin, 1.0) / 100.0));
+        Signs[I].Show(FString::Printf(TEXT("%s %s<br>%s"), M.bLanding ? WsTr(TEXT("ATTERRO"), TEXT("LANDING")) : WsTr(TEXT("DECO"), TEXT("LAUNCH")), *M.Name,
+                                      *FWindSimSign::Distance(1000.0 * Km)),
+                      Top, EyeUeCm, FMath::Max(80.0, 100.0 * 0.024 * EyeM) * Weight);
+        // Not on the head of a pilot who stands there, nor twice at the end of a guided flight
+        const bool bClear = Km > 0.04 && !(M.bLanding && M.Name == Guided);
+        Poles[I]->SetVisibility(bClear);
+        if (!bClear) Signs[I].Hide();
     }
 }

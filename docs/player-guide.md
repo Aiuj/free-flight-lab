@@ -73,7 +73,8 @@ If the headset loses the link, the flight pauses and waits for it in the menu. W
 2. Set *Guided flight* to *YES*, and leave the wind as proposed. To use another launch, click it on the map.
 3. Open *Show controllers and keyboard* to see every button.
 4. Choose *GO TO THE LAUNCH*, and follow the instructions on the screen, one at a time, down to the landing.
-5. Press **Y** (left **X** in VR) to see the air and the way to fly, as arrows: magenta to the landing area, violet for the turns that lose height, white for the final.
+5. Follow the arrows. They always show during a guided flight: magenta to the next goal, violet for the turns that lose height, white for the final. A sign on each goal says what to do there and how far it is.
+6. To see the air as well, press **Y** (left **X** in VR). Section 8 explains its colours.
 
 What happens in short:
 
@@ -103,7 +104,7 @@ The game shows them: *Show controllers and keyboard*, in every menu. The Quest 3
 | Pilot or outside view | X | Y | Click the right stick |
 | Look around | Mouse | Right stick | Your head |
 | Recentre the view | V | | Left Y |
-| See the air (thermals, wind, rotors) and the way of a guided flight or route | Y (O adds your track) | | Left X |
+| See the air (wind, slope lift, thermals, rotors) | Y (O adds your track) | | Left X |
 | Vario: zoom | F3 | | Click the left stick |
 | Vario sound | M | | In the menu |
 | Flight menu | Tab | Back or Start | Right B, or left Menu |
@@ -121,7 +122,17 @@ The game shows them: *Show controllers and keyboard*, in every menu. The Quest 3
 | Annecy (Planfait, Forclaz, Semnoz, Entrevernes) | 4 | Yes |
 | Moustiers – Verdon (Montdenier, Courchon, Aiguines: Les Vernis and Le Puits). Uniform wind, not computed over the relief | 4 | Yes |
 
-The panel beside the map sets the wind, hour, month and thermals. *All settings, on the spot* opens the page of the site, which adds the sky, the rotor alert and the fine settings of the air. A compass shows whether the wind suits the launch: green is good, orange is difficult, red is no. *Route* adds a route with beacons, against the clock. With the air shown, arrows lead to the next beacon in magenta and to the others in blue. Turn *Guided flight* off to see them. *Guided flight* turns itself off after your first complete one. *Rotor alert* warns of rotors behind the relief. A real pilot sees none of these aids.
+The panel beside the map sets the wind, hour, month and thermals. *All settings, on the spot* opens the page of the site, which adds the sky, the rotor alert and the fine settings of the air. A compass shows whether the wind suits the launch: green is good, orange is difficult, red is no. *Route* adds a route with beacons, against the clock. Magenta arrows lead to the next beacon and violet ones to those after it. A sign gives its name and distance. Turn *Guided flight* off to see them. *Guided flight* turns itself off after your first complete one. *Rotor alert* warns of rotors behind the relief. A real pilot sees none of these aids.
+
+The air button shows the air, never the way to go. A legend at the bottom of the screen repeats these colours:
+
+| Colour | Meaning |
+|---|---|
+| Light blue | Wind |
+| Green | Air that rises along a slope facing the wind |
+| Gold columns, with a sign | Thermals, and how fast they rise |
+| Dark blue | Air that sinks |
+| Red coils, with a sign | Rotors behind the relief. Keep away: they fold the wing |
 
 On the left of the main menu, the wing, the harness and the pilot show in 3D. Change them with the arrows below, and drag the model to turn it.
 

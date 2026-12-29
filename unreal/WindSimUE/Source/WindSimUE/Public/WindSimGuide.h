@@ -44,6 +44,8 @@ class WINDSIMUE_API FWindSimGuide
 {
 public:
     static constexpr double FieldRadiusM = 150.0;
+    /** Of the circles that lose height. */
+    static constexpr double TurnRadiusM = 70.0;
 
     /**
      * Chooses where to lose height: beside the field, downwind, over the lowest ground. Without a clear
@@ -60,9 +62,13 @@ public:
     double GetTurnDeg() const { return TurnDeg; }
     double GetBrake() const { return Brake; } // [0, 1] that the order asks for
     const FWindSimPlace& GetLanding() const { return Landing; }
+    /** East and north of the centre of the circles that lose height. */
+    FVector2D GetHoldM() const { return HoldM; }
 
     /** The order, with the keys of the desktop or the controllers. */
     FString GetText(bool bVr) const;
+    /** The same for a route: the next beacon, how far it is and where to turn. Empty out of the air. */
+    static FString GetRouteOrder(const FWindSimRoute& Route, const FWindSimRouteProgress& Progress, const FWindSimTelemetry& T);
 
     /**
      * The way the orders lead from here, for the 3D arrows (P4-A20): to the turning place, turns down to the

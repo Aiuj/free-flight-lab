@@ -514,7 +514,7 @@ To export the test sounds as raw 48 kHz stereo floats, run the test `WindSim.P4.
 | 16 km/h | Partial collapses, rarely severe |
 | 23 km/h and more | Severe collapses, also with active brakes |
 
-Red coils show the rollers, the moving map shades the lee zones red, a banner warns up to 10 s ahead, and the edge of the screen glows. *Alerte rouleaux* turns this off. A real pilot sees none of it.
+With the air shown, red coils show the rollers ([ADR-0033](../decisions/0033-wakes-of-mountains-and-guidance-apart-from-the-air.md)). The moving map shades the lee zones red, a banner warns up to 10 s ahead, and the edge of the screen glows. *Alerte rouleaux* turns this off. A real pilot sees none of it.
 
 ### Checklist for the start page and rotors (owner)
 
@@ -533,7 +533,7 @@ Red coils show the rollers, the moving map shades the lee zones red, a banner wa
 
 ## Guided flight, replay, opinion and breeze, 2026-12-26
 
-**Vol guide, pas a pas** (start page) shows one instruction at a time, from inflation to landing. It is on for a new install and off if you already had saved choices. It never touches the controls. From Forclaz and the Semnoz it warns that the landing is out of reach by a glide.
+**Vol guide, pas a pas** (start page) shows one instruction at a time, from inflation to landing. It is on for a new install and off if you already had saved choices. It never touches the controls. Its arrows and signs show without the aerology. From Forclaz and the Semnoz it warns that the landing is out of reach by a glide.
 
 **Revoir le dernier vol** (flight menu) flies the last flight of this site again from its controls, and compares the state every second. The banner tells whether both flights are identical.
 
@@ -546,6 +546,17 @@ Red coils show the rollers, the moving map shades the lee zones red, a banner wa
 | `-WindSimTrace=<folder>` | Writes the traces there |
 | `-WindSimReplay=<file>` | Flies a trace again, for example one from a tester |
 | `windsim-cli trace --file <file>` | The same check without Unreal |
+
+### Checklist for the air of every site and the guidance (owner)
+
+| Check | How | Result |
+|---|---|---|
+| Guidance alone | Planfait, *Vol guide* on, air off. Do the arrows and signs tell you where to go at all times? | |
+| Both together | Same flight, press Y (left X in VR). Can you still tell the way from the wind? | |
+| Route | Guide off, choose a route. Is the next beacon clear? | |
+| Headset | Are the signs and arrows readable, without hiding the view? | |
+| Lee sides | Each site, 20 to 30 km/h, fly behind the main relief. Are the rotors where you expect them? | |
+| Slope lift | Soar the main slope of each site. Too strong, right or too weak? | |
 
 ### Checklist for the guided flight and the alpha package (owner)
 

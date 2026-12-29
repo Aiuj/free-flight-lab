@@ -10,7 +10,7 @@ class UProceduralMeshComponent;
 
 /**
  * The way to fly, as a line of arrows in the air: the guided flight, or the legs of the selected route.
- * Shown with the aerology (P4-A20). It stays in place while the pilot follows it, and is drawn again from the
+ * Shown whenever one of them is on, with the air or without it (P4-B10). It stays in place while the pilot follows it, and is drawn again from the
  * pilot when they leave it. Strictly visual: never changes the simulation or its replay hash.
  */
 UCLASS()
@@ -45,5 +45,6 @@ private:
     FString ShownKey;
     double PlannedS = 0.0;
     double DrawnS = 0.0;
+    int32 DrawnVertices = 0;
     int32 ArrowCount = 0;
 };

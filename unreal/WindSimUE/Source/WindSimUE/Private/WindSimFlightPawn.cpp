@@ -1466,9 +1466,6 @@ void AWindSimFlightPawn::Tick(float DeltaSeconds)
         if (IsValid(AerologyActor))
         {
             if (AerologyActor->IsAerologyVisible()) AerologyActor->AdvanceFlow(SessionAdapter);
-            // Rollers near the pilot show even without the rest of the overlay.
-            else AerologyActor->AdvanceRollers(SessionAdapter, bRotorAlertEnabled && !IsSimulationPausedForUi() &&
-                                                               T.SportMode == EWindSimSportMode::Paragliding);
         }
         UpdateBrakeHaptics(T, VrPose);
     }
@@ -2036,15 +2033,6 @@ void AWindSimFlightPawn::UpdateRoute()
     if (VarioComponent != nullptr)
     {
         VarioComponent->SetRoute(Route, Progress);
-    }
-    if (RouteActor == nullptr && Route != nullptr && GetWorld() != nullptr)
-    {
-        RouteActor = GetWorld()->SpawnActor<AWindSimRouteActor>();
-    }
-    if (IsValid(RouteActor))
-    {
-        RouteActor->ShowRoute(Route, Progress.Next);
-        RouteActor->SetActorHiddenInGame(bSiteSceneHidden);
     }
 }
 
@@ -3201,7 +3189,7 @@ void AWindSimFlightPawn::UpdatePlaceMarkers()
         FRotator Look = FRotator::ZeroRotator;
         if (const APlayerController* PC = Cast<APlayerController>(GetController())) PC->GetPlayerViewPoint(Eye, Look);
         PlaceMarkers->Build(SessionAdapter);
-        PlaceMarkers->UpdateView(Eye, T.EastM, T.NorthM);
+        PlaceMarkers->UpdateView(Eye, T.EastM, T.NorthM, Guide.IsActive() && !Guide.IsOver() ? Guide.GetLanding().Name : FString());
     }
 }
 
@@ -3305,25 +3293,45 @@ void AWindSimFlightPawn::UpdateGuide()
 void AWindSimFlightPawn::UpdateGuidePath()
 {
     const FWindSimTelemetry& T = SessionAdapter.GetTelemetry();
-    const bool bShow = IsAerologyVisible() && !bSiteSceneHidden && T.bValid && T.SportMode == EWindSimSportMode::Paragliding &&
-        T.FlightPhase != EWindSimFlightPhase::Landed && T.FlightPhase != EWindSimFlightPhase::Crashed && !SessionAdapter.IsReplaying();
-    if (GuidePathActor == nullptr && bShow && GetWorld() != nullptr)
-    {
-        GuidePathActor = GetWorld()->SpawnActor<AWindSimGuidePathActor>();
-    }
-    if (!IsValid(GuidePathActor)) return;
-    GuidePathActor->SetActorHiddenInGame(!bShow);
-    if (!bShow) return;
     const TArray<FWindSimRoute>& Routes = SessionAdapter.GetRoutes();
     const int32 Selected = SessionAdapter.GetSelectedRoute();
     const FWindSimRouteProgress Progress = SessionAdapter.GetRouteProgress();
-    GuidePathActor->ShowPath(Guide, Routes.IsValidIndex(Selected) && !Progress.bFinished ? &Routes[Selected] : nullptr, Progress.Next, SessionAdapter);
+    const FWindSimRoute* Route = Routes.IsValidIndex(Selected) && !Progress.bFinished ? &Routes[Selected] : nullptr;
+    const bool bShow = (Guide.IsActive() || Route != nullptr) && !bSiteSceneHidden && T.bValid && T.SportMode == EWindSimSportMode::Paragliding &&
+        T.FlightPhase != EWindSimFlightPhase::Landed && T.FlightPhase != EWindSimFlightPhase::Crashed && !SessionAdapter.IsReplaying();
+    if (bShow && GetWorld() != nullptr)
+    {
+        if (GuidePathActor == nullptr) GuidePathActor = GetWorld()->SpawnActor<AWindSimGuidePathActor>();
+        if (RouteActor == nullptr) RouteActor = GetWorld()->SpawnActor<AWindSimRouteActor>();
+    }
+    if (IsValid(GuidePathActor))
+    {
+        GuidePathActor->SetActorHiddenInGame(!bShow);
+        if (bShow) GuidePathActor->ShowPath(Guide, Route, Progress.Next, SessionAdapter);
+    }
+    if (IsValid(RouteActor))
+    {
+        RouteActor->SetActorHiddenInGame(!bShow);
+        if (!bShow) return;
+        FVector Eye = GetActorLocation();
+        FRotator Look = FRotator::ZeroRotator;
+        if (const APlayerController* PC = Cast<APlayerController>(GetController())) PC->GetPlayerViewPoint(Eye, Look);
+        RouteActor->ShowTargets(AWindSimRouteActor::FindTargets(Guide, Route, Progress.Next, SessionAdapter), SessionAdapter, Eye);
+    }
 }
 
 FString AWindSimFlightPawn::GetGuidanceText(bool bVr) const
 {
     if (IsSimulationPausedForUi()) return FString();
-    if (!SessionAdapter.IsReplaying()) return Guide.GetText(bVr);
+    if (!SessionAdapter.IsReplaying())
+    {
+        const TArray<FWindSimRoute>& Routes = SessionAdapter.GetRoutes();
+        const int32 Selected = SessionAdapter.GetSelectedRoute();
+        const bool bGuided = Guide.IsActive() && !Guide.IsOver();
+        const FString Order = bGuided || !Routes.IsValidIndex(Selected) ? FString()
+            : FWindSimGuide::GetRouteOrder(Routes[Selected], SessionAdapter.GetRouteProgress(), SessionAdapter.GetTelemetry());
+        return Order.IsEmpty() ? Guide.GetText(bVr) : Order;
+    }
     const FString Exact = SessionAdapter.GetReplayMismatches() == 0 ? FString()
         : FString(WsTr(TEXT(" (ecart avec le vol d'origine)"), TEXT(" (differs from the original flight)")));
     if (SessionAdapter.IsReplayFinished())
@@ -4888,8 +4896,8 @@ FString AWindSimFlightPawn::GetIntroRowHelp(int32 Row)
         case RowIntroControls: return WsTr(TEXT("Les manettes en 3D, avec l'action de chaque bouton."), TEXT("The controllers in 3D, with the action of each button."));
         case RowIntroResume: return WsTr(TEXT("Retourne au vol en cours, la ou il s'est arrete."), TEXT("Goes back to the current flight, where it stopped."));
         case RowIntroTakeOff: return WsTr(TEXT("Commence le vol avec ces reglages."), TEXT("Starts the flight with these settings."));
-        case RowIntroGuide: return WsTr(TEXT("Une instruction a la fois, du decollage a l'atterrissage. Affichez l'air (Y, manette VR : X gauche) pour voir le trajet en fleches."), TEXT("One instruction at a time, from the launch to the landing. Show the air (Y, VR: left X) to see the way as arrows."));
-        case RowIntroRoute: return WsTr(TEXT("Des balises a passer dans l'ordre, chronometrees. Affichez l'air (Y, manette VR : X gauche) pour voir le trajet. Depart du premier decollage."), TEXT("Beacons to pass in order, against the clock. Show the air (Y, VR: left X) to see the way. Starts from the first launch."));
+        case RowIntroGuide: return WsTr(TEXT("Une instruction a la fois, du decollage a l'atterrissage. Des fleches et une cible magenta montrent ou aller."), TEXT("One instruction at a time, from the launch to the landing. Arrows and a magenta target show where to go."));
+        case RowIntroRoute: return WsTr(TEXT("Des balises a passer dans l'ordre, chronometrees. Des fleches et une cible magenta montrent la prochaine. Depart du premier decollage."), TEXT("Beacons to pass in order, against the clock. Arrows and a magenta target show the next one. Starts from the first launch."));
         case RowIntroRotorAlert: return WsTr(TEXT("Previent quand l'air tourbillonne derriere le relief, devant ou autour de vous."), TEXT("Warns when the air tumbles behind the relief, ahead of you or around you."));
         case RowIntroPreset: return WsTr(TEXT("Un jour tout fait. Matin calme pour debuter, apres-midi thermique pour monter."), TEXT("A ready-made day. Calm morning to begin, thermal afternoon to climb."));
         case RowIntroWindSpeed: return WsTr(TEXT("10 a 20 km/h de face : ideal. Au-dela de 25 km/h, c'est pour pilotes experimentes."), TEXT("10 to 20 km/h from the front: ideal. Above 25 km/h, for experienced pilots."));

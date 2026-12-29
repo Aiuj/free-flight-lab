@@ -241,12 +241,15 @@ public:
     /** What to do now in a guided flight, or the state of a replay. Empty most of the time. */
     FString GetGuidanceText(bool bVr) const;
     const FWindSimGuide& GetGuide() const { return Guide; }
+    bool IsReplaying() const { return SessionAdapter.IsReplaying(); }
     bool IsGuideEnabled() const { return bGuideEnabled; }
     void SetGuideEnabled(bool bEnabled) { bGuideEnabled = bEnabled; }
     /** Called every frame. */
     void UpdateGuide();
-    /** Arrows of the way to fly, with the aerology only (P4-A20). */
+    /** Where to go in a guided flight or on a route: arrows and named places, with the air or without it (P4-B10). */
     void UpdateGuidePath();
+    const AWindSimRouteActor* GetTargetActor() const { return RouteActor; }
+    const AWindSimAerologyActor* GetAerologyActor() const { return AerologyActor; }
     const AWindSimGuidePathActor* GetGuidePath() const { return GuidePathActor; }
     FString SaveFeedback();
     void SetFeedbackFolder(const FString& Folder) { FeedbackFolder = Folder; }

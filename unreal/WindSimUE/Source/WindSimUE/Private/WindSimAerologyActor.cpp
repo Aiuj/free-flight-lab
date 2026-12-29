@@ -3,6 +3,7 @@
 #include "Materials/MaterialInterface.h"
 #include "ProceduralMeshComponent.h"
 #include "WindSimCoord.h"
+#include "WindSimLanguage.h"
 #include "WindSimUE.h"
 
 AWindSimAerologyActor::AWindSimAerologyActor()
@@ -37,30 +38,8 @@ void AWindSimAerologyActor::BeginPlay()
 void AWindSimAerologyActor::SetAerologyVisible(bool bInVisible)
 {
     bAerologyVisible = bInVisible;
-    bRollersOnly = false;
-    for (int32 I = 0; I < AerologyMesh->GetNumSections(); ++I) AerologyMesh->SetMeshSectionVisible(I, true);
     AerologyMesh->SetVisibility(bInVisible);
-}
-
-void AWindSimAerologyActor::AdvanceRollers(const FWindSimSessionAdapter& Session, bool bShow)
-{
-    if (bAerologyVisible)
-    {
-        return;
-    }
-    if (!bShow || !Session.IsValid())
-    {
-        if (bRollersOnly) AerologyMesh->SetVisibility(false);
-        bRollersOnly = false;
-        return;
-    }
-    const auto& T = Session.GetTelemetry();
-    if (bRollersOnly && T.SimTimeS >= LastRollerS && T.SimTimeS < LastRollerS + 1.0 / 30.0) return;
-    LastRollerS = T.SimTimeS;
-    UpdateRollers(Session, FVector(T.EastM, T.NorthM, T.AltitudeMslM));
-    for (int32 I = 0; I < AerologyMesh->GetNumSections(); ++I) AerologyMesh->SetMeshSectionVisible(I, I == 3);
-    AerologyMesh->SetVisibility(RollerCount > 0);
-    bRollersOnly = true;
+    if (!bInVisible) for (FWindSimSign& Sign : Signs) Sign.Hide();
 }
 
 void AWindSimAerologyActor::RebuildFromSession(const FWindSimSessionAdapter& Session)
@@ -73,6 +52,8 @@ void AWindSimAerologyActor::RebuildFromSession(const FWindSimSessionAdapter& Ses
     ColumnRibbons.bCreated = RollerRibbons.bCreated = false;
     ColumnCount = RollerCount = 0;
     ThermalColumnCount = DynamicRibbonCount = RotorMarkerCount = 0;
+    ShownThermals.Reset();
+    RollerSignS = -1.0;
     FlowDistanceM = 0;
     LastTimeS = -1;
     Frame = 0;
@@ -276,6 +257,7 @@ void AWindSimAerologyActor::UpdateColumns(const FWindSimSessionAdapter& Session,
 {
     ColumnRibbons.Reset();
     ColumnCount = 0;
+    ShownThermals.Reset();
     const FVector Eye = ToUe(Pilot);
     const double Now = Session.GetTelemetry().SimTimeS;
 
@@ -345,6 +327,7 @@ void AWindSimAerologyActor::UpdateColumns(const FWindSimSessionAdapter& Session,
             }
             ColumnRibbons.Add(Points, Widths, Colors, Eye);
         }
+        ShownThermals.Add(Index);
         ++ColumnCount;
     }
     Submit(ColumnRibbons, 2, ColumnRibbonCount * RibbonPoints * 2, Eye);
@@ -397,7 +380,8 @@ void AWindSimAerologyActor::UpdateRollers(const FWindSimSessionAdapter& Session,
                 if (Session.QueryLeeRotor(Ground.X, Ground.Y, R) && R.Intensity > MinRollerIntensity)
                 {
                     Node.RadiusUp = FMath::Clamp(0.36 * (R.TopM - R.GroundM), 6.0, 38.0);
-                    Node.Center.Z = R.GroundM + 4.0 + Node.RadiusUp;
+                    // Behind a mountain the air rolls around the top of the wake, not deep in the valley.
+                    Node.Center.Z = FMath::Max(R.GroundM + 4.0 + Node.RadiusUp, R.TopM - 3.0 * Node.RadiusUp);
                     Node.Strength = R.Intensity;
                 }
                 if (Previous.Strength > 0.0 && Node.Strength > 0.0)
@@ -410,6 +394,7 @@ void AWindSimAerologyActor::UpdateRollers(const FWindSimSessionAdapter& Session,
         }
         Lengths.Sort([](const FLength& A, const FLength& B) { return A.Distance < B.Distance; });
         RollerCount = FMath::Min(Lengths.Num(), MaxRollers);
+        if (RollerCount > 0) NearestRollerM = 0.5 * (Lengths[0].A.Center + Lengths[0].B.Center) + FVector::UpVector * (Lengths[0].A.RadiusUp + 6.0);
         TArray<FVector> Points;
         TArray<double> Widths;
         TArray<FColor> Colors;
@@ -442,6 +427,54 @@ void AWindSimAerologyActor::UpdateRollers(const FWindSimSessionAdapter& Session,
         }
     }
     Submit(RollerRibbons, 3, MaxRollers * RollerStrands * RollerPoints * 2, Eye);
+}
+
+// Says what the columns and the coils are, and how strong.
+void AWindSimAerologyActor::UpdateSigns(const FWindSimSessionAdapter& Session, const FVector& Pilot)
+{
+    if (!bAerologyVisible) return;
+    if (Signs.IsEmpty())
+    {
+        Signs.SetNum(MaxColumns + 1);
+        for (int32 I = 0; I <= MaxColumns; ++I) Signs[I].Create(*this, I < MaxColumns ? FColor(48, 14, 0) : FColor(60, 0, 0));
+    }
+    const FVector Eye = ToUe(Pilot);
+    for (int32 I = 0; I < MaxColumns; ++I)
+    {
+        FWindSimThermalSection S;
+        if (!ShownThermals.IsValidIndex(I) || !Session.QueryThermal(ShownThermals[I], Pilot.Z, S))
+        {
+            Signs[I].Hide();
+            continue;
+        }
+        const double Z = FMath::Clamp(Pilot.Z + 15.0, S.BaseAltM + 80.0, FMath::Max(S.BaseAltM + 80.0, S.BaseAltM + 0.7 * (S.TopAltM - S.BaseAltM)));
+        Session.QueryThermal(ShownThermals[I], Z, S);
+        // Not in the face of a pilot who climbs in it
+        if (S.CoreMs < 0.3 || FVector::Dist2D(S.CenterEnuM, Pilot) < FMath::Max(80.0, 1.2 * S.RadiusM))
+        {
+            Signs[I].Hide();
+            continue;
+        }
+        const FVector At = ToUe(FVector(S.CenterEnuM.X, S.CenterEnuM.Y, Z));
+        Signs[I].Show(WS_PRINTF(TEXT("THERMIQUE<br>+%.1f m/s"), TEXT("THERMAL<br>+%.1f m/s"), S.CoreMs), At, Eye, FWindSimSign::LetterFor(At, Eye));
+    }
+    FWindSimSign& Roller = Signs[MaxColumns];
+    if (RollerCount == 0)
+    {
+        Roller.Hide();
+        RollerSignS = -1.0;
+        return;
+    }
+    // The nearest coil changes all the time: the sign moves only now and then.
+    const double Now = Session.GetTelemetry().SimTimeS;
+    if (RollerSignS < 0.0 || Now < RollerSignS || Now - RollerSignS > 4.0)
+    {
+        RollerSignS = Now;
+        RollerSignM = NearestRollerM;
+    }
+    const FVector At = ToUe(RollerSignM);
+    if (FVector::Dist(RollerSignM, Pilot) < 40.0) Roller.Hide();
+    else Roller.Show(WsTr(TEXT("ROULEAUX<br>a eviter"), TEXT("ROTORS<br>keep away")), At, Eye, FWindSimSign::LetterFor(At, Eye));
 }
 
 void AWindSimAerologyActor::AdvanceFlow(const FWindSimSessionAdapter& Session)
@@ -530,6 +563,7 @@ void AWindSimAerologyActor::AdvanceFlow(const FWindSimSessionAdapter& Session)
     UpdateColumns(Session, Pilot);
     UpdateRollers(Session, Pilot);
     RotorMarkerCount += RollerCount;
+    UpdateSigns(Session, Pilot);
 
     // A continuous narrow ribbon with brighter, wider pulses travelling
     // downstream in simulation time. Only the half-second refresh changes topology.

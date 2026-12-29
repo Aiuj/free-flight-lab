@@ -5,6 +5,7 @@
 | Status | Implementation awaiting review |
 | Stage | P4 (P4-A10) |
 | Scope | `libwindsim/world` wind, `libwindsim/sports/paragliding` 0.6.0, `WindSimUE` display |
+| Amended by | [ADR-0033](0033-wakes-of-mountains-and-guidance-apart-from-the-air.md) (length and height of the wakes) |
 | Review date | P4 exit, after the owner's flight |
 
 ## Context

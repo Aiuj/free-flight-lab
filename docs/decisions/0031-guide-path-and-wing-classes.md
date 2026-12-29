@@ -5,6 +5,7 @@
 | Status | Implementation awaiting review |
 | Stage | P4 (P4-A20) |
 | Scope | `WindSimGuide`, `WindSimGuidePathActor`, `WindSimCanopyComponent`, `equipment/paragliding` |
+| Amended by | [ADR-0033](0033-wakes-of-mountains-and-guidance-apart-from-the-air.md) (item 1: the arrows no longer need the aerology) |
 | Amends | [ADR-0027](0027-flight-trace-and-standalone-package.md) (guided flight), [ADR-0019](0019-open-source-with-donations.md) item 2b (livery) |
 | Review date | P4 exit, after the owner's check |
 

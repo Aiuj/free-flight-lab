@@ -5,6 +5,7 @@
 | Status | Awaiting review |
 | Stage | P3 follow-up (`P3-realism`) |
 | Scope | `libwindsim/world` wind, `libwindsim/sports/paragliding` 0.5.0, C API v0.8.0, `WindSimUE` display, the light EN-B 24 wing sheet |
+| Amended by | [ADR-0033](0033-wakes-of-mountains-and-guidance-apart-from-the-air.md) (rotors, sheltered slopes and their display) |
 
 ## Context
 

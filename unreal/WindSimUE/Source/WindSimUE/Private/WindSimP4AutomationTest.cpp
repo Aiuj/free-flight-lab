@@ -629,16 +629,17 @@ bool FWindSimRotorAlertTest::RunTest(const FString& Parameters)
     T.FlightPhase = EWindSimFlightPhase::PreLaunch;
     TestTrue(TEXT("Not on the ground"), FWindSimRotorAlert::Compute(T, Watched).Danger == EDanger::None);
 
-    // The coils and the alert only read.
+    // The coils and the alert only read. The coils belong to the air, which has its own button.
     AWindSimAerologyActor* Aero = NewObject<AWindSimAerologyActor>();
     const FWindSimControlInput Hands;
     for (int32 I = 0; I < 20; ++I)
     {
         TestTrue(TEXT("Step"), Plain.StepExactTicks(50, Hands) && Watched.StepExactTicks(50, Hands));
-        Aero->AdvanceRollers(Watched, true);
+        if (I == 0) Aero->RebuildFromSession(Watched);
+        else Aero->AdvanceFlow(Watched);
         FWindSimRotorAlert::Compute(Watched.GetTelemetry(), Watched);
     }
-    TestTrue(TEXT("Coils are drawn without the aerology view"), Aero->GetRollerCount() > 0);
+    TestTrue(TEXT("Coils are drawn with the air"), Aero->GetRollerCount() > 0);
     TestEqual(TEXT("Same replay hash"), Watched.GetStateHash(), Plain.GetStateHash());
     return true;
 }

@@ -2,11 +2,11 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "WindSimSign.h"
 #include "WindSimPlaceMarkersActor.generated.h"
 
 class FWindSimSessionAdapter;
 class UProceduralMeshComponent;
-class UTextRenderComponent;
 
 /**
  * Shows where to take off and where to land, with the wind and the thermals. A launch has a blue ring
@@ -23,8 +23,8 @@ public:
 
     /** Builds the markers of the active site once. The ground height comes from the session. */
     void Build(const FWindSimSessionAdapter& Session);
-    /** Turns and sizes the poles and names for the eye, and measures from the pilot. */
-    void UpdateView(const FVector& EyeUeCm, double PilotEastM, double PilotNorthM);
+    /** Turns and sizes the poles and names for the eye, and measures from the pilot. Guided names a landing that the guided flight already shows. */
+    void UpdateView(const FVector& EyeUeCm, double PilotEastM, double PilotNorthM, const FString& Guided = FString());
 
     int32 GetMarkerCount() const { return Markers.Num(); }
     FString GetLabelText(int32 Index) const;
@@ -37,10 +37,7 @@ private:
         FString Name;
         FVector EnuM = FVector::ZeroVector;
         bool bLanding = false;
-        FString Shown;
     };
-
-    void SetLabel(int32 Index, const FString& Text);
 
     /** Rings, targets and arrows laid on the ground. */
     UPROPERTY(VisibleAnywhere, Category = "WindSim|Places")
@@ -48,10 +45,7 @@ private:
     UPROPERTY(Transient)
     TArray<TObjectPtr<UProceduralMeshComponent>> Poles;
     UPROPERTY(Transient)
-    TArray<TObjectPtr<UTextRenderComponent>> Labels;
-    /** Dark sign behind each name, so that it reads against the sky and the ground. */
-    UPROPERTY(Transient)
-    TArray<TObjectPtr<UProceduralMeshComponent>> Signs;
+    TArray<FWindSimSign> Signs;
 
     TArray<FMarker> Markers;
     FString BuiltSite;

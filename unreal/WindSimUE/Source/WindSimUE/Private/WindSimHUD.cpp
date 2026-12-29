@@ -12,6 +12,7 @@
 #include "HeadMountedDisplayFunctionLibrary.h"
 #include "RHI.h"
 #include "WindSimFlightPawn.h"
+#include "WindSimRouteActor.h"
 #include "WindSimLanguage.h"
 #include "WindSimRegionMap.h"
 #include "WindSimVarioComponent.h"
@@ -336,7 +337,7 @@ void AWindSimHUD::DrawP1FlightHud(const AWindSimFlightPawn* FlightPawn, float Fp
         const FString Guidance = FlightPawn->GetGuidanceText(false);
         const bool bEnded = T.FlightPhase == EWindSimFlightPhase::Landed || T.FlightPhase == EWindSimFlightPhase::Crashed;
         if (!Guidance.IsEmpty() && (T.FlightPhase != EWindSimFlightPhase::Airborne || ActionPrompt.IsEmpty() ||
-                                    FlightPawn->GetGuide().GetStep() == EWindSimGuideStep::Off))
+                                    FlightPawn->IsReplaying()))
         {
             // Dangers in the air come first, except in a replay.
             ActionPrompt = bEnded ? Guidance + TEXT("  |  ") + ActionPrompt : Guidance;
@@ -367,9 +368,64 @@ void AWindSimHUD::DrawP1FlightHud(const AWindSimFlightPawn* FlightPawn, float Fp
 
     // --- 3. Keybind Strip (Bottom) ---
     const float StripY = Canvas->SizeY - 32.0f;
+    if (!FlightPawn->IsMenuOpen()) DrawLegend(FlightPawn, StripY - 6.0f);
     DrawRect(FLinearColor(0.02f, 0.04f, 0.07f, 0.72f), 20.0f, StripY, Canvas->SizeX - 40.0f, 24.0f);
     DrawFit(WsTr(TEXT("[Tab/F1] Menu et manettes | [F3] Zoom Vario | [Q/E] Freins | [Fleches] Sellette | [I] Gonfler | [Espace] Courir/Accel | [Pg Suiv] Oreilles (bref : gardees) | [Fin] B-stall | [Suppr 1s] Secours | [Y] Aerologie | [O] Traces + Aerologie | [W] Vent | [X/F2] Vue drone | [R] Deco | [H] Vario"), TEXT("[Tab/F1] Menu and controls | [F3] Vario zoom | [Q/E] Brakes | [Arrows] Lean | [I] Inflate | [Space] Run/Speed bar | [Page Down] Ears (short: kept) | [End] B-stall | [Delete 1s] Reserve | [Y] Air | [O] Tracks + Air | [W] Wind | [X/F2] Drone view | [R] Launch | [H] Vario")),
             FLinearColor(0.84f, 0.90f, 0.96f, 1.0f), 28.0f, StripY + 3.0f, Canvas->SizeX - 56.0f, 17.0f);
+}
+
+void AWindSimHUD::DrawLegend(const AWindSimFlightPawn* FlightPawn, float BottomY)
+{
+    struct FEntry
+    {
+        FString Text;
+        FLinearColor Color;
+    };
+    // One row for the way and one for the air, on the left: the tablet stands on the right.
+    TArray<FEntry> WayRow, AirRow;
+    const AWindSimRouteActor* Way = FlightPawn->GetTargetActor();
+    if (IsValid(Way) && !Way->IsHidden() && !Way->GetTargets().IsEmpty())
+    {
+        WayRow.Add({WsTr(TEXT("Chemin et but"), TEXT("Way and goal")), FLinearColor(1.0f, 0.0f, 0.35f)});
+        if (FlightPawn->GetGuide().IsActive() && !FlightPawn->GetGuide().IsOver())
+        {
+            WayRow.Add({WsTr(TEXT("Perdre de la hauteur"), TEXT("Lose height")), FLinearColor(0.35f, 0.05f, 1.0f)});
+            WayRow.Add({WsTr(TEXT("Finale"), TEXT("Final")), FLinearColor::White});
+        }
+    }
+    if (FlightPawn->IsAerologyVisible())
+    {
+        AirRow.Add({WsTr(TEXT("Vent"), TEXT("Wind")), FLinearColor(0.30f, 0.75f, 0.95f)});
+        AirRow.Add({WsTr(TEXT("Monte le long du relief"), TEXT("Slope lift")), FLinearColor(0.05f, 0.90f, 0.12f)});
+        AirRow.Add({WsTr(TEXT("Thermique"), TEXT("Thermal")), FLinearColor(1.0f, 0.42f, 0.0f)});
+        AirRow.Add({WsTr(TEXT("Descend"), TEXT("Sink")), FLinearColor(0.12f, 0.22f, 1.0f)});
+        AirRow.Add({WsTr(TEXT("Rouleaux"), TEXT("Rotors")), FLinearColor(0.90f, 0.02f, 0.01f)});
+    }
+    UFont* Font = GEngine->GetMediumFont() ? GEngine->GetMediumFont() : GEngine->GetSmallFont();
+    constexpr float RowH = 24.0f, Letter = 17.0f, Swatch = 12.0f;
+    for (const TArray<FEntry>* Row : {&AirRow, &WayRow})
+    {
+        if (Row->IsEmpty()) continue;
+        TArray<float> Widths;
+        float Total = 16.0f;
+        for (const FEntry& E : *Row)
+        {
+            float W = 0.0f, H = 0.0f;
+            GetTextSize(E.Text, W, H, Font, 1.0f);
+            Widths.Add(H > 0.0f ? W * Letter / H : 0.0f);
+            Total += Widths.Last() + Swatch + 24.0f;
+        }
+        float X = 20.0f;
+        DrawRect(FLinearColor(0.02f, 0.04f, 0.07f, 0.72f), X, BottomY - RowH, Total, RowH);
+        X += 16.0f;
+        for (int32 I = 0; I < Row->Num(); ++I)
+        {
+            DrawRect((*Row)[I].Color, X, BottomY - 0.5f * (RowH + Swatch), Swatch, Swatch);
+            DrawFit((*Row)[I].Text, FLinearColor(0.90f, 0.95f, 1.0f), X + Swatch + 6.0f, BottomY - RowH + 3.0f, Widths[I] + 1.0f, Letter);
+            X += Widths[I] + Swatch + 24.0f;
+        }
+        BottomY -= RowH + 4.0f;
+    }
 }
 
 void AWindSimHUD::DrawText(const FString& Text, const FLinearColor& Color, float X, float Y, UFont* Font, float Scale)

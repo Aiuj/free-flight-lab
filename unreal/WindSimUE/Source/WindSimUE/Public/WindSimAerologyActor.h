@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "WindSimSessionAdapter.h"
+#include "WindSimSign.h"
 #include "WindSimAerologyActor.generated.h"
 
 class UProceduralMeshComponent;
@@ -10,7 +11,8 @@ class UProceduralMeshComponent;
 /**
  * Visual 3D aerology overlay, sampled read-only from libwindsim's active wind field: advected wind
  * tracers, ridge lift streamlines, thermals as widening and leaning columns of rising rings, and the
- * turbulent rollers behind the relief as turning red coils.
+ * turbulent rollers behind the relief as turning red coils. Thermals and rollers carry their name.
+ * It holds everything about the air and nothing about where to go (P4-B10).
  *
  * Strictly visual: never mutates simulation state or replay hashes.
  */
@@ -30,8 +32,6 @@ public:
     /** Sample the active wind & terrain field read-only and rebuild 3D thermal + ridge-lift ribbons. */
     void RebuildFromSession(const FWindSimSessionAdapter& SessionAdapter);
 
-    /** Only the rollers, for the danger alert while the rest of the overlay is hidden. */
-    void AdvanceRollers(const FWindSimSessionAdapter& SessionAdapter, bool bShow);
     void SetAerologyVisible(bool bInVisible);
     bool IsAerologyVisible() const { return bAerologyVisible; }
     void ToggleAerologyVisible() { SetAerologyVisible(!bAerologyVisible); }
@@ -42,6 +42,8 @@ public:
 
     int32 GetLiftPathCount() const { return LiftPaths.Num(); }
     int32 GetConvectivePathCount() const { return ConvectivePathCount; }
+    /** Text on a sign, empty when hidden: thermals first, the roller last. */
+    FString GetSignText(int32 Index) const { return Signs.IsValidIndex(Index) && Signs[Index].IsShown() ? Signs[Index].GetText() : FString(); }
     double GetMaxLiftRiseM() const { return MaxLiftRiseM; }
     /** Thermals drawn as columns, and 60 m lengths of roller drawn behind the relief. */
     int32 GetColumnCount() const { return ColumnCount; }
@@ -74,8 +76,14 @@ private:
     FRibbonSection RollerRibbons;
     int32 ColumnCount = 0;
     int32 RollerCount = 0;
-    bool bRollersOnly = false;
-    double LastRollerS = -1.0;
+    /** Names on the thermals, then one on the nearest roller. */
+    void UpdateSigns(const FWindSimSessionAdapter& Session, const FVector& Pilot);
+    UPROPERTY(Transient)
+    TArray<FWindSimSign> Signs;
+    TArray<int32> ShownThermals;
+    FVector NearestRollerM = FVector::ZeroVector;
+    FVector RollerSignM = FVector::ZeroVector;
+    double RollerSignS = -1.0;
 
     TArray<FLiftPath> LiftPaths;
     int32 ConvectivePathCount = 0;

@@ -30,6 +30,8 @@ private:
     /** Names above the pins of the map: the sites, or the launches of the selected one. */
     void DrawMapLabels(const struct FWindSimPainter& P, AWindSimFlightPawn* FlightPawn);
     void DrawRotorAlert(const AWindSimFlightPawn* FlightPawn);
+    /** What the colours in the air mean, for what is shown now. */
+    void DrawLegend(const AWindSimFlightPawn* FlightPawn, float BottomY);
     /** One line, shrunk to fit MaxW. */
     void DrawFit(const FString& Text, const FLinearColor& Color, float X, float Y, float MaxW, float SizePx);
     bool GetUiMouse(float& X, float& Y) const;

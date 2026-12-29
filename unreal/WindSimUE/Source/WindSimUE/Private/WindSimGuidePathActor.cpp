@@ -3,18 +3,41 @@
 #include "Materials/MaterialInterface.h"
 #include "ProceduralMeshComponent.h"
 #include "WindSimCoord.h"
+#include "WindSimRouteActor.h"
 
 namespace
 {
     constexpr double ArrowStepM = 30.0;
+    /** Of the turns, only about the one to fly now: drawn whole they stand like a column. */
+    constexpr double TurnsShownM = 65.0;
     constexpr double FirstArrowM = 25.0; // None in the face of the pilot
     constexpr double RouteAboveGroundM = 80.0;
     constexpr double ReplanS = 2.0;
     constexpr double ResizeS = 0.5;
     // Far arrows are drawn larger, or the way would vanish after a few hundred metres.
     constexpr double FullSizeM = 120.0;
-    constexpr double MaxScale = 5.0;
+    constexpr double MaxScale = 3.5;
     constexpr double MaxScaleInTurns = 2.2; // The turns lie close together
+    /** An arrow lying flat at eye height is only a bar: it is tilted to be seen under this angle at least. */
+    constexpr double SeenUnderDeg = 35.0;
+
+    /** Of the arrows, one in how many is drawn: far ones would run together. They keep their places as the pilot comes closer. */
+    int32 OneIn(EWindSimPathLeg Leg, double DistanceM)
+    {
+        if (Leg == EWindSimPathLeg::Turns) return 1;
+        const int32 Far = DistanceM < 200.0 ? 1 : 2;
+        return Leg == EWindSimPathLeg::LaterLeg ? FMath::Max(Far, 4) : Far; // The leg after the next one is only a hint
+    }
+
+    /** Normal of the plane of an arrow: up, tilted towards the pilot when they see it from too close to its edge. */
+    FVector ArrowNormal(const FVector& ToPilot)
+    {
+        const FVector Level(ToPilot.X, ToPilot.Y, 0.0);
+        const double ElevationDeg = FMath::RadiansToDegrees(FMath::Atan2(ToPilot.Z, Level.Size()));
+        if (Level.IsNearlyZero() || FMath::Abs(ElevationDeg) >= SeenUnderDeg) return FVector::UpVector;
+        const double Tilt = FMath::DegreesToRadians(SeenUnderDeg - ElevationDeg);
+        return FVector::UpVector * FMath::Cos(Tilt) + Level.GetSafeNormal() * FMath::Sin(Tilt);
+    }
 
     /** The material reads them as linear, so weak channels stay near 0. Unlike the colours of the aerology. */
     FColor ColorOf(EWindSimPathLeg Leg)
@@ -23,7 +46,7 @@ namespace
         {
             case EWindSimPathLeg::Turns: return FColor(110, 0, 255);
             case EWindSimPathLeg::Final: return FColor(255, 255, 255);
-            case EWindSimPathLeg::LaterLeg: return FColor(0, 60, 255);
+            case EWindSimPathLeg::LaterLeg: return FColor(70, 0, 110);
             default: return FColor(255, 0, 90);
         }
     }
@@ -54,9 +77,8 @@ TArray<FWindSimPathPoint> AWindSimGuidePathActor::PlanRoute(const FWindSimRoute&
     TArray<FWindSimPathPoint> Out;
     const FWindSimTelemetry& T = Session.GetTelemetry();
     FVector From(T.EastM, T.NorthM, T.UpM);
-    int32 First = FMath::Max(0, Next);
     // Inside the start cylinder the way is out of it, to the first beacon.
-    if (First == 0 && Route.Turnpoints.Num() > 1 && FVector::Dist2D(From, Route.Turnpoints[0].CenterEnuM) < Route.Turnpoints[0].RadiusM) First = 1;
+    const int32 First = AWindSimRouteActor::FirstTurnpoint(Route, Next, T);
     for (int32 K = First; K < Route.Turnpoints.Num(); ++K)
     {
         const FWindSimTurnpoint& P = Route.Turnpoints[K];
@@ -147,26 +169,39 @@ void AWindSimGuidePathActor::Rebuild(const FWindSimTelemetry& T)
             Indices.Append({I, I + 1, I + 2, I, I + 2, I + 3, I, I + 2, I + 1, I, I + 3, I + 2});
         }
     };
+    double TurnsTopM = -TNumericLimits<double>::Max();
+    for (const FWindSimPathPoint& P : Path) if (P.Leg == EWindSimPathLeg::Turns) TurnsTopM = FMath::Max(TurnsTopM, P.EnuM.Z);
+    TurnsTopM = FMath::Min(TurnsTopM, Pilot.Z + 10.0);
     double Travelled = 0.0, NextArrow = FirstArrowM;
+    int32 Place = 0;
     for (int32 I = 1; I < Path.Num(); ++I)
     {
         const FVector A = Path[I - 1].EnuM, D = Path[I].EnuM - A;
         const double Length = D.Size();
         if (Length < 1e-3) continue;
         const FVector Along = D / Length;
-        const FVector Right = FVector::CrossProduct(Along, FVector::UpVector).GetSafeNormal();
-        for (; NextArrow <= Travelled + Length; NextArrow += ArrowStepM)
+        for (; NextArrow <= Travelled + Length; NextArrow += ArrowStepM, ++Place)
         {
             const FVector Tip = A + Along * (NextArrow - Travelled);
+            if (Path[I].Leg == EWindSimPathLeg::Turns && (Tip.Z > TurnsTopM || Tip.Z < TurnsTopM - TurnsShownM)) continue;
+            if (Place % OneIn(Path[I].Leg, FVector::Dist(Tip, Pilot)) != 0) continue;
             const FColor Color = ColorOf(Path[I].Leg);
             const double Scale = FMath::Clamp(FVector::Dist(Tip, Pilot) / FullSizeM, 1.0, Path[I].Leg == EWindSimPathLeg::Turns ? MaxScaleInTurns : MaxScale);
-            for (const double Side : {-1.0, 1.0}) Bar(Tip - (Along * 5.0 + Right * Side * -4.0) * Scale, Tip, 0.45 * Scale, Color);
+            const FVector Normal = ArrowNormal(Pilot - Tip);
+            const FVector Ahead = FVector::VectorPlaneProject(Along, Normal).GetSafeNormal();
+            const FVector Right = FVector::CrossProduct(Ahead, Normal);
+            for (const double Side : {-1.0, 1.0}) Bar(Tip - (Ahead * 5.0 + Right * Side * -4.0) * Scale, Tip, 0.45 * Scale, Color);
             ++ArrowCount;
         }
         Travelled += Length;
     }
-    if (Vertices.IsEmpty()) return;
+    if (Vertices.IsEmpty())
+    {
+        Mesh->ClearAllMeshSections();
+        return;
+    }
     // The same arrows with another size keep their buffers.
-    if (Mesh->GetNumSections() > 0) Mesh->UpdateMeshSection(0, Vertices, Normals, UV, Colors, TArray<FProcMeshTangent>());
+    if (Mesh->GetNumSections() > 0 && DrawnVertices == Vertices.Num()) Mesh->UpdateMeshSection(0, Vertices, Normals, UV, Colors, TArray<FProcMeshTangent>());
     else Mesh->CreateMeshSection(0, Vertices, Indices, Normals, UV, Colors, TArray<FProcMeshTangent>(), false);
+    DrawnVertices = Vertices.Num();
 }
