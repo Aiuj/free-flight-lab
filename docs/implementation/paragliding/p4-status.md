@@ -51,7 +51,7 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 | P4-B17 | Sites download by themselves when they are chosen (owner request) | A→O | review | Claude, 2026-12-30 | Same branch and ADR as B16. The owner approved network use for this. The three site files were published on 2026-12-30 with the owner's approval. Unreal slot released. Human step 32 |
 | P4-B18 | The game must appear in Steam after the install, even when Steam is open (owner report) | A→O | review | Claude, 2026-12-30 | Branch `p4/B16-site-packs`. The installer offers to close and reopen Steam. Human step 33 |
 | P4-B19 | Bypass OpenXR Toolkit for the game | A→O | review | Codex, 2026-12-30 | `p4/B19-openxr-toolkit`, d86ace7. CI passed, Unreal slot released. Human step 34 |
-| P4-B20 | More realistic take-off and handling on the ground (owner request) | A→O | in progress | Claude, 2026-12-30 | Branch `p4/B20-launch-and-handling`. Unreal slot claimed |
+| P4-B20 | More realistic take-off and handling on the ground (owner request) | A→O | review | Claude, 2026-12-30 | Branch `p4/B20-launch-and-handling`. [ADR-0037](../../decisions/0037-take-off-as-a-swinging-wing.md). All values *estimates*. Unreal slot released. Human step 35 |
 
 ## Next step
 
@@ -340,6 +340,7 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 
 33. With `build\installer-b20\FreeFlightLab-0.2.0-alpha-win64-setup.exe`, install in VR mode with Steam open (P4-B18). The installer should offer to close Steam and open it again. Answer yes: is *Free Flight Lab* in the Steam library with its pictures, and does it start in the headset from there? Do it once more and answer no: the message should tell you to quit Steam and open it again.
 34. On the affected Quest 3 PC, enable OpenXR Toolkit for the game, install the local P4-B19 test build and start it from Steam in VR without extra flags. Check that the tablet stays visible at La Romanière for at least 60 seconds, try the controls and fly. Confirm the bypass log precedes OpenXR initialization and the Toolkit DLL is absent from the game process. Report any crash with the log and crash folder.
+35. Judge the take-off (P4-B20). Run `build\installer-b21\FreeFlightLab-0.2.0-alpha-win64-setup.exe` and follow the [checklist for the take-off](../../setup/flight-handling.md#checklist-for-the-take-off-owner), on the desktop and in the headset. Best with a pilot: the rise, the overshoot, the length of the run and the lift-off are *estimates*.
 
 ## Checks for P4-B16 (2026-12-30, Ryzen 9 9950X, RTX 5080)
 
@@ -380,6 +381,9 @@ The handling guide now lists four routes. In the local development package, open
 
 ## Follow-ups
 
+- The slowest steady flight at 75 % brake is about 31 km/h, which seems fast. Check with a pilot or a published figure (P4-B20, not changed).
+- The route flights of the C++ tests run at 250 Hz since `25cb469`, to save time. The game runs at 1000 Hz. Consider one full-rate route flight in the CI.
+- A flight recorded before P4-B20 does not replay to the same hash if it holds a take-off.
 - The base package holds the NNE denoiser of Unreal (about 90 MB of models), which the game does not seem to use. Check, then turn the plugin off.
 
 - VR through SteamVR: the frame rate is not known yet. In the short trial of P4-B18 the headset was in standby, without focus, and the frames took 158 ms.
@@ -437,3 +441,18 @@ Cause, from the logs of Steam and Windows on this PC: Steam reads `shortcuts.vdf
 - Built with `scripts/unreal.ps1 package -Standalone -ArchiveDir "$PWD\build\b19"`. On RTX 5080 with Oculus runtime 1.210.0 and no Toolkit installed, ran `build\b19\Windows\FreeFlightLab.exe -vr -RenderOffscreen -WindSimShotAt=2 -WindSimShot=C:\Dev\julien\free-flight-lab\build\b19-default.png` with and without `-AllowOpenXRToolkit`. Both exited 0 and logged the expected policy before OpenXR initialization. SteamVR and the affected headset remain human step 34.
 - Local only, built with `uv run python -m tools.release.installer --package build/b19/Windows --output build/installer-b19-toolkit --version 0.2.0-toolkit.1`. Installer SHA-256 `1c3a5f9b1880ed3e0d4ed10c8f55298b74a1edb95a7639e1d563cea54e91412a`. Site archive URLs and hashes match 0.2.0-alpha. Only the installed size estimates differ by six bytes per site.
 - `scripts/ci.ps1` passed (180 Python tests, four CMake presets). `scripts/unreal.ps1 build` passed. `scripts/unreal.ps1 test` passed 64/64 on rerun without edits. Follow-up: first run failed only the damaged archive check in `WindSim.P4.SiteDownload`. The new Toolkit test passed both times.
+
+## Checks for P4-B20 (2026-12-30, Ryzen 9 9950X, RTX 5080)
+
+This task also reviewed two commits on `main` that were not on the board: `aece0c4` (lean in the harness on by default in VR, first forward and reverse take-off) and `25cb469` (route flight tests at 250 Hz, CTest in parallel). What was found and changed is in [ADR-0037](../../decisions/0037-take-off-as-a-swinging-wing.md). The coefficients of the wing in flight did not change.
+
+All on `22fbc68`:
+
+- `scripts/ci.ps1`: passed on every preset, 180 Python tests. CTest `win-release`: 21 of 21.
+- `scripts/unreal.ps1 test`: 65 of 65. The new test is `WindSim.P4.LaunchFeel`. The guided flights land: Planfait to Perroix in 367 s, Entrevernes to Lathuile in 384 s.
+- Take-offs on 12 launches of three sites, running from the start: feet off the ground after 4.2 to 10.7 s without wind, 2.8 to 3.1 s in 1.5 m/s, 1.9 s in 3 m/s, 1.1 to 1.3 s in 5 to 7 m/s. No fold up to 7.5 m/s. The speed changes by 0.3 m/s at most when the feet leave the ground, except 2.0 m/s at Les Vernis without wind, where the ground drops away. Measured with a throwaway program, not kept in the repository.
+- One test wind went from 6 to 4 m/s: in a uniform wind of 6 m/s the glider skims a 20 degree slope without landing. The reason is in the test.
+- Package: `scripts/unreal.ps1 package -Standalone -ArchiveDir "$PWD\build\b21"`. Offscreen, replays of take-offs show the wing lying behind, rising, overhead, in front of a pilot who turned (lines crossed), and in flight.
+- Installer: `uv run python -m tools.release.installer --package build/b21/Windows --output build/installer-b21 --version 0.2.0-alpha`. 0.61 GB, SHA-256 `82021b194d0413e15ca6381f3dc2acb2a5a88231b580a7e5566fdb32b5460e0a`. `catalog.json` is identical to the one of `installer-b20`, so the published archives still fit.
+- Local only. This installer has the same version number as the one of `installer-b20`: tell them apart by the SHA-256.
+- Not checked by an agent: the installer was not run, because it would replace the game installed on this PC. Handling, comfort and picture in the headset (human step 35).
