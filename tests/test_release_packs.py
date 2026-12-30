@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import zipfile
 from pathlib import Path
@@ -121,18 +122,31 @@ def test_the_register_covers_every_released_site() -> None:
         assert (release.REPO_ROOT / "tools/site_pipeline/site_defs" / f"{site}.json").is_file()
 
 
-def test_archives_unpack_over_the_game(two: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_the_game_finds_each_site_at_a_fixed_address(
+    two: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     base = run(two)
     monkeypatch.setattr(packs, "chunks", lambda: {PACKED: CHUNK})
     game, out = two.parent / "game", two.parent / "out"
-    out.mkdir()
-    indexes = installer.check_packs(game, base)
-    row = installer.write_packs(game, out, "1.2.3", indexes)["packs"][0]
-    assert json.loads((out / packs.CATALOG).read_text("utf-8"))["packs"] == [row]
-    archive = out / row["file"]
-    assert row["sha256"] == release._digest(archive)
+    installer.check_packs(game, base)
+    catalog = installer.write_packs(game, out, base["compat"])
+    assert json.loads((out / packs.CATALOG).read_text("utf-8")) == catalog
+    assert catalog["compat"] == base["compat"]
+    row = catalog["sites"][0]
+    assert row["meta"]["name"] == "Far lake"
+    assert row["url"].startswith(
+        f"https://github.com/Aiuj/free-flight-lab/releases/download/sites-{base['compat']}/"
+    )
+    archive = out / packs.tag(base["compat"]) / row["url"].rpartition("/")[2]
+    assert archive.name == f"{PACKED}-{row['sha256'][:8]}.zip"
+    assert (row["sha256"], row["size_bytes"]) == (release._digest(archive), archive.stat().st_size)
     with zipfile.ZipFile(archive) as content:
+        assert content.testzip() is None
         assert set(content.namelist()) == files(two.parent / "packs" / PACKED)
+    # Made again from the same content, on another day: the same file, nothing to publish.
+    for path in (two.parent / "packs").rglob("*"):
+        os.utime(path, (1_000_000_000, 1_000_000_000))
+    assert installer.write_packs(game, out, base["compat"]) == catalog
     with pytest.raises(ValueError, match="not made with"):
         installer.check_packs(game, base | {"compat": "other"})
 

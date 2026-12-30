@@ -214,6 +214,10 @@ public:
     int32 GetSelectedLaunchIndex() const;
     const FWindSimPlace& GetSelectedLaunch() const;
     EWindSimStartKind GetSelectedStart() const;
+    /** What the page says about a site that is not on this machine yet: size, progress or problem. */
+    FString GetSiteDownloadText(const FWindSimSiteOption& Site) const;
+    /** The site that opens as soon as it is downloaded. Empty when the player did not ask for it. */
+    const FString& GetSiteToOpen() const { return SiteToOpen; }
     bool IsOpeningSite() const { return bOpeningSite; }
     const AWindSimRegionMap* GetRegionMap() const { return RegionMap; }
     /** 3D models for the pages. Null without a screen, as in tests. */
@@ -537,6 +541,11 @@ private:
     int32 OtherSiteLaunch = 0;
     FWindSimAerologySettings LoadedSiteAerology; // Kept while another site is selected
     bool bOpeningSite = false;
+    void UpdateSiteDownloads();
+    FString SiteToOpen;
+    bool bTakeOffWhenOpen = false;
+    uint32 SeenDownloadRevision = 0;
+    int32 SeenInstalledCount = 0;
     FString SettingsPath;
     FString LastSavedSettings;
     bool bStartDirect = false;

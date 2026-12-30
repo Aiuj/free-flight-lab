@@ -1,8 +1,8 @@
-# ADR-0036: a base game with La Romanière, and one pack for each other site
+# ADR-0036: a base game with La Romanière, and other sites downloaded on demand
 
 - **Status:** in review
 - **Date:** 2026-12-30
-- **Task:** P4-B16 (owner request)
+- **Task:** P4-B16 and P4-B17 (owner requests)
 
 ## Context
 
@@ -26,10 +26,19 @@ Option 3.
 - **The path decides the chunk**, not the references between assets. The default rules of Unreal would copy a shared texture into every pack. A site must therefore never use an asset of another site.
 - **Compatibility key.** Cooked levels hold no field names, so a pack made for other classes may crash the game. The key is a digest of the stored fields of the C++ classes, the engine build, the render settings and the `format` number of the register. The base game and the packs both carry it, and the game leaves out a site whose key differs. Raise `format` by hand when a shared asset moves or the layout of the site data changes.
 - **Update and removal.** The installer keeps the packs with the right key, removes the others and says which. The uninstaller removes every pack, and leaves settings and flights.
-- `installer` also writes one archive for each pack, and `site-packs.json`: name, position, sizes, digest and key of each. The download from the game will read it.
+
+### Download from the game (P4-B17)
+
+- **The player never handles a pack.** Every site is on the map. A click on one that is not on the machine downloads it, and *Go to the launch* opens it as soon as it is there, without a restart. It then stays on the disk and works offline.
+- **Fixed address:** `https://github.com/Aiuj/free-flight-lab/releases/download/sites-<key>/<site>-<digest>.zip`. The release is named after the compatibility key, so each version of the game finds the files that suit it. **A published archive is never replaced or deleted**: a new content has a new name.
+- **The catalog comes with the installer** (`sites/catalog.json`): address, size, SHA-256, places and names. The game asks nothing on the network before the player chooses a site, shows the map offline, and accepts only the exact file that the installer names. The price: a new site appears with a new version of the game.
+- **Request:** a plain `GET` with the user agent `FreeFlightLab`. No identifier, no telemetry. GitHub sees the network address of the player, as for any download.
+- **Safety:** https only, digest checked before anything is unpacked, and an archive may write only in the three places of its own site.
+- **Interruptions:** a stopped or broken download goes on from where it was. The folder `sites/<id>` moves in last: without it the site does not exist.
 
 ## Consequences
 
 - A change of a stored field, of the engine or of a render setting means new packs for every site. A change of the physics, the menus or the texts does not.
 - Moustiers and Aiguines are one place with two levels, and so two packs. With only one of them the place works, but some launches are outside its detailed square.
-- For now a player unpacks an archive over the game folder by hand. Choosing and downloading a site inside the game is a separate task: it needs a place to host the files, and the owner's approval for a game that uses the network.
+- The archives must be online before the installer that names them. The files of a key stay online as long as a game with that key is in use.
+- Without a network, an archive can still be unpacked by hand over the game folder.

@@ -5,6 +5,7 @@
 
 #include "Dom/JsonObject.h"
 #include "HAL/FileManager.h"
+#include "Misc/Base64.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonSerializer.h"
@@ -19,6 +20,7 @@
 #include "WindSimSettings.h"
 #include "WindSimAssetManager.h"
 #include "WindSimSite.h"
+#include "WindSimSiteStore.h"
 
 namespace
 {
@@ -100,6 +102,74 @@ bool FWindSimSitePacksTest::RunTest(const FString& Parameters)
     TestFalse(TEXT("Another version"), FWindSimSiteOption::PackFits(Folder.Path, TEXT("old")));
     TestFalse(TEXT("Unreadable"), FWindSimSiteOption::PackFits(Folder.Path, TEXT("broken")));
     TestTrue(TEXT("Not a pack"), FWindSimSiteOption::PackFits(Folder.Path, TEXT("repository")));
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWindSimSiteDownloadTest, "WindSim.P4.SiteDownload", AlphaFlags)
+
+bool FWindSimSiteDownloadTest::RunTest(const FString& Parameters)
+{
+    (void)Parameters;
+    using FStore = FWindSimSiteStore;
+    // The catalog
+    const FString Meta = TEXT("{\"site_id\":\"lake\",\"name\":\"Lake\",\"region\":\"Alps\",\"lat_deg\":45,\"lon_deg\":6,")
+        TEXT("\"launches\":[{\"name\":\"Top\",\"east_m\":0,\"north_m\":0,\"up_m\":900}],\"landings\":[{\"name\":\"Low\",\"east_m\":9,\"north_m\":0,\"up_m\":500}],")
+        TEXT("\"bounds_enu_m\":{\"x_min\":-9,\"x_max\":9,\"y_min\":-9,\"y_max\":9}}");
+    const auto Catalog = [&](const FString& Url, const FString& SiteMeta)
+    {
+        return FString::Printf(TEXT("{\"compat\":\"a1\",\"sites\":[{\"url\":\"%s\",\"sha256\":\"00\",\"size_bytes\":5000000000,\"installed_bytes\":2,\"meta\":%s}]}"), *Url, *SiteMeta);
+    };
+    const FString Good = Catalog(TEXT("https://x.org/lake-00.zip"), Meta);
+    const TArray<FWindSimSitePack> Packs = FStore::ParseCatalog(Good, TEXT("a1"));
+    if (!TestEqual(TEXT("One site"), Packs.Num(), 1)) return false;
+    TestFalse(TEXT("It is not on this machine"), Packs[0].Site.bInstalled);
+    TestEqual(TEXT("Its name"), Packs[0].Site.DisplayName, FString(TEXT("Lake")));
+    TestEqual(TEXT("A size above 4 GB"), Packs[0].SizeBytes, static_cast<int64>(5000000000));
+    TestEqual(TEXT("Another version of the game"), FStore::ParseCatalog(Good, TEXT("b2")).Num(), 0);
+    TestEqual(TEXT("An address without https"), FStore::ParseCatalog(Catalog(TEXT("http://x.org/a.zip"), Meta), TEXT("a1")).Num(), 0);
+    TestEqual(TEXT("An id that leaves its folder"), FStore::ParseCatalog(Catalog(TEXT("https://x.org/a.zip"), Meta.Replace(TEXT("\"lake\""), TEXT("\"../lake\""))), TEXT("a1")).Num(), 0);
+    TestEqual(TEXT("A test server"), FStore::ParseCatalog(Good, TEXT("a1"), TEXT("http://127.0.0.1:1"))[0].Url, FString(TEXT("http://127.0.0.1:1/lake-00.zip")));
+
+    // What an archive may write
+    for (const TCHAR* Name : {TEXT("sites/lake/a/b.json"), TEXT("scenarios/lake-p1.json"), TEXT("WindSimUE/Content/Paks/sites/lake/p.pak")})
+        TestTrue(Name, FStore::IsAllowedPath(Name, TEXT("lake")));
+    for (const TCHAR* Name : {TEXT("sites/lake/../other/a"), TEXT("sites/other/a"), TEXT("FreeFlightLab.exe"), TEXT("scenarios/lake-/../a.json"),
+                              TEXT("scenarios/other-p1.json"), TEXT("C:/a"), TEXT("sites/lake/a\\b"), TEXT("WindSimUE/Content/Paks/pakchunk0.pak")})
+        TestFalse(Name, FStore::IsAllowedPath(Name, TEXT("lake")));
+
+    // A real archive, made with Python
+    const FString Archive =
+        TEXT("UEsDBBQAAAAAAAAAIQDgiRdvEAAAABAAAAAUAAAAc2l0ZXMvbGFrZS9wYWNrLmpzb257ImNvbXBhdCI6ICJhMSJ9UEsDBBQAAAAIAAAAIQCCLr")
+        TEXT("I9FwAAAEAGAAAYAAAAc2l0ZXMvbGFrZS90ZXJyYWluL2EudHh0K0ktKkrMzFMoGaVH6VF6lB6lR2kSaABQSwMEFAAAAAgAAAAhAEO/pqMEAAAA")
+        TEXT("AgAAABYAAABzY2VuYXJpb3MvbGFrZS1wMS5qc29uq64FAFBLAwQUAAAAAAAAACEAE8zqmgUAAAAFAAAAOAAAAFdpbmRTaW1VRS9Db250ZW50L1")
+        TEXT("Bha3Mvc2l0ZXMvbGFrZS9wYWtjaHVuazktV2luZG93cy51Y2FzbGV2ZWxQSwECFAAUAAAAAAAAACEA4IkXbxAAAAAQAAAAFAAAAAAAAAAAAAAA")
+        TEXT("gAEAAAAAc2l0ZXMvbGFrZS9wYWNrLmpzb25QSwECFAAUAAAACAAAACEAgi6yPRcAAABABgAAGAAAAAAAAAAAAAAAgAFCAAAAc2l0ZXMvbGFrZS")
+        TEXT("90ZXJyYWluL2EudHh0UEsBAhQAFAAAAAgAAAAhAEO/pqMEAAAAAgAAABYAAAAAAAAAAAAAAIABjwAAAHNjZW5hcmlvcy9sYWtlLXAxLmpzb25Q")
+        TEXT("SwECFAAUAAAAAAAAACEAE8zqmgUAAAAFAAAAOAAAAAAAAAAAAAAAgAHHAAAAV2luZFNpbVVFL0NvbnRlbnQvUGFrcy9zaXRlcy9sYWtlL3Bha2")
+        TEXT("NodW5rOS1XaW5kb3dzLnVjYXNQSwUGAAAAAAQABAAyAQAAIgEAAAAA");
+    TArray<uint8> Bytes;
+    FBase64::Decode(Archive, Bytes);
+    const FAlphaFolder Folder(TEXT("SiteDownload"));
+    const FString Zip = FPaths::Combine(Folder.Path, TEXT("lake.zip")), New = FPaths::Combine(Folder.Path, TEXT("new")), Root = FPaths::Combine(Folder.Path, TEXT("game"));
+    FFileHelper::SaveArrayToFile(Bytes, *Zip);
+    TestEqual(TEXT("SHA-256"), FStore::HashFile(Zip), FString(TEXT("7c989cd0705a6c24af55c67364df3a89211a43ae45fbfffe986580f65df398de")));
+    TestFalse(TEXT("The archive of another site"), FStore::Unpack(Zip, New, TEXT("other")));
+    TestFalse(TEXT("writes nothing"), IFileManager::Get().DirectoryExists(*New));
+    TestTrue(TEXT("Unpacked"), FStore::Unpack(Zip, New, TEXT("lake")));
+    FString Text;
+    TestTrue(TEXT("Packed file"), FFileHelper::LoadFileToString(Text, *FPaths::Combine(New, TEXT("sites/lake/terrain/a.txt"))));
+    TestEqual(TEXT("with its content"), Text.Len(), 1600);
+
+    FFileHelper::SaveStringToFile(TEXT("old"), *FPaths::Combine(Root, TEXT("sites/lake/old.txt")));
+    FFileHelper::SaveStringToFile(TEXT("kept"), *FPaths::Combine(Root, TEXT("scenarios/other-p1.json")));
+    TestTrue(TEXT("Installed"), FStore::MoveIntoGame(New, Root, TEXT("lake")));
+    for (const TCHAR* Name : {TEXT("sites/lake/pack.json"), TEXT("scenarios/lake-p1.json"), TEXT("scenarios/other-p1.json"), TEXT("WindSimUE/Content/Paks/sites/lake/pakchunk9-Windows.ucas")})
+        TestTrue(Name, FPaths::FileExists(FPaths::Combine(Root, Name)));
+    TestFalse(TEXT("Nothing left of the older one"), FPaths::FileExists(FPaths::Combine(Root, TEXT("sites/lake/old.txt"))));
+
+    Bytes[60] ^= 1; // In the content of the first file
+    FFileHelper::SaveArrayToFile(Bytes, *Zip);
+    TestFalse(TEXT("A damaged archive"), FStore::Unpack(Zip, New, TEXT("lake")));
     return true;
 }
 

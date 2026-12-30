@@ -17,11 +17,16 @@ public class WindSimUE : ModuleRules
             "XRBase",
             "RHI",
             "RenderCore",
+            "HTTP",
             "Json",
             "JsonUtilities",
             "ProceduralMeshComponent",
             "Landscape"
         });
+
+        // Download of the sites (WindSimSiteStore): zip files and their SHA-256
+        AddEngineThirdPartyPrivateStaticDependencies(Target, "zlib");
+        PublicSystemLibraries.Add("bcrypt.lib");
 
         if (Target.bBuildEditor)
         {

@@ -21,7 +21,7 @@ To build it yourself, follow [Building from source](setup/building-from-source.m
 | Disk | About 2.5 GB | Same |
 | Controls | Keyboard, or an Xbox-type gamepad | Two OpenXR motion controllers (Touch, Valve Index, Vive, WMR) |
 | Headset | None | Any OpenXR PCVR headset (SteamVR or Meta Horizon Link; tested on Meta Quest 3) |
-| Network | Not needed | Not needed by the game. Air Link / Steam Link use your Wi-Fi |
+| Network | Only to download a site, once | Only to download a site, once. Air Link / Steam Link use your Wi-Fi |
 
 - The game does not run on a standalone headset alone: the PC does the work.
 - Only the Meta Quest 3 has been physically tested so far. Controller bindings for Valve Index, HTC Vive and Windows Mixed Reality are included via OpenXR, and feedback from those headsets is welcome.
@@ -36,21 +36,17 @@ The game comes as an installer, `FreeFlightLab-<version>-win64-setup.exe`.
 3. Choose how you want to play. **On the PC screen**: the shortcuts start the game on the screen, and a second one, **Free Flight Lab (VR headset)**, starts it in VR. **In a VR headset**: the shortcuts start it in VR, a second one, **Free Flight Lab (screen)**, starts it on the screen, and the game is added to the **SteamVR** library (`.vrmanifest`) and/or the **Meta Horizon Link** library when installed. Run the installer again to change.
 4. Start the game from the Start menu: **Free Flight Lab**.
 
-### Add flying sites
+### Flying sites
 
-The installer holds La Romanière. Each other site is a pack, `FreeFlightLab-<version>-site-<name>.zip`, on the same page as the installer. Take the packs of the same version as your game.
+The installer holds La Romanière. The other sites are on the map too, and the game downloads one when you choose it: click it, then **Go to the launch**. The page shows the size and the progress, and the site opens when it is ready. Press the button again to stop; the download goes on from there next time.
 
-1. Close the game.
-2. Right-click the pack, choose **Extract All**, and give the folder of the game: `%LOCALAPPDATA%\Programs\FreeFlightLab`. If Windows asks, let it merge the folders.
-3. Start the game. The site has a pin on the map.
+A site is about 500 MB. Once it is there, it stays and works without a network. The game uses the network for this only, and sends nothing about you. The files come from GitHub.
 
-Moustiers and Aiguines are one place on the map, in two packs. Take both to have full detail at each launch.
-
-To remove a site, close the game and delete its folder in `sites` and in `WindSimUE\Content\Paks\sites`.
+To free the space, close the game and delete the folder of the site in `sites` and in `WindSimUE\Content\Paks\sites`.
 
 ### Update or remove the game
 
-To remove it, open **Settings → Apps** in Windows. Your settings and flights stay in `%LOCALAPPDATA%\Programs\FreeFlightLab\WindSimUE\Saved`: delete that folder if you do not want them. To update, run the newer installer over the old one. It keeps the sites that still work with the new version, and names those to download again.
+To remove it, open **Settings → Apps** in Windows. Your settings and flights stay in `%LOCALAPPDATA%\Programs\FreeFlightLab\WindSimUE\Saved`: delete that folder if you do not want them. To update, run the newer installer over the old one. It keeps the sites that still work with the new version. The game downloads the others again when you choose them.
 
 Below, paths such as `WindSimUE\Saved` start in the folder of the game, `%LOCALAPPDATA%\Programs\FreeFlightLab`.
 
@@ -183,7 +179,7 @@ Your choices are kept in `WindSimUE\Saved\WindSim\settings.json`. **R** on a men
 | The wing does not rise or falls back | Look at the compass on the page of the site: the wind must come from the front |
 | The game is in the wrong language | In the main menu, change *Langue / Language* |
 | The game starts straight on the launch | In the main menu, set *At start-up* to *Map and menu* |
-| A site is not on the map | Check that its folder is in `sites`, in the folder of the game, and not one level deeper. Then check that the pack and the game have the same version |
+| A site does not download | Check the connection and the free space (about 1.5 GB), then press the button again |
 | Windows reports a missing file | Run the installer again |
 | The game crashes | Send `WindSimUE\Saved\Logs\WindSimUE.log` and the folder `WindSimUE\Saved\Crashes`. They can contain the name of your Windows account and PC |
 

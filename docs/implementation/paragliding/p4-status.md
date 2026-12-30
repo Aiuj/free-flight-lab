@@ -48,6 +48,7 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 | P4-B14 | Stronger ridge/crest lift near relief, flat-ground vertical gradient, and mini-thermal bubbles (owner request) | A→O | review | Antigravity, 2026-12-29 | Branch `p4/B14-ridge-lift-and-bubbles`. Amends [ADR-0034](../../decisions/0034-easy-or-realistic-slope-lift.md). All values *estimates*. Human step 30 |
 | P4-B15 | SteamVR library registration in the Windows installer and multi-headset OpenXR controller bindings (owner request) | A→O | review | Antigravity, 2026-12-30 | Branch `p4/B15-steamvr-and-openxr-input`. `.vrmanifest` via `vrpathreg.exe`, OpenXR bindings for Oculus Touch, Valve Index, HTC Vive, and WMR. Human step 31 |
 | P4-B16 | Small installer: base game with La Romanière, one pack for each other site (owner request) | A→O | review | Claude, 2026-12-30 | Branch `p4/B16-site-packs`. [ADR-0036](../../decisions/0036-site-packs.md). Installer 0.61 GB instead of 1.93, packs under 0.5 GB each. Not published. Human step 32 |
+| P4-B17 | Sites download by themselves when they are chosen (owner request) | A→O | in progress | Claude, 2026-12-30 | Same branch and ADR as B16. The owner approved network use for this. Unreal slot claimed |
 
 ## Next step
 
@@ -362,7 +363,6 @@ The handling guide now lists four routes. In the local development package, open
 
 ## Follow-ups
 
-- Site packs (P4-B16): choose and download a site from the map of the game, with `site-packs.json`. Needs a host for the files and the owner's approval for network use.
 - README and website still describe the published release (2 GB, four sites). Change them when the base installer is published.
 - The base package holds the NNE denoiser of Unreal (about 90 MB of models), which the game does not seem to use. Check, then turn the plugin off.
 

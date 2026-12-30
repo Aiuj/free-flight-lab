@@ -95,6 +95,7 @@ def test_the_installer_script_compiles_with_inno_setup(tmp_path: Path) -> None:
     (pkg / "LISEZ-MOI.txt").write_text("readme", encoding="utf-8")
     (pkg / "ATTRIBUTIONS.txt").write_text("credits", encoding="utf-8")
     (card / "original.jpg").write_bytes(b"img")
+    (out / "catalog.json").write_text("{}", encoding="utf-8")
     (grid / "2672438044p.jpg").write_bytes(b"img")
     cmd = installer.command(compiler, pkg, out, "0.1.0-alpha", "a1")
     cmd = [

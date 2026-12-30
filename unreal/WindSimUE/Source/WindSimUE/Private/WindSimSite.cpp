@@ -8,6 +8,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "WindSimCoord.h"
+#include "WindSimSiteStore.h"
 #include "WindSimUE.h"
 
 namespace
@@ -121,21 +122,27 @@ bool FWindSimSiteOption::LoadFromFarMeta(const FString& JsonPath, FWindSimSiteOp
     {
         return false;
     }
+    if (LoadFromJson(*Root, Out)) return true;
+    UE_LOG(LogWindSimUE, Warning, TEXT("Site file %s is incomplete"), *JsonPath);
+    return false;
+}
+
+bool FWindSimSiteOption::LoadFromJson(const FJsonObject& Root, FWindSimSiteOption& Out)
+{
     FWindSimSiteOption S;
     const TSharedPtr<FJsonObject>* Bounds = nullptr;
     double X0 = 0, X1 = 0, Y0 = 0, Y1 = 0;
-    if (!Root->TryGetStringField(TEXT("site_id"), S.Id) || !Root->TryGetStringField(TEXT("name"), S.DisplayName) ||
-        !Root->TryGetStringField(TEXT("region"), S.RegionLabel) ||
-        !Root->TryGetNumberField(TEXT("lat_deg"), S.LatitudeDeg) || !Root->TryGetNumberField(TEXT("lon_deg"), S.LongitudeDeg) ||
-        !Root->TryGetObjectField(TEXT("bounds_enu_m"), Bounds) || Bounds == nullptr ||
+    if (!Root.TryGetStringField(TEXT("site_id"), S.Id) || !Root.TryGetStringField(TEXT("name"), S.DisplayName) ||
+        !Root.TryGetStringField(TEXT("region"), S.RegionLabel) ||
+        !Root.TryGetNumberField(TEXT("lat_deg"), S.LatitudeDeg) || !Root.TryGetNumberField(TEXT("lon_deg"), S.LongitudeDeg) ||
+        !Root.TryGetObjectField(TEXT("bounds_enu_m"), Bounds) || Bounds == nullptr ||
         !(*Bounds)->TryGetNumberField(TEXT("x_min"), X0) || !(*Bounds)->TryGetNumberField(TEXT("x_max"), X1) ||
         !(*Bounds)->TryGetNumberField(TEXT("y_min"), Y0) || !(*Bounds)->TryGetNumberField(TEXT("y_max"), Y1))
     {
-        UE_LOG(LogWindSimUE, Warning, TEXT("Site file %s is incomplete"), *JsonPath);
         return false;
     }
-    S.Launches = ReadPlaces(*Root, TEXT("launches"));
-    S.Landings = ReadPlaces(*Root, TEXT("landings"));
+    S.Launches = ReadPlaces(Root, TEXT("launches"));
+    S.Landings = ReadPlaces(Root, TEXT("landings"));
     if (S.Launches.IsEmpty() || S.Landings.IsEmpty())
     {
         return false;
@@ -155,14 +162,14 @@ bool FWindSimSiteOption::LoadFromFarMeta(const FString& JsonPath, FWindSimSiteOp
     S.MapGridSize = FMath::Clamp(FMath::RoundToInt((X1 - X0) / 10.0), 640, 2560);
     S.bFar = true;
     const TSharedPtr<FJsonObject>* Place = nullptr;
-    if (Root->TryGetObjectField(TEXT("place"), Place) && Place != nullptr)
+    if (Root.TryGetObjectField(TEXT("place"), Place) && Place != nullptr)
     {
         (*Place)->TryGetStringField(TEXT("id"), S.PlaceId);
         (*Place)->TryGetStringField(TEXT("name"), S.PlaceName);
         (*Place)->TryGetBoolField(TEXT("main"), S.bPlaceMain);
     }
     const TSharedPtr<FJsonObject>* Lake = nullptr;
-    if (Root->TryGetObjectField(TEXT("lake"), Lake) && Lake != nullptr)
+    if (Root.TryGetObjectField(TEXT("lake"), Lake) && Lake != nullptr)
     {
         (*Lake)->TryGetNumberField(TEXT("level_m"), S.LakeLevelM);
         (*Lake)->TryGetStringField(TEXT("name"), S.LakeName);
@@ -171,23 +178,24 @@ bool FWindSimSiteOption::LoadFromFarMeta(const FString& JsonPath, FWindSimSiteOp
     return true;
 }
 
+FString FWindSimSiteOption::ReadCompat(const FString& JsonPath)
+{
+    FString Text, Key;
+    TSharedPtr<FJsonObject> Root;
+    if (FFileHelper::LoadFileToString(Text, *JsonPath) &&
+        FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root) && Root.IsValid())
+    {
+        Root->TryGetStringField(TEXT("compat"), Key);
+    }
+    return Key;
+}
+
 bool FWindSimSiteOption::PackFits(const FString& RootDir, const FString& SiteId)
 {
-    const auto ReadKey = [](const FString& Path)
-    {
-        FString Text, Key;
-        TSharedPtr<FJsonObject> Root;
-        if (FFileHelper::LoadFileToString(Text, *Path) &&
-            FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root) && Root.IsValid())
-        {
-            Root->TryGetStringField(TEXT("compat"), Key);
-        }
-        return Key;
-    };
     const FString Pack = FPaths::Combine(RootDir, TEXT("sites"), SiteId, TEXT("pack.json"));
     if (!FPaths::FileExists(Pack)) return true;
-    const FString Key = ReadKey(Pack);
-    return !Key.IsEmpty() && Key == ReadKey(FPaths::Combine(RootDir, TEXT("package.json")));
+    const FString Key = ReadCompat(Pack);
+    return !Key.IsEmpty() && Key == ReadCompat(FPaths::Combine(RootDir, TEXT("package.json")));
 }
 
 TArray<FWindSimSiteOption> FWindSimSiteOption::FindAll()
@@ -211,6 +219,10 @@ TArray<FWindSimSiteOption> FWindSimSiteOption::FindAll()
         {
             Out.Add(MoveTemp(Site));
         }
+    }
+    for (const FWindSimSitePack& Pack : FWindSimSiteStore::Get().GetCatalog())
+    {
+        if (!Out.ContainsByPredicate([&](const FWindSimSiteOption& S) { return S.Id == Pack.Site.Id; })) Out.Add(Pack.Site);
     }
     return Out;
 }

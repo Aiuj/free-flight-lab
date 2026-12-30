@@ -33,15 +33,11 @@ graphique DirectX 12. Le jeu vise une RTX 4070, mais il n'a été mesuré que su
 une RTX 5080. Dites-nous ce que donne la vôtre.
 
 
-AJOUTER DES SITES
+LES SITES
 
-Annecy, Moustiers et Aiguines sont des fichiers à part :
-FreeFlightLab-...-site-....zip. Prenez ceux de la même version que le jeu.
-1. Fermez le jeu.
-2. Clic droit sur le fichier, "Extraire tout", et donnez le dossier du jeu :
-   %LOCALAPPDATA%\Programs\FreeFlightLab
-3. Relancez le jeu : le site apparaît sur la carte.
-Moustiers et Aiguines forment un seul lieu sur la carte. Prenez les deux.
+La Romanière est installée avec le jeu. Les autres sites sont aussi sur la
+carte : le jeu les télécharge quand vous les choisissez (environ 500 Mo chacun),
+puis ils restent sur le disque et marchent sans réseau.
 
 
 CHOISIR LA LANGUE
@@ -78,7 +74,7 @@ L'ESSAI, 30 MINUTES ENVIRON
 
 Notez vos réponses dans COMPTE-RENDU.txt au fur et à mesure.
 
-1. Vol guidé, Annecy (ajoutez d'abord le site, voir plus haut)
+1. Vol guidé, Annecy (le jeu télécharge le site la première fois)
    Sur la carte, cliquez sur Annecy, puis sur le décollage de Planfait.
    Sur la page du site, mettez "Vol guide" sur OUI, puis cliquez sur
    "ALLER AU DECOLLAGE".

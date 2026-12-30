@@ -56,8 +56,8 @@ en.BothVrDone=Free Flight Lab was added to Steam / SteamVR and Meta Horizon Link
 fr.BothVrDone=Free Flight Lab a été ajouté à Steam / SteamVR et à Meta Horizon Link. Quittez Steam et Meta Horizon Link puis rouvrez-les pour le voir.
 en.LinkFailed=Neither SteamVR nor Meta Horizon Link was found. Install your VR runtime, then run this installer again. The VR shortcut works without it for any OpenXR headset.
 fr.LinkFailed=Ni SteamVR ni Meta Horizon Link n'ont été trouvés. Installez votre environnement VR, puis relancez cet installateur. Le raccourci VR fonctionne sans cela pour tout casque OpenXR.
-en.SitesRemoved=These sites were made for an older version of the game and were removed. Download their packs again to fly there:
-fr.SitesRemoved=Ces sites venaient d'une version plus ancienne du jeu et ont été retirés. Téléchargez à nouveau leurs packs pour y voler :
+en.SitesRemoved=These sites were made for an older version of the game and were removed. The game downloads them again when you choose them:
+fr.SitesRemoved=Ces sites venaient d'une version plus ancienne du jeu et ont été retirés. Le jeu les téléchargera à nouveau quand vous les choisirez :
 en.ReadMe=Read me (French)
 fr.ReadMe=Lisez-moi
 en.Credits=Credits and licences
@@ -83,6 +83,8 @@ Type: files; Name: "{group}\{cm:PlayScreen}.lnk"
 [Files]
 ; Saved holds the settings, traces and feedback of whoever ran the package: never shipped.
 Source: "{#PackageDir}\*"; DestDir: "{app}"; Excludes: "\Saved,\Engine\Saved,\WindSimUE\Saved"; Flags: recursesubdirs createallsubdirs ignoreversion
+; Sites that the game can download, with their address and digest (ADR-0036).
+Source: "{#SitesCatalog}"; DestDir: "{app}\sites"; DestName: "catalog.json"; Flags: ignoreversion
 Source: "{#CardDir}\*"; DestDir: "{app}\meta-link"; Flags: ignoreversion
 Source: "{#SteamGridDir}\*"; DestDir: "{app}\steam-grid"; Flags: ignoreversion
 

@@ -571,7 +571,8 @@ void AWindSimHUD::DrawMapLabels(const FWindSimPainter& P, AWindSimFlightPawn* Fl
         P.Box(Box.Min.X + 8.0f, Box.Max.Y - 3.0f, W - 16.0f, 3.0f, bOn ? Orange : Cyan);
         const int32 N = bWhole ? Sites[I].Launches.Num() : 0;
         P.Text(bWhole ? Sites[I].MenuName() : Launches[I].Name, Box.Min.X + 10.0f, Box.Min.Y + 5.0f, W - 20.0f, 22.0f, FLinearColor::White);
-        P.Text(bWhole ? WS_PRINTF(TEXT("%d decollage%s"), TEXT("%d launch%s"), N, N > 1 ? WsTr(TEXT("s"), TEXT("es")) : TEXT(""))
+        const FString Download = bWhole ? FlightPawn->GetSiteDownloadText(Sites[I]) : FString();
+        P.Text(!Download.IsEmpty() ? Download : bWhole ? WS_PRINTF(TEXT("%d decollage%s"), TEXT("%d launch%s"), N, N > 1 ? WsTr(TEXT("s"), TEXT("es")) : TEXT(""))
                       : WS_PRINTF(TEXT("%.0f m"), TEXT("%.0f m"), Launches[I].UpM),
                Box.Min.X + 10.0f, Box.Min.Y + 30.0f, W - 20.0f, 17.0f, Amber);
     }

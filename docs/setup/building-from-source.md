@@ -112,7 +112,9 @@ winget install --id JRSoftware.InnoSetup -e --version 6.7.3
 .\scripts\unreal.ps1 installer -Version 0.1.0-alpha   # build\installer
 ```
 
-`build\installer` then holds the setup program, one archive for each site pack and `site-packs.json`, which lists them with their sizes and digests.
+`build\installer` then holds the setup program and a folder `sites-<key>` with one archive for each other site. Publish the files of that folder in a GitHub release with this name **before** the installer, and never replace one: the game downloads them from there and checks their digest. An archive that is already online does not change and needs no upload.
+
+To try the download without publishing, serve that folder and start the game with `-WindSimSitesUrl=http://127.0.0.1:<port>`.
 
 It refuses a package that is incomplete or changed since its check, and leaves out the `Saved` folders of a package that was played. The installer is not signed. `WINDSIM_ISCC` names `ISCC.exe` if it is somewhere else.
 

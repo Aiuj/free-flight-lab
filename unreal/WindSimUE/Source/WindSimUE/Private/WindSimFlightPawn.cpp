@@ -1,4 +1,5 @@
 #include "WindSimFlightPawn.h"
+#include "WindSimSiteStore.h"
 #include "HAL/PlatformProcess.h"
 #include "GameFramework/HUD.h"
 #include "TimerManager.h"
@@ -671,7 +672,7 @@ void AWindSimFlightPawn::BeginPlay()
         ActionOpenIntroPage();
         if (Start.IsSet()) ApplySettings(*Start);
         if (bFirstStart) ApplyWindowMode();
-        if (bLaunchNow || (bHasSaved && bFirstStart && Start->bStartDirect))
+        if (bLaunchNow || (bHasSaved && bFirstStart && Start->bStartDirect && GetSelectedSite().bInstalled))
         {
             UE_LOG(LogWindSimUE, Log, TEXT("Starting at the chosen launch"));
             ActionLaunchFromIntro();
@@ -1478,6 +1479,7 @@ void AWindSimFlightPawn::Tick(float DeltaSeconds)
     UpdatePlaceMarkers();
     UpdateFlightEnd(T, DeltaSeconds);
 
+    UpdateSiteDownloads();
     UpdateRegionMap(DeltaSeconds);
     UpdateStudio(DeltaSeconds);
     UpdateVrFlightDeck(DeltaSeconds);
@@ -1573,6 +1575,7 @@ void AWindSimFlightPawn::ActionSelectSite(int32 SiteIndex)
         return;
     }
     if (IsSelectedSiteLoaded()) LoadedSiteAerology = AerologySettings;
+    SiteToOpen.Reset(); // A download goes on, but its site does not open any more
     SelectedSiteIndex = SiteIndex;
     OtherSiteLaunch = 0;
     ActiveIntroPresetIndex = 0;
@@ -1632,6 +1635,23 @@ void AWindSimFlightPawn::OpenSelectedSite(bool bTakeOff)
     {
         return;
     }
+    if (!GetSelectedSite().bInstalled)
+    {
+        // Downloads the site, then opens it. A second press stops.
+        const FString Id = GetSelectedSite().Id;
+        bVrMenuDirty = true;
+        if (SiteToOpen == Id)
+        {
+            SiteToOpen.Reset();
+            FWindSimSiteStore::Get().Cancel(Id);
+            return;
+        }
+        SiteToOpen = Id;
+        bTakeOffWhenOpen = bTakeOff;
+        FWindSimSiteStore::Get().Start(Id);
+        return;
+    }
+    SiteToOpen.Reset();
     bOpeningSite = true;
     bVrMenuDirty = true;
     GPendingStart = CaptureSettings();
@@ -1644,6 +1664,48 @@ void AWindSimFlightPawn::OpenSelectedSite(bool bTakeOff)
     {
         UGameplayStatics::OpenLevel(this, FName(*MapPath));
     }), 0.15f, false);
+}
+
+void AWindSimFlightPawn::UpdateSiteDownloads()
+{
+    FWindSimSiteStore& Store = FWindSimSiteStore::Get();
+    if (Store.GetRevision() == SeenDownloadRevision) return;
+    SeenDownloadRevision = Store.GetRevision();
+    if (bIntroPageOpen) bVrMenuDirty = true;
+    if (!SiteToOpen.IsEmpty() && (Store.GetLoad(SiteToOpen) == EWindSimSiteLoad::Failed || Store.GetLoad(SiteToOpen) == EWindSimSiteLoad::None)) SiteToOpen.Reset();
+    if (Store.GetInstalledCount() == SeenInstalledCount) return;
+    SeenInstalledCount = Store.GetInstalledCount();
+    // The order of the list changes: keep the choice of the player.
+    const FString Selected = GetSelectedSite().Id;
+    SetAvailableSites(FWindSimSiteOption::FindAll());
+    const int32 Index = AvailableSites.IndexOfByPredicate([&](const FWindSimSiteOption& S) { return S.Id == Selected; });
+    if (Index != INDEX_NONE) SelectedSiteIndex = Index;
+    if (IsValid(RegionMap)) RegionMap->SetSites(AvailableSites);
+    if (bIntroPageOpen && SiteToOpen == GetSelectedSite().Id && GetSelectedSite().bInstalled) OpenSelectedSite(bTakeOffWhenOpen);
+}
+
+FString AWindSimFlightPawn::GetSiteDownloadText(const FWindSimSiteOption& Site) const
+{
+    FWindSimSiteStore& Store = FWindSimSiteStore::Get();
+    const FWindSimSitePack* Pack = Store.Find(Site.Id);
+    if (Site.bInstalled || Pack == nullptr) return FString();
+    switch (Store.GetLoad(Site.Id))
+    {
+        case EWindSimSiteLoad::Waiting: return WsTr(TEXT("En attente"), TEXT("Waiting"));
+        case EWindSimSiteLoad::Downloading:
+            return WS_PRINTF(TEXT("Telechargement %d %%"), TEXT("Downloading %d%%"), FMath::FloorToInt(100.0f * Store.GetProgress(Site.Id)));
+        case EWindSimSiteLoad::Installing: return WsTr(TEXT("Installation..."), TEXT("Installing..."));
+        case EWindSimSiteLoad::Failed:
+            switch (Store.GetError(Site.Id))
+            {
+                case EWindSimSiteError::Disk: return WsTr(TEXT("Pas assez de place sur le disque"), TEXT("Not enough disk space"));
+                case EWindSimSiteError::Missing: return WsTr(TEXT("Site indisponible, reessayez"), TEXT("Site not available, try again"));
+                case EWindSimSiteError::Damaged: return WsTr(TEXT("Fichier abime, reessayez"), TEXT("Damaged file, try again"));
+                default: return WsTr(TEXT("Pas de connexion, reessayez"), TEXT("No connection, try again"));
+            }
+        default: break;
+    }
+    return WS_PRINTF(TEXT("A telecharger, %d Mo"), TEXT("To download, %d MB"), FMath::CeilToInt(Pack->SizeBytes / 1.0e6));
 }
 
 FWindSimSavedSettings AWindSimFlightPawn::CaptureSettings() const
@@ -4752,7 +4814,7 @@ FString AWindSimFlightPawn::GetMenuItemValue(int32 Index) const
         };
         switch (Index)
         {
-            case RowIntroContinue: return bOpeningSite ? FString(WsTr(TEXT("Chargement du site..."), TEXT("Loading the site...")))
+            case RowIntroContinue: return !GetSelectedSite().bInstalled ? GetSiteDownloadText(GetSelectedSite()) : bOpeningSite ? FString(WsTr(TEXT("Chargement du site..."), TEXT("Loading the site...")))
                 : bHasLaunchedOnce && !IsSelectedSiteLoaded() ? FString(WsTr(TEXT("Arrete le vol en pause"), TEXT("Ends the paused flight")))
                 : !bWholeMap ? FString(TEXT(">")) : bIntroGroundStart ? GetSelectedLaunch().Name : GetSelectedSite().MenuName();
             case RowIntroPilot: return FString::Printf(TEXT("< %s >"), *GetPilotGenderLabel());
@@ -4767,7 +4829,9 @@ FString AWindSimFlightPawn::GetMenuItemValue(int32 Index) const
                             : bIntroHighStart ? WsTr(TEXT("< En hauteur (+1000 m) >"), TEXT("< High up (+1000 m) >")) : WsTr(TEXT("< En vol >"), TEXT("< In flight >"));
             case RowIntroControls: return WsTr(TEXT("Ouvrir >"), TEXT("Open >"));
             case RowIntroResume: return TEXT("[Tab]");
-            case RowIntroTakeOff: return bHasLaunchedOnce ? WsTr(TEXT("Arrete le vol en pause"), TEXT("Ends the paused flight")) : WsTr(TEXT("[Entree / A]"), TEXT("[Enter / A]"));
+            case RowIntroTakeOff: return !GetSelectedSite().bInstalled
+                ? SiteToOpen == GetSelectedSite().Id ? GetSiteDownloadText(GetSelectedSite()) + WsTr(TEXT(" - annuler"), TEXT(" - cancel")) : GetSiteDownloadText(GetSelectedSite())
+                : bHasLaunchedOnce ? WsTr(TEXT("Arrete le vol en pause"), TEXT("Ends the paused flight")) : WsTr(TEXT("[Entree / A]"), TEXT("[Enter / A]"));
             case RowIntroGuide: return bGuideEnabled ? WsTr(TEXT("< OUI, jusqu'a l'atterrissage >"), TEXT("< YES, down to the landing >")) : WsTr(TEXT("< NON >"), TEXT("< NO >"));
             case RowIntroRoute: return IsSelectedSiteLoaded() ? FormatRoute() : WsTr(TEXT("Une fois le site charge"), TEXT("Once the site is loaded"));
             case RowIntroRotorAlert: return bRotorAlertEnabled ? WsTr(TEXT("< OUI >"), TEXT("< YES >")) : WsTr(TEXT("< NON >"), TEXT("< NO >"));
@@ -5118,6 +5182,8 @@ void AWindSimFlightPawn::HandlePageHit(const FWindSimHit& Hit)
             {
                 ActionSelectSite(Hit.Index);
             }
+            // Ready sooner: the download starts while the player looks at the launches.
+            if (!GetSelectedSite().bInstalled) FWindSimSiteStore::Get().Start(GetSelectedSite().Id);
             MenuSelectedIndex = RowIntroTakeOff; // The settings of the site are open beside the map
             break;
         case EWindSimHit::Launch:

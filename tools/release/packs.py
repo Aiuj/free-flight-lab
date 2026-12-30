@@ -17,13 +17,15 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import zipfile
 from pathlib import Path
 
 REGISTER = Path(__file__).resolve().parent / "site_packs.json"
 SCHEMA = "windsim-site-pack"
 CATALOG_SCHEMA = "windsim-site-pack-catalog"
-CATALOG = "site-packs.json"
+CATALOG = "catalog.json"  # Installed in the folder `sites` of the game
+RELEASES = "https://github.com/Aiuj/free-flight-lab/releases/download"
 FOLDER = "packs"  # Beside the folder of the base game
 PAKS = "WindSimUE/Content/Paks"
 CONTAINERS = (".pak", ".ucas", ".utoc")
@@ -134,11 +136,23 @@ def checked(folder: Path, digest) -> dict | None:
     return index
 
 
+def tag(key: str) -> str:
+    """Release that holds the sites of every game with this key. Its files are never replaced."""
+    return f"sites-{key}"
+
+
 def archive(folder: Path, target: Path) -> None:
-    """One file for a site. Unpacked over the installed game, it adds the site."""
+    """One file for a site. Unpacked over the installed game, it adds the site.
+
+    The same content always gives the same file, so an unchanged site is not published again.
+    """
     partial = target.with_suffix(".partial")
     with zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as out:
         for path in sorted(folder.rglob("*")):
             if path.is_file():
-                out.write(path, path.relative_to(folder).as_posix())
+                info = zipfile.ZipInfo(path.relative_to(folder).as_posix())
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.file_size = path.stat().st_size
+                with path.open("rb") as source, out.open(info, "w") as packed:
+                    shutil.copyfileobj(source, packed, 1 << 20)
     partial.replace(target)

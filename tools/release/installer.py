@@ -10,7 +10,6 @@ them. The `Saved` folders of a package that was played are left out.
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import re
 import subprocess
@@ -64,42 +63,33 @@ def check_packs(package: Path, base: dict) -> dict[str, dict]:
     return found
 
 
-def pack_file(version: str, site: str) -> str:
-    return f"FreeFlightLab-{version}-site-{site}.zip"
+def write_packs(package: Path, output: Path, key: str) -> dict:
+    """Makes one archive for each site, in a folder named after its release, and the catalog.
 
-
-def write_packs(package: Path, output: Path, version: str, indexes: dict[str, dict]) -> dict:
-    """Makes one archive for each site, and the catalog that lists them."""
+    The game downloads from the address in the catalog and checks the digest that is there, so the
+    catalog must come with the installer and an archive must never change once it is published.
+    """
+    folder = output / packs.tag(key)
+    folder.mkdir(parents=True, exist_ok=True)
 
     def one(site: str) -> dict:
-        folder = package.parent / packs.FOLDER / site
-        target = output / pack_file(version, site)
-        packs.archive(folder, target)
-        far = stage._json(folder / "sites" / site / "terrain/far_meta.json")
+        source = package.parent / packs.FOLDER / site
+        made = folder / f"{site}.zip"
+        packs.archive(source, made)
+        digest = stage._digest(made)
+        target = made.replace(folder / f"{site}-{digest[:8]}.zip")
         return {
-            "site": site,
-            "name": far["name"],
-            "region": far["region"],
-            "lat_deg": far["lat_deg"],
-            "lon_deg": far["lon_deg"],
-            "place": far.get("place"),
-            "file": target.name,
+            "url": f"{packs.RELEASES}/{packs.tag(key)}/{target.name}",
             "size_bytes": target.stat().st_size,
-            "installed_bytes": sum(p.stat().st_size for p in folder.rglob("*") if p.is_file()),
-            "sha256": stage._digest(target),
-            "compat": indexes[site]["compat"],
+            "installed_bytes": sum(p.stat().st_size for p in source.rglob("*") if p.is_file()),
+            "sha256": digest,
+            "meta": stage._json(source / "sites" / site / "terrain/far_meta.json"),
         }
 
     with ThreadPoolExecutor() as pool:  # zlib compresses outside the lock of Python
-        rows = list(pool.map(one, indexes))
-    catalog = {
-        "schema": packs.CATALOG_SCHEMA,
-        "schema_version": 1,
-        "version": version,
-        "packs": rows,
-    }
-    text = json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
-    (output / packs.CATALOG).write_text(text, encoding="utf-8", newline="\n")
+        rows = list(pool.map(one, packs.chunks()))
+    catalog = {"schema": packs.CATALOG_SCHEMA, "schema_version": 1, "compat": key, "sites": rows}
+    stage._write_json(output / packs.CATALOG, catalog)
     return catalog
 
 
@@ -133,6 +123,7 @@ def command(compiler: Path, package: Path, output: Path, version: str, compat: s
         f"/DAppVersion={version}",
         f"/DNumericVersion={numeric_version(version)}",
         f"/DCompat={compat}",
+        f"/DSitesCatalog={output / packs.CATALOG}",
         str(SCRIPT),
     ]
 
@@ -146,18 +137,17 @@ def main() -> None:
     package, output = args.package.resolve(), args.output.resolve()
     numeric_version(args.version)
     index = check(package)
-    indexes = check_packs(package, index)
+    check_packs(package, index)
     output.mkdir(parents=True, exist_ok=True)
     link_card.build(output / CARD)
     link_card.build_steam_grid(output / STEAM_GRID)
-    line = command(find_compiler(), package, output, args.version, index["compat"])
-    with ThreadPoolExecutor(1) as pool:
-        catalog = pool.submit(write_packs, package, output, args.version, indexes)
-        subprocess.run(line, check=True)
-    for row in catalog.result()["packs"]:
-        print(
-            f"Site pack: {row['file']}, {row['size_bytes'] / 1e9:.2f} GB, SHA-256 {row['sha256']}"
-        )
+    catalog = write_packs(package, output, index["compat"])  # The installer holds the catalog
+    subprocess.run(
+        command(find_compiler(), package, output, args.version, index["compat"]), check=True
+    )
+    print(f"Files of the release {packs.tag(index['compat'])}:")
+    for row in catalog["sites"]:
+        print(f"  {row['url'].rpartition('/')[2]}, {row['size_bytes'] / 1e9:.2f} GB")
     setup = output / f"FreeFlightLab-{args.version}-win64-setup.exe"
     print(f"Installer of build {index['build']}: {setup}")
     print(f"{setup.stat().st_size / 1e9:.2f} GB, SHA-256 {stage._digest(setup)}")

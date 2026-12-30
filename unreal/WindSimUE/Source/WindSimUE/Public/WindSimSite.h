@@ -2,6 +2,8 @@
 
 #include "CoreMinimal.h"
 
+class FJsonObject;
+
 /** A launch or landing, in the site frame. */
 struct FWindSimPlace
 {
@@ -39,6 +41,8 @@ struct WINDSIMUE_API FWindSimSiteOption
     // Square of the moving map, and its pixels.
     FBox2D MapBoundsM = FBox2D(FVector2D(-2400.0, -2400.0), FVector2D(2400.0, 2400.0));
     int32 MapGridSize = 640;
+    /** False for a site that the game can download (FWindSimSiteStore). */
+    bool bInstalled = true;
     /** Country around the detailed square: far landscape, lake, horizon and streamed forest. */
     bool bFar = false;
     double LakeLevelM = -1.0;
@@ -71,13 +75,16 @@ struct WINDSIMUE_API FWindSimSiteOption
     double LandingDistanceM() const;
     int32 FindNearestLanding(double EastM, double NorthM) const;
 
-    /** La Romaniere, then every other site whose data and map exist on this machine. */
+    /** La Romaniere, then every other site whose data and map exist on this machine, then those to download. */
     static TArray<FWindSimSiteOption> FindAll();
     /**
      * False for a site pack made for another version of the game (ADR-0036). Its level could crash.
      * Always true without `sites/<id>/pack.json`, as in the repository.
      */
     static bool PackFits(const FString& RootDir, const FString& SiteId);
+    /** Key of the packs that a game or a pack belongs to. Empty without one. */
+    static FString ReadCompat(const FString& JsonPath);
+    static bool LoadFromJson(const FJsonObject& Root, FWindSimSiteOption& Out);
     static bool LoadFromFarMeta(const FString& JsonPath, FWindSimSiteOption& Out);
 
     /** The site of the loaded map. Scenarios, thermals, routes and places come from it. */

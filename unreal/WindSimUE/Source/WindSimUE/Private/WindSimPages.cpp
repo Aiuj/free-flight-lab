@@ -326,8 +326,9 @@ namespace
             P.Round(X + 10.0f, Y, W - 20.0f, 62.0f, 8.0f, bOver ? FLinearColor(0.05f, 0.24f, 0.38f, 1.0f) : bOn ? FLinearColor(0.20f, 0.065f, 0.010f, 0.96f) : FLinearColor(0.026f, 0.048f, 0.080f, 0.92f));
             if (bOn) P.Box(X + 10.0f, Y + 8.0f, 5.0f, 46.0f, Orange);
             P.Text(Sites[I].MenuName(), X + 28.0f, Y + 9.0f, W - 76.0f, 23.0f, White);
-            P.Text(WS_PRINTF(TEXT("%s  -  %d decollage%s"), TEXT("%s  -  %d launch%s"), *Sites[I].RegionLabel, Sites[I].Launches.Num(), Sites[I].Launches.Num() > 1 ? WsTr(TEXT("s"), TEXT("es")) : TEXT("")),
-                   X + 28.0f, Y + 36.0f, W - 76.0f, 17.0f, Pale);
+            const FString Download = Pawn.GetSiteDownloadText(Sites[I]);
+            P.Text(!Download.IsEmpty() ? Download : WS_PRINTF(TEXT("%s  -  %d decollage%s"), TEXT("%s  -  %d launch%s"), *Sites[I].RegionLabel, Sites[I].Launches.Num(), Sites[I].Launches.Num() > 1 ? WsTr(TEXT("s"), TEXT("es")) : TEXT("")),
+                   X + 28.0f, Y + 36.0f, W - 76.0f, 17.0f, Download.IsEmpty() ? Pale : Cyan);
             P.Text(TEXT(">"), X + W - 44.0f, Y + 18.0f, 24.0f, 26.0f, bOver ? White : Dim, 0);
             Y += 68.0f;
         }
