@@ -1,10 +1,40 @@
 #include "WindSimUE.h"
 
+#include "Misc/CommandLine.h"
+#include "Misc/DelayedAutoRegister.h"
+#include "WindSimOpenXR.h"
+
 #if WINDSIM_WITH_LIBWINDSIM
 #include "windsim/capi/windsim.h"
 #endif
 
 DEFINE_LOG_CATEGORY(LogWindSimUE);
+
+#if PLATFORM_WINDOWS && UE_GAME && IS_MONOLITHIC
+// OpenXRHMD loads at PostConfigInit, before StartupModule. The packaged game
+// links this registration into the executable, including when started by Steam.
+static FDelayedAutoRegisterHelper WindSimConfigureOpenXR(
+    EDelayedRegisterRunPhase::EarliestPossiblePluginsLoaded, []()
+    {
+        if (!WindSimOpenXR::ShouldBypassToolkit(FCommandLine::Get()))
+        {
+            UE_LOG(LogWindSimUE, Log, TEXT("OpenXR Toolkit: keeping system settings (-AllowOpenXRToolkit)"));
+            return;
+        }
+
+        // Implicit layer manifest disable_environment. Leave other OpenXR layers alone.
+        constexpr const TCHAR* DisableToolkit = TEXT("DISABLE_XR_APILAYER_MBUCCHIA_toolkit");
+        FPlatformMisc::SetEnvironmentVar(DisableToolkit, TEXT("1"));
+        if (FPlatformMisc::GetEnvironmentVariable(DisableToolkit) == TEXT("1"))
+        {
+            UE_LOG(LogWindSimUE, Log, TEXT("OpenXR Toolkit: bypass requested for this process"));
+        }
+        else
+        {
+            UE_LOG(LogWindSimUE, Warning, TEXT("OpenXR Toolkit: failed to set the bypass variable"));
+        }
+    });
+#endif
 
 void FWindSimUEModule::StartupModule()
 {

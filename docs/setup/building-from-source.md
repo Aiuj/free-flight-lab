@@ -138,6 +138,8 @@ If a copied build folder still points to a different checkout, run `./scripts/bu
 .\build\packages\Windows\FreeFlightLab.exe -vr -WindSimProfile=VrQuality90Hz
 ```
 
+In the monolithic Windows game, `WindSimUE.cpp` sets the [Toolkit manifest variable](https://github.com/mbucchia/OpenXR-Toolkit/blob/main/XR_APILAYER_MBUCCHIA_toolkit/XR_APILAYER_MBUCCHIA_toolkit.json) at `EarliestPossiblePluginsLoaded`, before OpenXRHMD loads at `PostConfigInit`. Check the packaged log for `OpenXR Toolkit: bypass requested` before OpenXR initialization. Add `-AllowOpenXRToolkit` to leave the environment unchanged. Editor sessions are unaffected.
+
 **Without `-vr` the game always opens on the screen.** `-nohmd` keeps it from looking for a headset at all. `-log` opens a console with the log.
 
 `.\scripts\link-card.ps1` gives the package a name and a picture in the app list of Meta Quest Link. `-Restore` undoes it.

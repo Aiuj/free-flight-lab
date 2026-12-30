@@ -65,6 +65,11 @@ JOUER EN CASQUE (Meta Quest 3)
    double-cliquez sur LANCER-EN-VR.bat.
 5. Asseyez-vous, mettez le casque et appuyez sur Y pour recentrer la vue.
 
+Pour éviter un plantage au décollage, le jeu ignore par défaut l'extension
+OpenXR Toolkit. Les réglages de vos autres jeux restent inchangés. Pour tester
+l'extension, ajoutez -AllowOpenXRToolkit après -vr dans les options de lancement
+Steam ou dans le raccourci. Retirez cette option en cas de plantage.
+
 Dans les menus, visez avec la manette droite et appuyez sur la gâchette.
 Le bouton B revient en arrière.
 Arrêtez-vous à la première gêne : insister la fait durer.

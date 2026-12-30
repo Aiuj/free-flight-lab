@@ -76,6 +76,8 @@ Put the headset on, sit down, and press **Y** on the left controller (or **Left 
 
 If your folder has no `LANCER-EN-VR.bat`, make a shortcut to `FreeFlightLab.exe` and add ` -vr` at the end of its *Target*.
 
+The Windows game skips **OpenXR Toolkit** by default. A Quest 3 user reported crashes near takeoff with this add-on enabled in SteamVR. SteamVR and OpenXR still work, and other games keep their settings. To try the Toolkit at your own risk, add `-AllowOpenXRToolkit` after `-vr` in the shortcut or Steam launch options. This respects your existing Toolkit settings. Remove the flag to restore the bypass.
+
 **In the menus**, point the right controller at a row or at a pin on the map and pull the trigger. Hold the trigger on a 3D model to turn it. The stick and A also work. **B** goes back.
 
 **For comfort:**

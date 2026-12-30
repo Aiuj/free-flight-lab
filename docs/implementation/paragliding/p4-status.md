@@ -50,6 +50,7 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 | P4-B16 | Small installer: base game with La Romanière, one pack for each other site (owner request) | A→O | review | Claude, 2026-12-30 | Branch `p4/B16-site-packs`. [ADR-0036](../../decisions/0036-site-packs.md). Installer 0.61 GB instead of 1.93, packs under 0.5 GB each. Not published. Human step 32 |
 | P4-B17 | Sites download by themselves when they are chosen (owner request) | A→O | review | Claude, 2026-12-30 | Same branch and ADR as B16. The owner approved network use for this. The three site files were published on 2026-12-30 with the owner's approval. Unreal slot released. Human step 32 |
 | P4-B18 | The game must appear in Steam after the install, even when Steam is open (owner report) | A→O | review | Claude, 2026-12-30 | Branch `p4/B16-site-packs`. The installer offers to close and reopen Steam. Human step 33 |
+| P4-B19 | Bypass OpenXR Toolkit for the game | A→O | in progress | Codex, 2026-12-30 | Unreal build, tests and package claimed on p4/B19-openxr-toolkit |
 
 ## Next step
 
@@ -337,6 +338,7 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 32. Try the sites (P4-B16, P4-B17). Run `build\installer-b20\FreeFlightLab-0.2.0-alpha-win64-setup.exe`, choose Annecy on the map, then *Go to the launch*: the page shows the progress and the site opens by itself, on the screen and in the headset. Stop a download with a second press, then start it again: it goes on from there. On a PC that has the current release, the installer should say that it removed the three other sites.
 
 33. With `build\installer-b20\FreeFlightLab-0.2.0-alpha-win64-setup.exe`, install in VR mode with Steam open (P4-B18). The installer should offer to close Steam and open it again. Answer yes: is *Free Flight Lab* in the Steam library with its pictures, and does it start in the headset from there? Do it once more and answer no: the message should tell you to quit Steam and open it again.
+34. On the affected Quest 3 PC, enable OpenXR Toolkit for the game, install the local P4-B19 test build and start it from Steam in VR without extra flags. Check that the tablet stays visible at La Romanière for at least 60 seconds, try the controls and fly. Confirm the bypass log precedes OpenXR initialization and the Toolkit DLL is absent from the game process. Report any crash with the log and crash folder.
 
 ## Checks for P4-B16 (2026-12-30, Ryzen 9 9950X, RTX 5080)
 
@@ -427,3 +429,10 @@ Cause, from the logs of Steam and Windows on this PC: Steam reads `shortcuts.vdf
 - The owner tried `installer-b20` and said that it works. The log of that session: SteamVR 2.19.7, headset worn, 12.9 ms a frame on the RTX 5080 (worst 251 ms while loading), Moustiers downloaded and opened.
 - The owner wants 0.1.0-alpha removed when 0.2.0-alpha is out. Nothing on GitHub protects it. Only the website named it directly, and it now names the new version. The old installer stays in `build\installer`, its texts in `build\release-0.1.0-backup` (neither in Git).
 - Order: merge into `main` and push, publish `v0.2.0-alpha` with the installer, check the download, publish the website, then delete the release and the tag `v0.1.0-alpha`. The release `sites-ec9e0bc9c599e5ee` must stay: the game downloads from it.
+
+## P4-B19 — OpenXR Toolkit (2026-12-30)
+
+- Three SteamVR crashes at La Romanière shared Toolkit frames during D3D12 drawing. Disabling the add-on reportedly helped. Independent review (Codex review agent) found no blockers after checking UE startup order, scope and flag coverage.
+- Built with `scripts/unreal.ps1 package -Standalone -ArchiveDir "$PWD\build\b19"`. On RTX 5080 with Oculus runtime 1.210.0 and no Toolkit installed, ran `build\b19\Windows\FreeFlightLab.exe -vr -RenderOffscreen -WindSimShotAt=2 -WindSimShot=C:\Dev\julien\free-flight-lab\build\b19-default.png` with and without `-AllowOpenXRToolkit`. Both exited 0 and logged the expected policy before OpenXR initialization. SteamVR and the affected headset remain human step 34.
+- Local only, built with `uv run python -m tools.release.installer --package build/b19/Windows --output build/installer-b19-toolkit --version 0.2.0-toolkit.1`. Installer SHA-256 `1c3a5f9b1880ed3e0d4ed10c8f55298b74a1edb95a7639e1d563cea54e91412a`. Site archive URLs and hashes match 0.2.0-alpha. Only the installed size estimates differ by six bytes per site.
+- `scripts/ci.ps1` passed (180 Python tests, four CMake presets). `scripts/unreal.ps1 build` passed. `scripts/unreal.ps1 test` passed 64/64 on rerun without edits. Follow-up: first run failed only the damaged archive check in `WindSim.P4.SiteDownload`. The new Toolkit test passed both times.

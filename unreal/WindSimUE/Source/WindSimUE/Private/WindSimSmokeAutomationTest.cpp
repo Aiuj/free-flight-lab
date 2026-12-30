@@ -1,10 +1,27 @@
 #include "WindSimUE.h"
+#include "WindSimOpenXR.h"
 
 #include "HAL/IConsoleManager.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/PackageName.h"
 
 #if WITH_AUTOMATION_TESTS
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+    FWindSimToolkitTest,
+    "WindSim.VR.OpenXRToolkit",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext |
+        EAutomationTestFlags::ProductFilter)
+
+bool FWindSimToolkitTest::RunTest(const FString&)
+{
+    using WindSimOpenXR::ShouldBypassToolkit;
+    TestTrue(TEXT("Default launch"), ShouldBypassToolkit(TEXT("")));
+    TestTrue(TEXT("Steam VR launch"), ShouldBypassToolkit(TEXT("-vr")));
+    TestFalse(TEXT("Explicit opt-in"), ShouldBypassToolkit(TEXT("-vr -AllowOpenXRToolkit -log")));
+    TestTrue(TEXT("Require the full switch"), ShouldBypassToolkit(TEXT("-AllowOpenXRToolkitExtra")));
+    return true;
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
     FWindSimP0SmokeTest,
