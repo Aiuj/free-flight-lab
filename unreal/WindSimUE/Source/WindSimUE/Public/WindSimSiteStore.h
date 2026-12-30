@@ -14,7 +14,7 @@ struct FWindSimSitePack
 };
 
 enum class EWindSimSiteLoad : uint8 { None, Waiting, Downloading, Installing, Installed, Failed };
-enum class EWindSimSiteError : uint8 { None, Network, Missing, Disk, Damaged };
+enum class EWindSimSiteError : uint8 { None, Network, Missing, Disk, Damaged, Locked };
 
 /**
  * Downloads and installs sites on demand, one at a time. It lives as long as the program, so a
@@ -48,7 +48,8 @@ public:
     static bool IsAllowedPath(const FString& Name, const FString& SiteId);
     static FString HashFile(const FString& Path, const TAtomic<bool>* Stop = nullptr);
     static bool Unpack(const FString& ZipPath, const FString& Folder, const FString& SiteId, const TAtomic<bool>* Stop = nullptr);
-    /** Moves unpacked files into the game, the site folder last: without it, the site does not exist. */
+    /** Moves unpacked files into the game, the site folder last: without it, the site does not exist.
+     *  Tries again for a few seconds when another program, such as an antivirus, holds a file. */
     static bool MoveIntoGame(const FString& Folder, const FString& RootDir, const FString& SiteId);
 
 private:

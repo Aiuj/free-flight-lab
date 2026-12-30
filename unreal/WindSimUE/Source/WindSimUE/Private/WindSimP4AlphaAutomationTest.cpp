@@ -1,4 +1,5 @@
 // P4-B: breeze switch, flight trace and replay, guided flight, feedback form.
+#include "Async/Async.h"
 #include "Misc/AutomationTest.h"
 
 #if WITH_AUTOMATION_TESTS
@@ -162,7 +163,14 @@ bool FWindSimSiteDownloadTest::RunTest(const FString& Parameters)
 
     FFileHelper::SaveStringToFile(TEXT("old"), *FPaths::Combine(Root, TEXT("sites/lake/old.txt")));
     FFileHelper::SaveStringToFile(TEXT("kept"), *FPaths::Combine(Root, TEXT("scenarios/other-p1.json")));
+    // Another program reads a new file for a moment, as an antivirus does: the folder cannot move yet.
+    IFileHandle* Reader = FPlatformFileManager::Get().GetPlatformFile().OpenRead(*FPaths::Combine(New, TEXT("sites/lake/pack.json")));
+    TestNotNull(TEXT("File in use"), Reader);
+    const TFuture<void> Release = Async(EAsyncExecution::Thread, [Reader]() { FPlatformProcess::Sleep(0.5f); delete Reader; });
+    const double Before = FPlatformTime::Seconds();
     TestTrue(TEXT("Installed"), FStore::MoveIntoGame(New, Root, TEXT("lake")));
+    TestTrue(TEXT("once the file was free"), FPlatformTime::Seconds() - Before > 0.2);
+    Release.Wait();
     for (const TCHAR* Name : {TEXT("sites/lake/pack.json"), TEXT("scenarios/lake-p1.json"), TEXT("scenarios/other-p1.json"), TEXT("WindSimUE/Content/Paks/sites/lake/pakchunk9-Windows.ucas")})
         TestTrue(Name, FPaths::FileExists(FPaths::Combine(Root, Name)));
     TestFalse(TEXT("Nothing left of the older one"), FPaths::FileExists(FPaths::Combine(Root, TEXT("sites/lake/old.txt"))));

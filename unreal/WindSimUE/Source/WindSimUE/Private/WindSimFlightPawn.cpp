@@ -1706,6 +1706,7 @@ FString AWindSimFlightPawn::GetSiteDownloadText(const FWindSimSiteOption& Site) 
             switch (Store.GetError(Site.Id))
             {
                 case EWindSimSiteError::Disk: return WsTr(TEXT("Pas assez de place sur le disque"), TEXT("Not enough disk space"));
+                case EWindSimSiteError::Locked: return WsTr(TEXT("Installation bloquee, reessayez"), TEXT("Installation blocked, try again"));
                 case EWindSimSiteError::Missing: return WsTr(TEXT("Site indisponible, reessayez"), TEXT("Site not available, try again"));
                 case EWindSimSiteError::Damaged: return WsTr(TEXT("Fichier abime, reessayez"), TEXT("Damaged file, try again"));
                 default: return WsTr(TEXT("Pas de connexion, reessayez"), TEXT("No connection, try again"));

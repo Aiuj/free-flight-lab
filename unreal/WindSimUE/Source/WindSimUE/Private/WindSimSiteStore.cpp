@@ -132,6 +132,17 @@ namespace
         return bGood && Written == Entry.Size && Crc == Entry.Crc && Out->Flush();
     }
 
+    /** An antivirus often opens files that were just written, and Windows then refuses to move them. */
+    bool Persist(const double Deadline, const TFunctionRef<bool()> Action)
+    {
+        while (!Action())
+        {
+            if (FPlatformTime::Seconds() >= Deadline) return false;
+            FPlatformProcess::Sleep(0.05f);
+        }
+        return true;
+    }
+
     TArray<FString> PaksIn(const FString& Folder)
     {
         TArray<FString> Paks;
@@ -412,7 +423,7 @@ void FWindSimSiteStore::CheckAndUnpack(const TSharedRef<FJob, ESPMode::ThreadSaf
                 }
                 else
                 {
-                    Result = EWindSimSiteError::Disk;
+                    Result = EWindSimSiteError::Locked;
                 }
             }
             Disk().DeleteDirectoryRecursively(*Job->UnpackFolder);
@@ -490,16 +501,21 @@ bool FWindSimSiteStore::Unpack(const FString& ZipPath, const FString& Folder, co
 
 bool FWindSimSiteStore::MoveIntoGame(const FString& Folder, const FString& RootDir, const FString& SiteId)
 {
+    const double Deadline = FPlatformTime::Seconds() + 4.0; // For all the moves: the game waits meanwhile
+    const auto Remove = [&](const FString& Old)
+    {
+        return Persist(Deadline, [&]() { return !Disk().DirectoryExists(*Old) || Disk().DeleteDirectoryRecursively(*Old); });
+    };
     const auto MoveFolder = [&](const FString& Name)
     {
         const FString From = FPaths::Combine(Folder, Name), To = FPaths::Combine(RootDir, Name);
-        if (Disk().DirectoryExists(*To) && !Disk().DeleteDirectoryRecursively(*To)) return false;
-        return Disk().CreateDirectoryTree(*FPaths::GetPath(To)) && Disk().MoveFile(*To, *From);
+        return Remove(To) && Disk().CreateDirectoryTree(*FPaths::GetPath(To)) &&
+               Persist(Deadline, [&]() { return Disk().MoveFile(*To, *From); });
     };
     const FString Site = FPaths::Combine(TEXT("sites"), SiteId);
     const FString OldSite = FPaths::Combine(RootDir, Site);
     if (!Disk().DirectoryExists(*FPaths::Combine(Folder, Site))) return false;
-    if (Disk().DirectoryExists(*OldSite) && !Disk().DeleteDirectoryRecursively(*OldSite)) return false;
+    if (!Remove(OldSite)) return false;
     if (!MoveFolder(FPaths::Combine(PaksFolder, SiteId))) return false;
     TArray<FString> Scenarios;
     Disk().FindFiles(Scenarios, *FPaths::Combine(Folder, TEXT("scenarios")), TEXT(".json"));
@@ -507,8 +523,7 @@ bool FWindSimSiteStore::MoveIntoGame(const FString& Folder, const FString& RootD
     for (const FString& From : Scenarios)
     {
         const FString To = FPaths::Combine(RootDir, TEXT("scenarios"), FPaths::GetCleanFilename(From));
-        Disk().DeleteFile(*To);
-        if (!Disk().MoveFile(*To, *From)) return false;
+        if (!Persist(Deadline, [&]() { Disk().DeleteFile(*To); return Disk().MoveFile(*To, *From); })) return false;
     }
     return MoveFolder(Site);
 }
