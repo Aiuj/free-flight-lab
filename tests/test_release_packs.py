@@ -143,10 +143,16 @@ def test_the_game_finds_each_site_at_a_fixed_address(
     with zipfile.ZipFile(archive) as content:
         assert content.testzip() is None
         assert set(content.namelist()) == files(two.parent / "packs" / PACKED)
-    # Made again from the same content, on another day: the same file, nothing to publish.
+    # Made again from the same content, on another day and commit: the same file, nothing to publish.
+    index_path = two.parent / "packs" / PACKED / packs.index_name(PACKED)
+    index = json.loads(index_path.read_text("utf-8"))
+    release._write_json(index_path, index | {"build": "another"})
     for path in (two.parent / "packs").rglob("*"):
         os.utime(path, (1_000_000_000, 1_000_000_000))
-    assert installer.write_packs(game, out, base["compat"]) == catalog
+    again = installer.write_packs(game, out, base["compat"])["sites"][0]
+    assert (again["url"], again["sha256"]) == (row["url"], row["sha256"])
+    assert [p.name for p in archive.parent.iterdir()] == [archive.name]
+    release._write_json(index_path, index)
     with pytest.raises(ValueError, match="not made with"):
         installer.check_packs(game, base | {"compat": "other"})
 

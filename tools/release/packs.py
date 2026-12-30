@@ -144,7 +144,8 @@ def tag(key: str) -> str:
 def archive(folder: Path, target: Path) -> None:
     """One file for a site. Unpacked over the installed game, it adds the site.
 
-    The same content always gives the same file, so an unchanged site is not published again.
+    The same content always gives the same file, so an unchanged site is not published again. For
+    that, the archive leaves out the commit that `pack.json` holds.
     """
     partial = target.with_suffix(".partial")
     with zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as out:
@@ -152,6 +153,11 @@ def archive(folder: Path, target: Path) -> None:
             if path.is_file():
                 info = zipfile.ZipInfo(path.relative_to(folder).as_posix())
                 info.compress_type = zipfile.ZIP_DEFLATED
+                if info.filename == index_name(folder.name):
+                    index = json.loads(path.read_text(encoding="utf-8"))
+                    index.pop("build", None)
+                    out.writestr(info, json.dumps(index, indent=2) + "\n")
+                    continue
                 info.file_size = path.stat().st_size
                 with path.open("rb") as source, out.open(info, "w") as packed:
                     shutil.copyfileobj(source, packed, 1 << 20)

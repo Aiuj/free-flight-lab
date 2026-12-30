@@ -77,6 +77,8 @@ def write_packs(package: Path, output: Path, key: str) -> dict:
         made = folder / f"{site}.zip"
         packs.archive(source, made)
         digest = stage._digest(made)
+        for old in folder.glob(f"{site}-????????.zip"):
+            old.unlink()  # Made by an earlier run: only the files of this catalog are published
         target = made.replace(folder / f"{site}-{digest[:8]}.zip")
         return {
             "url": f"{packs.RELEASES}/{packs.tag(key)}/{target.name}",
