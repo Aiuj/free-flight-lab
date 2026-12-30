@@ -48,7 +48,7 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 | P4-B14 | Stronger ridge/crest lift near relief, flat-ground vertical gradient, and mini-thermal bubbles (owner request) | A→O | review | Antigravity, 2026-12-29 | Branch `p4/B14-ridge-lift-and-bubbles`. Amends [ADR-0034](../../decisions/0034-easy-or-realistic-slope-lift.md). All values *estimates*. Human step 30 |
 | P4-B15 | SteamVR library registration in the Windows installer and multi-headset OpenXR controller bindings (owner request) | A→O | review | Antigravity, 2026-12-30 | Branch `p4/B15-steamvr-and-openxr-input`. `.vrmanifest` via `vrpathreg.exe`, OpenXR bindings for Oculus Touch, Valve Index, HTC Vive, and WMR. Human step 31 |
 | P4-B16 | Small installer: base game with La Romanière, one pack for each other site (owner request) | A→O | review | Claude, 2026-12-30 | Branch `p4/B16-site-packs`. [ADR-0036](../../decisions/0036-site-packs.md). Installer 0.61 GB instead of 1.93, packs under 0.5 GB each. Not published. Human step 32 |
-| P4-B17 | Sites download by themselves when they are chosen (owner request) | A→O | review | Claude, 2026-12-30 | Same branch and ADR as B16. The owner approved network use for this. The site files are not published yet. Unreal slot released. Human step 32 |
+| P4-B17 | Sites download by themselves when they are chosen (owner request) | A→O | review | Claude, 2026-12-30 | Same branch and ADR as B16. The owner approved network use for this. The three site files were published on 2026-12-30 with the owner's approval. Unreal slot released. Human step 32 |
 | P4-B18 | The game must appear in Steam after the install, even when Steam is open (owner report) | A→O | review | Claude, 2026-12-30 | Branch `p4/B16-site-packs`. The installer offers to close and reopen Steam. Human step 33 |
 
 ## Next step
@@ -334,9 +334,9 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 30. Fly in *Realiste* slope-lift mode close to the ridges/barres (e.g., Barres Rouges, Planfait/Mont Veyrier, Montdenier/Les Vernis) on the desktop and in the headset (P4-B14). Check that hugging the upper relief holds lift without the flat-ground gradient pulling you down, that landing flares on flat fields stay clean, and that small convective bubbles help you stay aloft on lively days.
 31. Rebuild the standalone package and installer (`scripts/unreal.ps1 package -Standalone` then `scripts/unreal.ps1 installer`), install in VR mode on a PC with SteamVR installed, verify **Free Flight Lab** appears in the SteamVR library and launches in VR, and test controller inputs on a non-Quest OpenXR headset if available (P4-B15).
 
-32. Try the sites (P4-B16, P4-B17), once the three archives of `build\installer-b18\sites-ec9e0bc9c599e5ee` are published in the GitHub release `sites-ec9e0bc9c599e5ee`. Run `build\installer-b18\FreeFlightLab-0.2.0-alpha-win64-setup.exe`, choose Annecy on the map, then *Go to the launch*: the page shows the progress and the site opens by itself, on the screen and in the headset. Stop a download with a second press, then start it again: it goes on from there. Until the files are published, the game says that the site is not available. On a PC that has the current release, the installer should say that it removed the three other sites.
+32. Try the sites (P4-B16, P4-B17). Run `build\installer-b19\FreeFlightLab-0.2.0-alpha-win64-setup.exe`, choose Annecy on the map, then *Go to the launch*: the page shows the progress and the site opens by itself, on the screen and in the headset. Stop a download with a second press, then start it again: it goes on from there. On a PC that has the current release, the installer should say that it removed the three other sites.
 
-33. With `build\installer-b18\FreeFlightLab-0.2.0-alpha-win64-setup.exe`, install in VR mode with Steam open (P4-B18). The installer should offer to close Steam and open it again. Answer yes: is *Free Flight Lab* in the Steam library with its pictures, and does it start in the headset from there? Do it once more and answer no: the message should tell you to quit Steam and open it again.
+33. With `build\installer-b19\FreeFlightLab-0.2.0-alpha-win64-setup.exe`, install in VR mode with Steam open (P4-B18). The installer should offer to close Steam and open it again. Answer yes: is *Free Flight Lab* in the Steam library with its pictures, and does it start in the headset from there? Do it once more and answer no: the message should tell you to quit Steam and open it again.
 
 ## Checks for P4-B16 (2026-12-30, Ryzen 9 9950X, RTX 5080)
 
@@ -355,10 +355,13 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 
 ## Checks for P4-B17 (2026-12-30, Ryzen 9 9950X, RTX 5080)
 
-- `scripts/unreal.ps1 test`: 63 of 63. `scripts/ci.ps1` on `d37873a`: passed on every preset, 177 Python tests.
-- Packaged game, offscreen, against a local server: a site downloads and opens without a restart, the progress shows, a cut download goes on from where it stopped, a damaged file is refused, a missing server gives a message, and nothing is requested before a site is chosen. The real address on GitHub answers 404, as nothing is published.
+- `scripts/unreal.ps1 test`: 63 of 63, again on `f1791bc`. `scripts/ci.ps1` on `d37873a`: passed on every preset, 177 Python tests.
+- Packaged game, offscreen, against a local server: a site downloads and opens without a restart, the progress shows, a cut download goes on from where it stopped, a damaged file is refused, a missing server gives a message, and nothing is requested before a site is chosen. 
+- Published: GitHub release `sites-ec9e0bc9c599e5ee` (prerelease, tag on `main` at `0677843`), with the three archives. The digests that GitHub gives are those of the catalog, and the files answer without an account.
+- First trial from GitHub: 5 of 6 installs worked. The sixth had the whole file, then could not move the folder of the site into the game, and wrongly said that the disk was full. Another program probably held a new file. `f1791bc` tries again for up to 4 s, and has its own message. A test holds a file for 0.5 s during the install.
+- Second trial from GitHub, package of `f1791bc`: 6 of 6. Installer `build\installer-b19`, 0.61 GB, SHA-256 `2ea3297b0c9d3f697a173810d734abecae61399315b88564d8e4d4aea5fc1a39`. Its site archives are identical to the published ones.
 - An unchanged site gives the same archive from one build to the next.
-- Not checked by an agent: headset, choosing a site and stopping a download by hand, a download from GitHub.
+- Not checked by an agent: headset, choosing a site and stopping a download by hand.
 - Unreal slot released.
 
 ## ROM release build (2026-12-30)
