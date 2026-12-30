@@ -454,5 +454,6 @@ All on `22fbc68`:
 - One test wind went from 6 to 4 m/s: in a uniform wind of 6 m/s the glider skims a 20 degree slope without landing. The reason is in the test.
 - Package: `scripts/unreal.ps1 package -Standalone -ArchiveDir "$PWD\build\b21"`. Offscreen, replays of take-offs show the wing lying behind, rising, overhead, in front of a pilot who turned (lines crossed), and in flight.
 - Installer: `uv run python -m tools.release.installer --package build/b21/Windows --output build/installer-b21 --version 0.2.0-alpha`. 0.61 GB, SHA-256 `82021b194d0413e15ca6381f3dc2acb2a5a88231b580a7e5566fdb32b5460e0a`. `catalog.json` is identical to the one of `installer-b20`, so the published archives still fit.
-- Local only. This installer has the same version number as the one of `installer-b20`: tell them apart by the SHA-256.
+- This installer has the same version number as the one of `installer-b20`: tell them apart by the SHA-256.
+- On 2026-12-30 the owner asked to merge the branch into `main`, push it and put this installer in the release v0.2.0-alpha in place of the one of `installer-b20`, before review by another agent and before human step 35. The tag `v0.2.0-alpha` stays on `e4bb814`, while this installer is built from `22fbc68`.
 - Not checked by an agent: the installer was not run, because it would replace the game installed on this PC. Handling, comfort and picture in the headset (human step 35).
