@@ -33,7 +33,7 @@ The game comes as an installer, `FreeFlightLab-<version>-win64-setup.exe`.
 
 1. Run it. It asks for no administrator rights, and installs for your Windows account only, in `%LOCALAPPDATA%\Programs\FreeFlightLab`. Keep a folder where you can write.
 2. Windows may say that it protected your PC, because the installer is not signed. If you got it from the releases page, choose **More info**, then **Run anyway**.
-3. Choose how you want to play. **On the PC screen**: the shortcuts start the game on the screen, and a second one, **Free Flight Lab (VR headset)**, starts it in VR. **In a VR headset**: the shortcuts start it in VR, a second one, **Free Flight Lab (screen)**, starts it on the screen, and the game is added to the **SteamVR** library (`.vrmanifest`) and/or the **Meta Horizon Link** library when installed. Run the installer again to change.
+3. Choose how you want to play. **On the PC screen**: the shortcuts start the game on the screen, and a second one, **Free Flight Lab (VR headset)**, starts it in VR. **In a VR headset**: the shortcuts start it in VR, a second one, **Free Flight Lab (screen)**, starts it on the screen, and the game is added to your **Steam** library, to **SteamVR** and to the **Meta Horizon Link** library when they are installed. If Steam is open, the installer offers to close it and open it again: Steam shows the game only after that. Run the installer again to change.
 4. Start the game from the Start menu: **Free Flight Lab**.
 
 ### Flying sites
@@ -63,7 +63,7 @@ The simulator uses **OpenXR** and works with any PCVR headset whose runtime is s
 **With SteamVR (Valve Index, HTC Vive, Bigscreen Beyond, PSVR2 PC adapter, Quest via Steam Link / Virtual Desktop, etc.):**
 
 1. Install **SteamVR**, connect your headset, and in SteamVR **Settings → OpenXR**, make **SteamVR** the active OpenXR runtime.
-2. Start SteamVR. If you chose VR at install, **Free Flight Lab** appears in your SteamVR library. You can also launch it from the Start menu (**Free Flight Lab (VR headset)**) or `LANCER-EN-VR.bat`.
+2. Start SteamVR. If you chose VR at install, **Free Flight Lab** appears in your Steam and SteamVR libraries. If it does not, quit Steam (menu **Steam → Exit**, closing its window is not enough) and open it again. You can also launch it from the Start menu (**Free Flight Lab (VR headset)**) or `LANCER-EN-VR.bat`.
 
 **With Meta Horizon Link (Meta Quest 3):**
 

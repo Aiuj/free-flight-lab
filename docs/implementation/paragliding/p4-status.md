@@ -49,6 +49,7 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 | P4-B15 | SteamVR library registration in the Windows installer and multi-headset OpenXR controller bindings (owner request) | A→O | review | Antigravity, 2026-12-30 | Branch `p4/B15-steamvr-and-openxr-input`. `.vrmanifest` via `vrpathreg.exe`, OpenXR bindings for Oculus Touch, Valve Index, HTC Vive, and WMR. Human step 31 |
 | P4-B16 | Small installer: base game with La Romanière, one pack for each other site (owner request) | A→O | review | Claude, 2026-12-30 | Branch `p4/B16-site-packs`. [ADR-0036](../../decisions/0036-site-packs.md). Installer 0.61 GB instead of 1.93, packs under 0.5 GB each. Not published. Human step 32 |
 | P4-B17 | Sites download by themselves when they are chosen (owner request) | A→O | in progress | Claude, 2026-12-30 | Same branch and ADR as B16. The owner approved network use for this. Unreal slot claimed |
+| P4-B18 | The game must appear in Steam after the install, even when Steam is open (owner report) | A→O | in progress | Claude, 2026-12-30 | Branch `p4/B16-site-packs`. The installer offers to close and reopen Steam. Human step 33 |
 
 ## Next step
 
@@ -335,6 +336,8 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 
 32. Try the site packs (P4-B16), best on a PC without the game. Run `build\installer-b16\FreeFlightLab-0.2.0-alpha-win64-setup.exe`: La Romanière is alone on the map. Unpack `FreeFlightLab-0.2.0-alpha-site-annecy-planfait.zip` over the game folder ([steps](../../player-guide.md#add-flying-sites)): Annecy has a pin, and opens on the screen and in the headset. On a PC that has the current release, the installer should say that it removed the three other sites.
 
+33. Install in VR mode with Steam open (P4-B18). The installer should offer to close Steam and open it again. Answer yes: is *Free Flight Lab* in the Steam library with its pictures, and does it start in the headset from there? Do it once more and answer no: the message should tell you to quit Steam and open it again.
+
 ## Checks for P4-B16 (2026-12-30, Ryzen 9 9950X, RTX 5080)
 
 | File | Before | Now |
@@ -390,3 +393,12 @@ The handling guide now lists four routes. In the local development package, open
 - Verdon: the lake shore is blocky beyond the far area, where the horizon has 208 m cells.
 - Verdon: explain the frame time peaks in the gorge.
 - Verdon: airspace, nature reserve and site rules, from an official source.
+
+## Checks for P4-B18 (2026-12-30, Ryzen 9 9950X, RTX 5080)
+
+Cause, from the logs of Steam and Windows on this PC: Steam reads `shortcuts.vdf` only when it starts, and the installer writes it at its end. The install of 14:58:28 to 14:59:40 was in VR mode, and Steam was started in the middle, at 14:58:51: it listed 157 items, against 158 at 11:34 and 11:54, when the game was in the library. Steam was not restarted afterwards.
+
+- `tools/release/steam_vr.iss`, `installer.iss`: in VR mode, an open Steam is recognised (its process, not only its number in the registry). The installer asks before it closes Steam with `-shutdown`, waits up to 30 s, writes the entry and opens Steam again. It never kills Steam. It does not offer this while a game or SteamVR runs from Steam. A silent install leaves Steam open.
+- The last message is now about what was really done. Before, a failure to write the library was hidden when SteamVR had been registered.
+- `tests/test_release_steam_vr.py`: 2 new tests with a stand-in `steam.exe`. By hand, the detection recognised the real Steam, and the entry was written in a copy of the real `shortcuts.vdf`.
+- Not checked by an agent: the new installer with the real Steam (human step 33).

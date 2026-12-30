@@ -50,10 +50,14 @@ en.ModeVR=In a VR headset (SteamVR or Meta Quest), and add the game to the VR li
 fr.ModeVR=En casque VR (SteamVR ou Meta Quest), et ajouter le jeu à la bibliothèque VR
 en.LinkDone=Free Flight Lab was added to the Meta Horizon Link library. Quit Meta Horizon Link and open it again to see it.
 fr.LinkDone=Free Flight Lab a été ajouté à la bibliothèque Meta Horizon Link. Quittez Meta Horizon Link puis rouvrez-le pour l'y voir.
-en.SteamVrDone=Free Flight Lab was added to Steam / SteamVR. Quit Steam and open it again to see it in your library.
-fr.SteamVrDone=Free Flight Lab a été ajouté à Steam / SteamVR. Quittez Steam puis rouvrez-le pour le voir dans votre bibliothèque.
-en.BothVrDone=Free Flight Lab was added to Steam / SteamVR and Meta Horizon Link. Quit Steam and Meta Horizon Link, then open them again to see it.
-fr.BothVrDone=Free Flight Lab a été ajouté à Steam / SteamVR et à Meta Horizon Link. Quittez Steam et Meta Horizon Link puis rouvrez-les pour le voir.
+en.SteamDone=Free Flight Lab was added to Steam. Quit Steam (menu Steam > Exit) and open it again to see it in your library.
+fr.SteamDone=Free Flight Lab a été ajouté à Steam. Quittez Steam (menu Steam > Quitter) puis rouvrez-le pour le voir dans votre bibliothèque.
+en.SteamReady=Free Flight Lab was added to Steam. It is in your library when Steam opens.
+fr.SteamReady=Free Flight Lab a été ajouté à Steam. Il est dans votre bibliothèque à l'ouverture de Steam.
+en.SteamFailed=Free Flight Lab could not be added to the Steam library. Open Steam, sign in, quit it, then run this installer again.
+fr.SteamFailed=Free Flight Lab n'a pas pu être ajouté à la bibliothèque Steam. Ouvrez Steam, connectez-vous, quittez-le, puis relancez cet installateur.
+en.SteamRestart=Steam is open. It shows Free Flight Lab only after it has been closed and opened again.%n%nClose Steam and open it again now?
+fr.SteamRestart=Steam est ouvert. Il n'affichera Free Flight Lab qu'après avoir été fermé puis rouvert.%n%nFermer et rouvrir Steam maintenant ?
 en.LinkFailed=Neither SteamVR nor Meta Horizon Link was found. Install your VR runtime, then run this installer again. The VR shortcut works without it for any OpenXR headset.
 fr.LinkFailed=Ni SteamVR ni Meta Horizon Link n'ont été trouvés. Installez votre environnement VR, puis relancez cet installateur. Le raccourci VR fonctionne sans cela pour tout casque OpenXR.
 en.SitesRemoved=These sites were made for an older version of the game and were removed. The game downloads them again when you choose them:
@@ -167,8 +171,8 @@ end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 var
-  LinkOk, SteamVrOk, SteamShortcutOk, SteamOk: Boolean;
-  VrConfigDir, SteamDir, Removed: String;
+  LinkOk, SteamVrOk, SteamShortcutOk, SteamOpen, SteamClosed: Boolean;
+  VrConfigDir, SteamDir, Removed, Done: String;
 begin
   if CurStep = ssInstall then begin
     Removed := RemoveOldSites(ExpandConstant('{app}'), '{#Compat}');
@@ -186,21 +190,36 @@ begin
     UpdateSteamLibraryShortcuts(SteamDir, ExpandConstant('{app}\FreeFlightLab.exe'),
       ExpandConstant('{app}'), ExpandConstant('{app}\steam-grid'), False);
   end else begin
+    { Steam must be closed before its files are written: it reads them only when it starts. }
+    SteamOpen := IsSteamRunning(SteamDir, SteamProcessId);
+    SteamClosed := False;
+    if SteamOpen and not IsSteamPlaying then
+      if SuppressibleMsgBox(CustomMessage('SteamRestart'), mbConfirmation, MB_YESNO, IDNO) = IDYES then
+        SteamClosed := CloseSteam(SteamDir, SteamProcessId, 30000);
     LinkOk := RegisterMetaLink(MetaCoreData, GameProgram, ExpandConstant('{app}\meta-link'));
     SteamVrOk := RegisterSteamVr(SteamVrManifestPath, ExpandConstant('{app}\FreeFlightLab.exe'),
       ExpandConstant('{app}'), ExpandConstant('{app}\meta-link\cover_landscape_image_large.png'),
       VrConfigDir);
     SteamShortcutOk := UpdateSteamLibraryShortcuts(SteamDir, ExpandConstant('{app}\FreeFlightLab.exe'),
       ExpandConstant('{app}'), ExpandConstant('{app}\steam-grid'), True);
-    SteamOk := SteamVrOk or SteamShortcutOk;
-    if LinkOk and SteamOk then
-      SuppressibleMsgBox(CustomMessage('BothVrDone'), mbInformation, MB_OK, IDOK)
-    else if SteamOk then
-      SuppressibleMsgBox(CustomMessage('SteamVrDone'), mbInformation, MB_OK, IDOK)
-    else if LinkOk then
-      SuppressibleMsgBox(CustomMessage('LinkDone'), mbInformation, MB_OK, IDOK)
-    else
-      SuppressibleMsgBox(CustomMessage('LinkFailed'), mbInformation, MB_OK, IDOK);
+    if SteamClosed then
+      StartSteam(SteamDir);
+    Done := '';
+    if SteamShortcutOk and SteamOpen and not SteamClosed then
+      Done := CustomMessage('SteamDone')
+    else if SteamShortcutOk then
+      Done := CustomMessage('SteamReady')
+    else if (SteamDir <> '') and DirExists(SteamDir) then
+      Done := CustomMessage('SteamFailed');
+    if LinkOk then begin
+      if Done <> '' then
+        Done := Done + #13#10#13#10;
+      Done := Done + CustomMessage('LinkDone');
+    end;
+    if (Done = '') and not SteamVrOk then
+      Done := CustomMessage('LinkFailed');
+    if Done <> '' then
+      SuppressibleMsgBox(Done, mbInformation, MB_OK, IDOK);
   end;
 end;
 

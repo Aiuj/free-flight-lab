@@ -95,6 +95,93 @@ begin
   Result := RemoveBackslashUnlessRoot(SteamDir);
 end;
 
+{ --- Steam that is open: it reads shortcuts.vdf only when it starts --- }
+
+function SteamOpenProcess(Access: LongWord; Inherit: BOOL; Pid: LongWord): LongWord;
+  external 'OpenProcess@kernel32.dll stdcall';
+function SteamWaitForProcess(Handle, Milliseconds: LongWord): LongWord;
+  external 'WaitForSingleObject@kernel32.dll stdcall';
+function SteamCloseHandle(Handle: LongWord): BOOL;
+  external 'CloseHandle@kernel32.dll stdcall';
+function SteamProcessImage(Handle, Flags: LongWord; Name: String; var Size: LongWord): BOOL;
+  external 'QueryFullProcessImageNameW@kernel32.dll stdcall';
+
+{ Handle of the process Pid when it is SteamDir\steam.exe and still runs, else 0.
+  Steam leaves its last number in the registry, and Windows may give it to another program. }
+function OpenRunningSteam(SteamDir: String; Pid: LongWord): LongWord;
+var
+  Name: String;
+  Size: LongWord;
+begin
+  Result := 0;
+  if (SteamDir = '') or (Pid = 0) then
+    exit;
+  { SYNCHRONIZE and PROCESS_QUERY_LIMITED_INFORMATION }
+  Result := SteamOpenProcess($00101000, False, Pid);
+  if Result = 0 then
+    exit;
+  Size := 1024;
+  Name := StringOfChar(' ', Size);
+  if SteamProcessImage(Result, 0, Name, Size) then
+    Name := Copy(Name, 1, Size)
+  else
+    Name := '';
+  { 258 is WAIT_TIMEOUT: the process has not ended. }
+  if (CompareText(Name, RemoveBackslashUnlessRoot(SteamDir) + '\steam.exe') <> 0)
+     or (SteamWaitForProcess(Result, 0) <> 258) then begin
+    SteamCloseHandle(Result);
+    Result := 0;
+  end;
+end;
+
+function IsSteamRunning(SteamDir: String; Pid: LongWord): Boolean;
+var
+  Handle: LongWord;
+begin
+  Handle := OpenRunningSteam(SteamDir, Pid);
+  Result := Handle <> 0;
+  if Result then
+    SteamCloseHandle(Handle);
+end;
+
+function SteamProcessId: LongWord;
+begin
+  if not RegQueryDWordValue(HKCU, 'Software\Valve\Steam\ActiveProcess', 'pid', Result) then
+    Result := 0;
+end;
+
+{ A game or SteamVR started from Steam: closing Steam would disturb it. }
+function IsSteamPlaying: Boolean;
+var
+  AppId: Cardinal;
+begin
+  Result := RegQueryDWordValue(HKCU, 'Software\Valve\Steam', 'RunningAppID', AppId) and (AppId <> 0);
+end;
+
+{ Asks Steam to quit, as its own menu does, and waits. It is never killed. True once it has ended. }
+function CloseSteam(SteamDir: String; Pid, TimeoutMs: LongWord): Boolean;
+var
+  Handle: LongWord;
+  Code: Integer;
+begin
+  Handle := OpenRunningSteam(SteamDir, Pid);
+  Result := Handle = 0;
+  if Result then
+    exit;
+  if ExecAsOriginalUser(RemoveBackslashUnlessRoot(SteamDir) + '\steam.exe', '-shutdown', SteamDir,
+     SW_SHOWNORMAL, ewNoWait, Code) then
+    Result := SteamWaitForProcess(Handle, TimeoutMs) = 0;
+  SteamCloseHandle(Handle);
+end;
+
+procedure StartSteam(SteamDir: String);
+var
+  Code: Integer;
+begin
+  ExecAsOriginalUser(RemoveBackslashUnlessRoot(SteamDir) + '\steam.exe', '', SteamDir,
+    SW_SHOWNORMAL, ewNoWait, Code);
+end;
+
 { Locate SteamVR's config directory (which holds appconfig.json). }
 function FindSteamVrConfigDir(OpenVrPathsFile: String; AllowRegistryFallback: Boolean): String;
 var

@@ -8,7 +8,10 @@ Steam / SteamVR folders are never touched.
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
+import time
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -55,6 +58,15 @@ begin
       if Ok then SaveStringToFile(OutFile, 'ok', False)
       else SaveStringToFile(OutFile, 'fail', False);
     end;
+  end else if Mode = 'steam_running' then begin
+    if IsSteamRunning(SteamDir, StrToInt(ExpandConstant('{{param:pid|0}}'))) then
+      SaveStringToFile(OutFile, 'yes', False)
+    else SaveStringToFile(OutFile, 'no', False);
+  end else if Mode = 'steam_close' then begin
+    if CloseSteam(SteamDir, StrToInt(ExpandConstant('{{param:pid|0}}')),
+       StrToInt(ExpandConstant('{{param:timeout|0}}'))) then
+      SaveStringToFile(OutFile, 'closed', False)
+    else SaveStringToFile(OutFile, 'open', False);
   end else if Mode = 'shortcut_remove' then begin
     UpdateSteamLibraryShortcuts(SteamDir, Exe, WorkDir, GridDir, False);
   end else begin
@@ -234,3 +246,61 @@ def test_nothing_is_written_without_steamvr(harness: Path, tmp_path: Path) -> No
     )
     assert status.read_text(encoding="utf-8").strip() == "fail"
     assert not manifest.exists()
+
+
+# Steam reads shortcuts.vdf only when it starts: an entry written while it is open stays invisible
+# until it is restarted, so the installer must know that it runs and wait until it has ended.
+
+
+@pytest.fixture
+def fake_steam(tmp_path: Path) -> Iterator[tuple[Path, subprocess.Popen[bytes]]]:
+    """A program named steam.exe that runs for a minute and ignores -shutdown."""
+    steam = tmp_path / "Steam"
+    steam.mkdir()
+    shutil.copy(r"C:\Windows\System32\PING.EXE", steam / "steam.exe")
+    process = subprocess.Popen(
+        [str(steam / "steam.exe"), "-n", "60", "127.0.0.1"], stdout=subprocess.DEVNULL
+    )
+    yield steam, process
+    process.kill()
+    process.wait()
+
+
+def test_running_steam_is_recognised(
+    harness: Path, tmp_path: Path, fake_steam: tuple[Path, subprocess.Popen[bytes]]
+) -> None:
+    steam, process = fake_steam
+    out = tmp_path / "running.txt"
+
+    run(harness, mode="steam_running", steamdir=steam, pid=process.pid, out=out)
+    assert out.read_text(encoding="utf-8") == "yes"
+
+    # The number that Steam left in the registry now belongs to another program.
+    run(harness, mode="steam_running", steamdir=tmp_path, pid=process.pid, out=out)
+    assert out.read_text(encoding="utf-8") == "no"
+
+    process.kill()
+    process.wait()
+    run(harness, mode="steam_running", steamdir=steam, pid=process.pid, out=out)
+    assert out.read_text(encoding="utf-8") == "no"
+
+
+def test_closing_steam_waits_for_its_end_and_never_kills_it(
+    harness: Path, tmp_path: Path, fake_steam: tuple[Path, subprocess.Popen[bytes]]
+) -> None:
+    steam, process = fake_steam
+    out = tmp_path / "closed.txt"
+
+    run(harness, mode="steam_close", steamdir=steam, pid=process.pid, timeout=500, out=out)
+    assert out.read_text(encoding="utf-8") == "open"
+    assert process.poll() is None
+
+    line = [str(harness), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/mode=steam_close"]
+    line += [f"/steamdir={steam}", f"/pid={process.pid}", "/timeout=30000", f"/out={out}"]
+    out.unlink()
+    waiting = subprocess.Popen(line)
+    time.sleep(2)
+    assert waiting.poll() is None and not out.exists()
+    process.kill()
+    waiting.wait(timeout=60)
+    assert out.read_text(encoding="utf-8") == "closed"
