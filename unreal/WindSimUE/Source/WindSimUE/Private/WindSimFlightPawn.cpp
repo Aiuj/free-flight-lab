@@ -171,6 +171,13 @@ AWindSimFlightPawn::AWindSimFlightPawn()
     VrVarioZoomLayer->bNoAlphaChannel = true;
     VrVarioZoomLayer->SetVisibility(false);
 
+    // The game draws these panels again and again. Without this flag Unreal makes OpenXR images that may be
+    // sent once only: the second time is an error, which SteamVR answers by ending the game.
+    for (UStereoLayerComponent* Layer : {VrFlightDeckLayer.Get(), VrAlertLayer.Get(), VrMenuLayer.Get(), VrVarioZoomLayer.Get()})
+    {
+        Layer->bLiveTexture = true;
+    }
+
     CanopyComponent = CreateDefaultSubobject<UWindSimCanopyComponent>(TEXT("CanopyComponent"));
     CanopyComponent->SetupAttachment(HarnessPivot);
 

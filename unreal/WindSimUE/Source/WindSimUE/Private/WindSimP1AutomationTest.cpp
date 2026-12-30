@@ -166,6 +166,14 @@ bool FWindSimP1TerrainAndVegetationTest::RunTest(const FString& Parameters)
 {
     (void)Parameters;
 
+    TInlineComponentArray<UStereoLayerComponent*> Layers;
+    GetDefault<AWindSimFlightPawn>()->GetComponents(Layers);
+    TestEqual(TEXT("Panels in the headset"), Layers.Num(), 4);
+    for (const UStereoLayerComponent* Layer : Layers)
+    {
+        TestTrue(FString::Printf(TEXT("%s may be drawn more than once"), *Layer->GetName()), Layer->bLiveTexture != 0);
+    }
+
     const auto* Deck = GetDefault<AWindSimFlightPawn>()->FindComponentByClass<UStereoLayerComponent>();
     if (TestNotNull(TEXT("Flight HUD uses a stereo layer"), Deck))
     {
