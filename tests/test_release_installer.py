@@ -84,15 +84,25 @@ def test_the_installer_script_compiles_with_inno_setup(tmp_path: Path) -> None:
         pytest.skip("Inno Setup 6 is not installed")
     pkg = tmp_path / "pkg"
     card = tmp_path / "card"
+    grid = tmp_path / "grid"
     out = tmp_path / "out"
     pkg.mkdir()
     card.mkdir()
+    grid.mkdir()
     out.mkdir()
     (pkg / "FreeFlightLab.exe").write_bytes(b"game")
     (pkg / "LISEZ-MOI.txt").write_text("readme", encoding="utf-8")
     (pkg / "ATTRIBUTIONS.txt").write_text("credits", encoding="utf-8")
     (card / "original.jpg").write_bytes(b"img")
+    (grid / "2672438044p.jpg").write_bytes(b"img")
     cmd = installer.command(compiler, pkg, out, "0.1.0-alpha")
-    cmd = [f"/DCardDir={card}" if arg.startswith("/DCardDir=") else arg for arg in cmd]
+    cmd = [
+        f"/DCardDir={card}"
+        if arg.startswith("/DCardDir=")
+        else f"/DSteamGridDir={grid}"
+        if arg.startswith("/DSteamGridDir=")
+        else arg
+        for arg in cmd
+    ]
     subprocess.run(cmd, check=True)
     assert (out / "FreeFlightLab-0.1.0-alpha-win64-setup.exe").is_file()

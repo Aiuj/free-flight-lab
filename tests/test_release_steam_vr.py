@@ -30,7 +30,7 @@ OutputBaseFilename=harness
 [Code]
 function InitializeSetup: Boolean;
 var
-  Mode, Manifest, Exe, WorkDir, Image, ConfigDir, SteamDir, VrPaths, OutFile, Found: String;
+  Mode, Manifest, Exe, WorkDir, Image, ConfigDir, SteamDir, GridDir, VrPaths, OutFile, Found: String;
   Ok: Boolean;
 begin
   Mode := ExpandConstant('{{param:mode|register}}');
@@ -40,6 +40,7 @@ begin
   Image := ExpandConstant('{{param:image|}}');
   ConfigDir := ExpandConstant('{{param:configdir|}}');
   SteamDir := ExpandConstant('{{param:steamdir|}}');
+  GridDir := ExpandConstant('{{param:griddir|}}');
   VrPaths := ExpandConstant('{{param:vrpaths|}}');
   OutFile := ExpandConstant('{{param:out|}}');
   if Mode = 'find' then begin
@@ -49,13 +50,13 @@ begin
   end else if Mode = 'remove' then begin
     UnregisterSteamVr(Manifest, ConfigDir);
   end else if Mode = 'shortcut_add' then begin
-    Ok := UpdateSteamLibraryShortcuts(SteamDir, Exe, WorkDir, True);
+    Ok := UpdateSteamLibraryShortcuts(SteamDir, Exe, WorkDir, GridDir, True);
     if OutFile <> '' then begin
       if Ok then SaveStringToFile(OutFile, 'ok', False)
       else SaveStringToFile(OutFile, 'fail', False);
     end;
   end else if Mode = 'shortcut_remove' then begin
-    UpdateSteamLibraryShortcuts(SteamDir, Exe, WorkDir, False);
+    UpdateSteamLibraryShortcuts(SteamDir, Exe, WorkDir, GridDir, False);
   end else begin
     Ok := RegisterSteamVr(Manifest, Exe, WorkDir, Image, ConfigDir);
     if OutFile <> '' then begin
@@ -174,9 +175,21 @@ def test_steam_shortcuts_vdf_preserves_other_games_and_cleans_up(
     )
     shortcuts_path = user_cfg / "shortcuts.vdf"
     shortcuts_path.write_bytes(b"\x00shortcuts\x00" + other_entry + b"\x08\x08")
+    grid_src = tmp_path / "grid_src"
+    grid_src.mkdir()
+    (grid_src / "2672438044p.jpg").write_bytes(b"cover")
+    (grid_src / "2672438044_hero.jpg").write_bytes(b"hero")
 
     status = tmp_path / "status.txt"
-    run(harness, mode="shortcut_add", steamdir=steam, exe=EXE, workdir=WORKDIR, out=status)
+    run(
+        harness,
+        mode="shortcut_add",
+        steamdir=steam,
+        griddir=grid_src,
+        exe=EXE,
+        workdir=WORKDIR,
+        out=status,
+    )
     assert status.read_text(encoding="utf-8").strip() == "ok"
 
     blob = shortcuts_path.read_bytes()
@@ -184,16 +197,27 @@ def test_steam_shortcuts_vdf_preserves_other_games_and_cleans_up(
     assert b"\x01AppName\x00Free Flight Lab\x00" in blob
     assert b"\x01LaunchOptions\x00-vr\x00" in blob
     assert b"\x02OpenVR\x00\x01\x00\x00\x00" in blob
+    assert (user_cfg / "grid" / "2672438044p.jpg").read_bytes() == b"cover"
+    assert (user_cfg / "grid" / "2672438044_hero.jpg").read_bytes() == b"hero"
 
     # Adding again must not duplicate Free Flight Lab.
-    run(harness, mode="shortcut_add", steamdir=steam, exe=EXE, workdir=WORKDIR, out=status)
+    run(
+        harness,
+        mode="shortcut_add",
+        steamdir=steam,
+        griddir=grid_src,
+        exe=EXE,
+        workdir=WORKDIR,
+        out=status,
+    )
     assert shortcuts_path.read_bytes().count(b"\x01AppName\x00Free Flight Lab\x00") == 1
 
-    # Removing deletes Free Flight Lab and leaves Other Sim intact.
-    run(harness, mode="shortcut_remove", steamdir=steam, exe=EXE, workdir=WORKDIR)
+    # Removing deletes Free Flight Lab and its grid images, leaving Other Sim intact.
+    run(harness, mode="shortcut_remove", steamdir=steam, griddir=grid_src, exe=EXE, workdir=WORKDIR)
     blob_after = shortcuts_path.read_bytes()
     assert b"\x01AppName\x00Other Sim\x00" in blob_after
     assert b"Free Flight Lab" not in blob_after
+    assert not (user_cfg / "grid" / "2672438044p.jpg").exists()
 
 
 def test_nothing_is_written_without_steamvr(harness: Path, tmp_path: Path) -> None:

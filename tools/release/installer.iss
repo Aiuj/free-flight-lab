@@ -81,6 +81,7 @@ Type: files; Name: "{group}\{cm:PlayScreen}.lnk"
 ; Saved holds the settings, traces and feedback of whoever ran the package: never shipped.
 Source: "{#PackageDir}\*"; DestDir: "{app}"; Excludes: "\Saved,\Engine\Saved,\WindSimUE\Saved"; Flags: recursesubdirs createallsubdirs ignoreversion
 Source: "{#CardDir}\*"; DestDir: "{app}\meta-link"; Flags: ignoreversion
+Source: "{#SteamGridDir}\*"; DestDir: "{app}\steam-grid"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\Free Flight Lab"; Filename: "{app}\FreeFlightLab.exe"; Parameters: "{code:GameParameters}"
@@ -171,14 +172,15 @@ begin
   if not IsVR then begin
     UnregisterMetaLink(MetaCoreData, GameProgram);
     UnregisterSteamVr(SteamVrManifestPath, VrConfigDir);
-    UpdateSteamLibraryShortcuts(SteamDir, ExpandConstant('{app}\FreeFlightLab.exe'), ExpandConstant('{app}'), False);
+    UpdateSteamLibraryShortcuts(SteamDir, ExpandConstant('{app}\FreeFlightLab.exe'),
+      ExpandConstant('{app}'), ExpandConstant('{app}\steam-grid'), False);
   end else begin
     LinkOk := RegisterMetaLink(MetaCoreData, GameProgram, ExpandConstant('{app}\meta-link'));
     SteamVrOk := RegisterSteamVr(SteamVrManifestPath, ExpandConstant('{app}\FreeFlightLab.exe'),
       ExpandConstant('{app}'), ExpandConstant('{app}\meta-link\cover_landscape_image_large.png'),
       VrConfigDir);
     SteamShortcutOk := UpdateSteamLibraryShortcuts(SteamDir, ExpandConstant('{app}\FreeFlightLab.exe'),
-      ExpandConstant('{app}'), True);
+      ExpandConstant('{app}'), ExpandConstant('{app}\steam-grid'), True);
     SteamOk := SteamVrOk or SteamShortcutOk;
     if LinkOk and SteamOk then
       SuppressibleMsgBox(CustomMessage('BothVrDone'), mbInformation, MB_OK, IDOK)
@@ -196,7 +198,8 @@ begin
   if CurUninstallStep = usUninstall then begin
     UnregisterMetaLink(MetaCoreData, GameProgram);
     UnregisterSteamVr(SteamVrManifestPath, FindSteamVrConfigDir(DefaultOpenVrPathsFile, True));
-    UpdateSteamLibraryShortcuts(FindSteamInstallDir, ExpandConstant('{app}\FreeFlightLab.exe'), ExpandConstant('{app}'), False);
+    UpdateSteamLibraryShortcuts(FindSteamInstallDir, ExpandConstant('{app}\FreeFlightLab.exe'),
+      ExpandConstant('{app}'), ExpandConstant('{app}\steam-grid'), False);
   end;
 end;
 

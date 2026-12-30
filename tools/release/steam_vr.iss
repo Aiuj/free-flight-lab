@@ -358,8 +358,37 @@ begin
   Result := SaveStringToFile(ShortcutsPath, OutData, False);
 end;
 
-{ Adds or removes Free Flight Lab in every Steam user's shortcuts.vdf under SteamDir\userdata. }
-function UpdateSteamLibraryShortcuts(SteamDir, Exe, WorkDir: String; AddEntry: Boolean): Boolean;
+procedure UpdateSteamGridImages(ConfigDir, GridSrcDir: String; AddEntry: Boolean);
+var
+  GridDstDir: String;
+  Found: TFindRec;
+begin
+  GridDstDir := ConfigDir + '\grid';
+  if AddEntry then begin
+    if (GridSrcDir = '') or (not DirExists(GridSrcDir)) then
+      exit;
+    if not ForceDirectories(GridDstDir) then
+      exit;
+    if FindFirst(GridSrcDir + '\2672438044*', Found) then begin
+      try
+        repeat
+          if Found.Attributes and FILE_ATTRIBUTE_DIRECTORY = 0 then
+            CopyFile(GridSrcDir + '\' + Found.Name, GridDstDir + '\' + Found.Name, False);
+        until not FindNext(Found);
+      finally
+        FindClose(Found);
+      end;
+    end;
+  end else begin
+    DeleteFile(GridDstDir + '\2672438044p.jpg');
+    DeleteFile(GridDstDir + '\2672438044.jpg');
+    DeleteFile(GridDstDir + '\2672438044_hero.jpg');
+    DeleteFile(GridDstDir + '\2672438044_logo.png');
+  end;
+end;
+
+{ Adds or removes Free Flight Lab in every Steam user's shortcuts.vdf and grid/ artwork. }
+function UpdateSteamLibraryShortcuts(SteamDir, Exe, WorkDir, GridSrcDir: String; AddEntry: Boolean): Boolean;
 var
   UserDataDir, ConfigDir: String;
   Found: TFindRec;
@@ -382,6 +411,7 @@ begin
           if DirExists(ConfigDir) then begin
             if UpdateSingleSteamShortcutsFile(ConfigDir + '\shortcuts.vdf', Exe, WorkDir, AddEntry) then
               AnyUpdated := True;
+            UpdateSteamGridImages(ConfigDir, GridSrcDir, AddEntry);
           end;
         end;
       until not FindNext(Found);
