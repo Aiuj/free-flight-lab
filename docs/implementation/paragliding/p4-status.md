@@ -48,8 +48,8 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 | P4-B14 | Stronger ridge/crest lift near relief, flat-ground vertical gradient, and mini-thermal bubbles (owner request) | A→O | review | Antigravity, 2026-12-29 | Branch `p4/B14-ridge-lift-and-bubbles`. Amends [ADR-0034](../../decisions/0034-easy-or-realistic-slope-lift.md). All values *estimates*. Human step 30 |
 | P4-B15 | SteamVR library registration in the Windows installer and multi-headset OpenXR controller bindings (owner request) | A→O | review | Antigravity, 2026-12-30 | Branch `p4/B15-steamvr-and-openxr-input`. `.vrmanifest` via `vrpathreg.exe`, OpenXR bindings for Oculus Touch, Valve Index, HTC Vive, and WMR. Human step 31 |
 | P4-B16 | Small installer: base game with La Romanière, one pack for each other site (owner request) | A→O | review | Claude, 2026-12-30 | Branch `p4/B16-site-packs`. [ADR-0036](../../decisions/0036-site-packs.md). Installer 0.61 GB instead of 1.93, packs under 0.5 GB each. Not published. Human step 32 |
-| P4-B17 | Sites download by themselves when they are chosen (owner request) | A→O | in progress | Claude, 2026-12-30 | Same branch and ADR as B16. The owner approved network use for this. Unreal slot claimed |
-| P4-B18 | The game must appear in Steam after the install, even when Steam is open (owner report) | A→O | in progress | Claude, 2026-12-30 | Branch `p4/B16-site-packs`. The installer offers to close and reopen Steam. Human step 33 |
+| P4-B17 | Sites download by themselves when they are chosen (owner request) | A→O | review | Claude, 2026-12-30 | Same branch and ADR as B16. The owner approved network use for this. The site files are not published yet. Unreal slot released. Human step 32 |
+| P4-B18 | The game must appear in Steam after the install, even when Steam is open (owner report) | A→O | review | Claude, 2026-12-30 | Branch `p4/B16-site-packs`. The installer offers to close and reopen Steam. Human step 33 |
 
 ## Next step
 
@@ -334,9 +334,9 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 30. Fly in *Realiste* slope-lift mode close to the ridges/barres (e.g., Barres Rouges, Planfait/Mont Veyrier, Montdenier/Les Vernis) on the desktop and in the headset (P4-B14). Check that hugging the upper relief holds lift without the flat-ground gradient pulling you down, that landing flares on flat fields stay clean, and that small convective bubbles help you stay aloft on lively days.
 31. Rebuild the standalone package and installer (`scripts/unreal.ps1 package -Standalone` then `scripts/unreal.ps1 installer`), install in VR mode on a PC with SteamVR installed, verify **Free Flight Lab** appears in the SteamVR library and launches in VR, and test controller inputs on a non-Quest OpenXR headset if available (P4-B15).
 
-32. Try the site packs (P4-B16), best on a PC without the game. Run `build\installer-b16\FreeFlightLab-0.2.0-alpha-win64-setup.exe`: La Romanière is alone on the map. Unpack `FreeFlightLab-0.2.0-alpha-site-annecy-planfait.zip` over the game folder ([steps](../../player-guide.md#add-flying-sites)): Annecy has a pin, and opens on the screen and in the headset. On a PC that has the current release, the installer should say that it removed the three other sites.
+32. Try the sites (P4-B16, P4-B17), once the three archives of `build\installer-b18\sites-ec9e0bc9c599e5ee` are published in the GitHub release `sites-ec9e0bc9c599e5ee`. Run `build\installer-b18\FreeFlightLab-0.2.0-alpha-win64-setup.exe`, choose Annecy on the map, then *Go to the launch*: the page shows the progress and the site opens by itself, on the screen and in the headset. Stop a download with a second press, then start it again: it goes on from there. Until the files are published, the game says that the site is not available. On a PC that has the current release, the installer should say that it removed the three other sites.
 
-33. Install in VR mode with Steam open (P4-B18). The installer should offer to close Steam and open it again. Answer yes: is *Free Flight Lab* in the Steam library with its pictures, and does it start in the headset from there? Do it once more and answer no: the message should tell you to quit Steam and open it again.
+33. With `build\installer-b18\FreeFlightLab-0.2.0-alpha-win64-setup.exe`, install in VR mode with Steam open (P4-B18). The installer should offer to close Steam and open it again. Answer yes: is *Free Flight Lab* in the Steam library with its pictures, and does it start in the headset from there? Do it once more and answer no: the message should tell you to quit Steam and open it again.
 
 ## Checks for P4-B16 (2026-12-30, Ryzen 9 9950X, RTX 5080)
 
@@ -351,6 +351,14 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 - Packaged game, offscreen: with no pack only La Romanière is listed; with all packs every place is listed and the three levels open with their textures; a pack with another key is left out without a crash; the archive of Annecy unpacked over the base game works.
 - Update and removal of packs: tested with a harness on the code of the installer. The installer itself was not run, because it would replace the game installed on this PC.
 - Not checked by an agent: headset, choosing a site by hand in the menu.
+- Unreal slot released.
+
+## Checks for P4-B17 (2026-12-30, Ryzen 9 9950X, RTX 5080)
+
+- `scripts/unreal.ps1 test`: 63 of 63. `scripts/ci.ps1` on `d37873a`: passed on every preset, 177 Python tests.
+- Packaged game, offscreen, against a local server: a site downloads and opens without a restart, the progress shows, a cut download goes on from where it stopped, a damaged file is refused, a missing server gives a message, and nothing is requested before a site is chosen. The real address on GitHub answers 404, as nothing is published.
+- An unchanged site gives the same archive from one build to the next.
+- Not checked by an agent: headset, choosing a site and stopping a download by hand, a download from GitHub.
 - Unreal slot released.
 
 ## ROM release build (2026-12-30)
@@ -401,4 +409,5 @@ Cause, from the logs of Steam and Windows on this PC: Steam reads `shortcuts.vdf
 - `tools/release/steam_vr.iss`, `installer.iss`: in VR mode, an open Steam is recognised (its process, not only its number in the registry). The installer asks before it closes Steam with `-shutdown`, waits up to 30 s, writes the entry and opens Steam again. It never kills Steam. It does not offer this while a game or SteamVR runs from Steam. A silent install leaves Steam open.
 - The last message is now about what was really done. Before, a failure to write the library was hidden when SteamVR had been registered.
 - `tests/test_release_steam_vr.py`: 2 new tests with a stand-in `steam.exe`. By hand, the detection recognised the real Steam, and the entry was written in a copy of the real `shortcuts.vdf`.
+- `scripts/ci.ps1` on `d37873a`: passed on every preset. After the change of B18, which touches only the installer, its tests and documents: ruff and all 179 Python tests passed, and the installer was built (0.61 GB, SHA-256 `d6922f1b47c17208b282fbb234c3f8cc4743b07f8c250df0af14cf466c9c1a07`).
 - Not checked by an agent: the new installer with the real Steam (human step 33).
