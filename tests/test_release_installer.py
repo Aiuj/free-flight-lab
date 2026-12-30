@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -74,3 +75,24 @@ def test_an_update_removes_the_program_under_its_old_name() -> None:
     assert "UnregisterSteamVr(" in script
     # The settings and flights of the player are in this folder: it keeps its name.
     assert not re.search(r'Name: "\{app\}\\WindSimUE(\\Saved)?"', script)
+
+
+def test_the_installer_script_compiles_with_inno_setup(tmp_path: Path) -> None:
+    try:
+        compiler = installer.find_compiler()
+    except FileNotFoundError:
+        pytest.skip("Inno Setup 6 is not installed")
+    pkg = tmp_path / "pkg"
+    card = tmp_path / "card"
+    out = tmp_path / "out"
+    pkg.mkdir()
+    card.mkdir()
+    out.mkdir()
+    (pkg / "FreeFlightLab.exe").write_bytes(b"game")
+    (pkg / "LISEZ-MOI.txt").write_text("readme", encoding="utf-8")
+    (pkg / "ATTRIBUTIONS.txt").write_text("credits", encoding="utf-8")
+    (card / "original.jpg").write_bytes(b"img")
+    cmd = installer.command(compiler, pkg, out, "0.1.0-alpha")
+    cmd = [f"/DCardDir={card}" if arg.startswith("/DCardDir=") else arg for arg in cmd]
+    subprocess.run(cmd, check=True)
+    assert (out / "FreeFlightLab-0.1.0-alpha-win64-setup.exe").is_file()

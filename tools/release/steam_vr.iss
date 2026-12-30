@@ -1,11 +1,11 @@
-; Entry of the game in the SteamVR application library (P4-B15). Included by installer.iss and by
-; the harness of tests/test_release_steam_vr.py.
-;
-; SteamVR lists standalone VR applications from .vrmanifest files registered through its own
-; `vrpathreg.exe addmanifest` utility (located via `%LOCALAPPDATA%\openvr\openvrpaths.vrpath` or
-; the Steam registry keys). That lets any OpenXR / SteamVR headset launch the simulator with -vr.
-
 [Code]
+// Entry of the game in the SteamVR application library (P4-B15). Included by installer.iss and by
+// the harness of tests/test_release_steam_vr.py.
+//
+// SteamVR lists standalone VR applications from .vrmanifest files registered through its own
+// `vrpathreg.exe addmanifest` utility (located via `%LOCALAPPDATA%\openvr\openvrpaths.vrpath` or
+// the Steam registry keys). That lets any OpenXR / SteamVR headset launch the simulator with -vr.
+
 function SteamVrJsonText(Value: String): String;
 begin
   StringChangeEx(Value, '\', '\\', True);
