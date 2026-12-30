@@ -53,7 +53,7 @@ Outcome fly(const std::string& repo, const Site& site, int64_t index, bool reali
         R"({"sport_id": "paragliding", "start_mode": "airborne", "base_dir": ")" + repo +
         R"(", "site": {"id": ")" + id + R"(", "manifest": "sites/)" + id + R"(/manifest.json"},
         "equipment": {"file": "equipment/paragliding/generic-en-b-p0.json"},
-        "simulation": {"tick_rate_hz": 1000, "integrator": "rk4", "seed": 1},
+        "simulation": {"tick_rate_hz": 250, "integrator": "rk4", "seed": 1},
         "wind": {"type": "synthetic_soaring", )" +
         from + (realistic ? R"(, "slope_lift": "realistic")" : "") + R"(, "speed_ms": 2.5,
                  "surface_layer": true, "intensity": "light",
@@ -180,7 +180,7 @@ Outcome fly(const std::string& repo, const Site& site, int64_t index, bool reali
         size_t size = 0;
         ws_paragliding_command_v2_pack(&c, bytes, &size);
         const ws_command_t cmd{"paragliding", WS_PARAGLIDING_COMMAND_SCHEMA_V2, bytes, size};
-        if (ws_session_step(s, 100, &cmd) != WS_OK) {
+        if (ws_session_step(s, 25, &cmd) != WS_OK) {
             log << ws_last_error() << "\n";
             break;
         }

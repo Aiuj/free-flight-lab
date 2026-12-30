@@ -241,7 +241,13 @@ try {
             if (-not (Test-WindSimHeaderDeps $preset)) {
                 $hardFailures.Add("Ninja recorded no header dependencies for $preset (header edits would not rebuild)")
             }
-            & ctest --preset $preset --output-on-failure
+            # Run CTest in parallel across available cores. Run the long autopilot
+            # route flights once on win-release (already covered on optimised code).
+            $ctestArgs = @('--preset', $preset, '--parallel', '4', '--output-on-failure')
+            if ($preset -in @('win-debug', 'win-dev')) {
+                $ctestArgs += @('--exclude-regex', 'route_flights|lake_tour_flights')
+            }
+            & ctest @ctestArgs
             if ($LASTEXITCODE -ne 0) {
                 $hardFailures.Add("CTest failed for $preset")
             }
