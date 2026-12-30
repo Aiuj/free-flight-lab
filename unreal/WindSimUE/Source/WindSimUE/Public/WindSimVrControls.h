@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "InputCoreTypes.h"
 #include "WindSimSessionAdapter.h"
 
 /**
@@ -409,4 +410,31 @@ public:
         EWindSimQualityProfile Profile,
         FWindSimComfortSettings& InOutComfort,
         bool bApplyConsoleVars = true);
+};
+
+/**
+ * OpenXR motion-controller key mappings across standard UE OpenXR interaction profiles
+ * (Meta Quest / Oculus Touch, Valve Index, HTC Vive, Windows Mixed Reality).
+ */
+struct FWindSimOpenXrInput
+{
+    static const TArray<FKey>& LeftTriggerAxes();
+    static const TArray<FKey>& RightTriggerAxes();
+    static const TArray<FKey>& LeftGripAxes();
+    static const TArray<FKey>& RightGripAxes();
+    static const TArray<FKey>& LeftGripButtons();
+    static const TArray<FKey>& RightGripButtons();
+    static const TArray<FKey>& LeftStickXAxes();
+    static const TArray<FKey>& LeftStickYAxes();
+    static const TArray<FKey>& RightStickXAxes();
+    static const TArray<FKey>& RightStickYAxes();
+
+    static const TArray<FKey>& BigEarsButtons();
+    static const TArray<FKey>& MenuActivateKeys();
+    static const TArray<FKey>& RightBackOrMenuKeys();
+    static const TArray<FKey>& ToggleOverlayKeys();
+    static const TArray<FKey>& RecenterKeys();
+    static const TArray<FKey>& VarioZoomKeys();
+    static const TArray<FKey>& CameraViewKeys();
+    static const TArray<FKey>& FlightMenuKeys();
 };

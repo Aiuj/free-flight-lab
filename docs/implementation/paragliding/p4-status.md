@@ -45,6 +45,7 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 | P4-B12 | The program is `FreeFlightLab.exe` (owner request) | A→O | review | Claude, 2026-12-29 | Branch `p4/B12-program-name`, on top of B11. [ADR-0035](../../decisions/0035-name-of-the-program.md). The Unreal project and its folder keep their name, so players keep their settings. Human step 29 |
 | P4-B13 | No internal name left in the texts of the game (owner request) | A→O | review | Claude, 2026-12-29 | Branch `p4/B13-last-old-names`. Four titles; `tests/test_game_name.py` keeps them out |
 | P4-B14 | Stronger ridge/crest lift near relief, flat-ground vertical gradient, and mini-thermal bubbles (owner request) | A→O | review | Antigravity, 2026-12-29 | Branch `p4/B14-ridge-lift-and-bubbles`. Amends [ADR-0034](../../decisions/0034-easy-or-realistic-slope-lift.md). All values *estimates*. Human step 30 |
+| P4-B15 | SteamVR library registration in the Windows installer and multi-headset OpenXR controller bindings (owner request) | A→O | review | Antigravity, 2026-12-30 | Branch `p4/B15-steamvr-and-openxr-input`. `.vrmanifest` via `vrpathreg.exe`, OpenXR bindings for Oculus Touch, Valve Index, HTC Vive, and WMR. Human step 31 |
 
 ## Next step
 
@@ -285,6 +286,15 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 - Unreal automation: 60 of 60 passed (rebuilt against updated `libwindsim`).
 - Not checked by an agent: headset, soaring feel along ridges/barres, mini-thermal feel, packaged build. Unreal slot released.
 
+## Checks for P4-B15 (2026-12-30, Ryzen 9 9950X, RTX 5080)
+
+- `tools/release/steam_vr.iss` + `tools/release/installer.iss`: VR install mode now writes `{app}\free-flight-lab.vrmanifest` and registers it with SteamVR via `vrpathreg.exe` (located through `%LOCALAPPDATA%\openvr\openvrpaths.vrpath` or Steam registry keys) alongside Meta Horizon Link. Switching back to Screen mode or uninstalling unregisters both.
+- `unreal/WindSimUE/Source/WindSimUE/{Public,Private}/WindSimVrControls.{h,cpp}`, `WindSimFlightPawn.cpp`, `WindSimPlayerController.cpp`: added `FWindSimOpenXrInput` covering `OculusTouch`, `ValveIndex`, `Vive`, and `MixedReality` OpenXR controller profiles for triggers, grips, sticks/trackpads, and quick actions.
+- `tests/test_release_steam_vr.py`: 3 new tests compiling an Inno Setup 6 harness against `steam_vr.iss` (locating `vrpathreg.exe`, registering/unregistering `.vrmanifest`, and clean no-op without SteamVR).
+- `scripts/unreal.ps1 build` + `scripts/unreal.ps1 test`: 61 of 61 passed (including new `WindSim.P2.OpenXrMultiControllerBindings`).
+- `scripts/ci.ps1`: passed in full (dependency rule, ruff check/format, 165 Python tests, clang-format, `win-debug`, `win-release` 21/21, `win-dev` 22/22, `win-release-core` 8/8).
+- Not checked by an agent: real SteamVR installation, non-Quest OpenXR headsets, packaged build / new installer build. Unreal slot released.
+
 ## Human Steps Pending (Owner)
 
 1. Fly the [checklist](../../setup/flight-handling.md#checklist-for-planfait-and-the-lake-owner) on the desktop, then in the headset (P4-A7).
@@ -318,6 +328,7 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 28. Go through the [checklist for the air and the guidance](../../setup/flight-handling.md#checklist-for-the-air-of-every-site-and-the-guidance-owner), on the desktop and in the headset (P4-B10). For the slope lift, fly *Facile* then *Realiste* on the air page (P4-B11), and say which one should be the default.
 29. After the next installer is built, install it over the installed game (P4-B12). Are your settings still there, does the shortcut start `FreeFlightLab.exe`, and is there only one entry in Meta Horizon Link? For the development package, run `./scripts/link-card.ps1` again and restart Link.
 30. Fly in *Realiste* slope-lift mode close to the ridges/barres (e.g., Barres Rouges, Planfait/Mont Veyrier, Montdenier/Les Vernis) on the desktop and in the headset (P4-B14). Check that hugging the upper relief holds lift without the flat-ground gradient pulling you down, that landing flares on flat fields stay clean, and that small convective bubbles help you stay aloft on lively days.
+31. Rebuild the standalone package and installer (`scripts/unreal.ps1 package -Standalone` then `scripts/unreal.ps1 installer`), install in VR mode on a PC with SteamVR installed, verify **Free Flight Lab** appears in the SteamVR library and launches in VR, and test controller inputs on a non-Quest OpenXR headset if available (P4-B15).
 
 ## Follow-ups
 

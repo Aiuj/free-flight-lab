@@ -8,6 +8,7 @@
 #include "WindSimFlightPawn.h"
 #include "WindSimHUD.h"
 #include "WindSimUE.h"
+#include "WindSimVrControls.h"
 
 void AWindSimPlayerController::SetupInputComponent()
 {
@@ -61,14 +62,21 @@ void AWindSimPlayerController::SetupInputComponent()
         InputComponent->BindKey(EKeys::Gamepad_FaceButton_Top, IE_Pressed, this, &AWindSimPlayerController::HandleToggleCameraView);
         InputComponent->BindKey(EKeys::Gamepad_Special_Right, IE_Pressed, this, &AWindSimPlayerController::HandleToggleMenu);
 
-        // Meta Quest 3 / Oculus Touch OpenXR quick actions
-        InputComponent->BindKey(EKeys::OculusTouch_Right_A_Click, IE_Pressed, this, &AWindSimPlayerController::HandleMenuActivate);
-        InputComponent->BindKey(EKeys::OculusTouch_Right_B_Click, IE_Pressed, this, &AWindSimPlayerController::HandleRightBClick);
-        InputComponent->BindKey(EKeys::OculusTouch_Left_X_Click, IE_Pressed, this, &AWindSimPlayerController::HandleToggleOverlay);
-        InputComponent->BindKey(EKeys::OculusTouch_Left_Y_Click, IE_Pressed, this, &AWindSimPlayerController::HandleRecenterLookAndVr);
-        InputComponent->BindKey(EKeys::OculusTouch_Left_Thumbstick_Click, IE_Pressed, this, &AWindSimPlayerController::HandleCycleVarioZoom);
-        InputComponent->BindKey(EKeys::OculusTouch_Right_Thumbstick_Click, IE_Pressed, this, &AWindSimPlayerController::HandleToggleCameraView);
-        InputComponent->BindKey(EKeys::OculusTouch_Left_Menu_Click, IE_Pressed, this, &AWindSimPlayerController::HandleToggleMenu);
+        // OpenXR controller quick actions (Oculus Touch, Valve Index, HTC Vive, Windows Mixed Reality)
+        auto BindAll = [this](const TArray<FKey>& Keys, void (AWindSimPlayerController::*Handler)())
+        {
+            for (const FKey& Key : Keys)
+            {
+                InputComponent->BindKey(Key, IE_Pressed, this, Handler);
+            }
+        };
+        BindAll(FWindSimOpenXrInput::MenuActivateKeys(), &AWindSimPlayerController::HandleMenuActivate);
+        BindAll(FWindSimOpenXrInput::RightBackOrMenuKeys(), &AWindSimPlayerController::HandleRightBClick);
+        BindAll(FWindSimOpenXrInput::ToggleOverlayKeys(), &AWindSimPlayerController::HandleToggleOverlay);
+        BindAll(FWindSimOpenXrInput::RecenterKeys(), &AWindSimPlayerController::HandleRecenterLookAndVr);
+        BindAll(FWindSimOpenXrInput::VarioZoomKeys(), &AWindSimPlayerController::HandleCycleVarioZoom);
+        BindAll(FWindSimOpenXrInput::CameraViewKeys(), &AWindSimPlayerController::HandleToggleCameraView);
+        BindAll(FWindSimOpenXrInput::FlightMenuKeys(), &AWindSimPlayerController::HandleToggleMenu);
         InputComponent->BindKey(EKeys::Gamepad_Special_Left, IE_Pressed, this, &AWindSimPlayerController::HandleToggleMenu);
     }
 }

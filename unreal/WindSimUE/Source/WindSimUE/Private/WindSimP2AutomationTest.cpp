@@ -1862,4 +1862,55 @@ bool FWindSimChaseViewTest::RunTest(const FString& Parameters)
     return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+    FWindSimP2OpenXrMultiControllerBindingsTest,
+    "WindSim.P2.OpenXrMultiControllerBindings",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext |
+        EAutomationTestFlags::ProductFilter)
+
+bool FWindSimP2OpenXrMultiControllerBindingsTest::RunTest(const FString& Parameters)
+{
+    (void)Parameters;
+
+    auto HasPrefix = [](const TArray<FKey>& Keys, const TCHAR* Prefix)
+    {
+        for (const FKey& Key : Keys)
+        {
+            if (Key.IsValid() && Key.GetFName().ToString().StartsWith(Prefix))
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    const TCHAR* AllProfiles[] = {TEXT("OculusTouch_"), TEXT("ValveIndex_"), TEXT("Vive_"), TEXT("MixedReality_")};
+    for (const TCHAR* Profile : AllProfiles)
+    {
+        TestTrue(FString::Printf(TEXT("Left trigger covers %s"), Profile),
+                 HasPrefix(FWindSimOpenXrInput::LeftTriggerAxes(), Profile));
+        TestTrue(FString::Printf(TEXT("Right trigger covers %s"), Profile),
+                 HasPrefix(FWindSimOpenXrInput::RightTriggerAxes(), Profile));
+        TestTrue(FString::Printf(TEXT("Left stick/trackpad X covers %s"), Profile),
+                 HasPrefix(FWindSimOpenXrInput::LeftStickXAxes(), Profile));
+        TestTrue(FString::Printf(TEXT("Right stick/trackpad Y covers %s"), Profile),
+                 HasPrefix(FWindSimOpenXrInput::RightStickYAxes(), Profile));
+        TestTrue(FString::Printf(TEXT("Big ears / menu activate covers %s"), Profile),
+                 HasPrefix(FWindSimOpenXrInput::BigEarsButtons(), Profile));
+        TestTrue(FString::Printf(TEXT("Right back/menu covers %s"), Profile),
+                 HasPrefix(FWindSimOpenXrInput::RightBackOrMenuKeys(), Profile));
+        TestTrue(FString::Printf(TEXT("Toggle overlay covers %s"), Profile),
+                 HasPrefix(FWindSimOpenXrInput::ToggleOverlayKeys(), Profile));
+
+        const bool bLeftGrip = HasPrefix(FWindSimOpenXrInput::LeftGripAxes(), Profile) ||
+                               HasPrefix(FWindSimOpenXrInput::LeftGripButtons(), Profile);
+        const bool bRightGrip = HasPrefix(FWindSimOpenXrInput::RightGripAxes(), Profile) ||
+                                HasPrefix(FWindSimOpenXrInput::RightGripButtons(), Profile);
+        TestTrue(FString::Printf(TEXT("Left grip covers %s"), Profile), bLeftGrip);
+        TestTrue(FString::Printf(TEXT("Right grip covers %s"), Profile), bRightGrip);
+    }
+
+    return true;
+}
+
 #endif

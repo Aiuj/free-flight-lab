@@ -759,3 +759,182 @@ void FWindSimVrControls::ApplyQualityProfile(
            GetQualityProfileTargetHz(Profile),
            InOutComfort.bDynamicVignetteEnabled ? TEXT("ON") : TEXT("OFF"));
 }
+
+const TArray<FKey>& FWindSimOpenXrInput::LeftTriggerAxes()
+{
+    static const TArray<FKey> Keys = {
+        EKeys::OculusTouch_Left_Trigger_Axis,
+        EKeys::ValveIndex_Left_Trigger_Axis,
+        EKeys::Vive_Left_Trigger_Axis,
+        EKeys::MixedReality_Left_Trigger_Axis,
+    };
+    return Keys;
+}
+
+const TArray<FKey>& FWindSimOpenXrInput::RightTriggerAxes()
+{
+    static const TArray<FKey> Keys = {
+        EKeys::OculusTouch_Right_Trigger_Axis,
+        EKeys::ValveIndex_Right_Trigger_Axis,
+        EKeys::Vive_Right_Trigger_Axis,
+        EKeys::MixedReality_Right_Trigger_Axis,
+    };
+    return Keys;
+}
+
+const TArray<FKey>& FWindSimOpenXrInput::LeftGripAxes()
+{
+    static const TArray<FKey> Keys = {
+        EKeys::OculusTouch_Left_Grip_Axis,
+        EKeys::ValveIndex_Left_Grip_Axis,
+    };
+    return Keys;
+}
+
+const TArray<FKey>& FWindSimOpenXrInput::RightGripAxes()
+{
+    static const TArray<FKey> Keys = {
+        EKeys::OculusTouch_Right_Grip_Axis,
+        EKeys::ValveIndex_Right_Grip_Axis,
+    };
+    return Keys;
+}
+
+const TArray<FKey>& FWindSimOpenXrInput::LeftGripButtons()
+{
+    static const TArray<FKey> Keys = {
+        EKeys::Vive_Left_Grip_Click,
+        EKeys::MixedReality_Left_Grip_Click,
+    };
+    return Keys;
+}
+
+const TArray<FKey>& FWindSimOpenXrInput::RightGripButtons()
+{
+    static const TArray<FKey> Keys = {
+        EKeys::Vive_Right_Grip_Click,
+        EKeys::MixedReality_Right_Grip_Click,
+    };
+    return Keys;
+}
+
+const TArray<FKey>& FWindSimOpenXrInput::LeftStickXAxes()
+{
+    static const TArray<FKey> Keys = {
+        EKeys::OculusTouch_Left_Thumbstick_X,
+        EKeys::ValveIndex_Left_Thumbstick_X,
+        EKeys::MixedReality_Left_Thumbstick_X,
+        EKeys::Vive_Left_Trackpad_X,
+    };
+    return Keys;
+}
+
+const TArray<FKey>& FWindSimOpenXrInput::LeftStickYAxes()
+{
+    static const TArray<FKey> Keys = {
+        EKeys::OculusTouch_Left_Thumbstick_Y,
+        EKeys::ValveIndex_Left_Thumbstick_Y,
+        EKeys::MixedReality_Left_Thumbstick_Y,
+        EKeys::Vive_Left_Trackpad_Y,
+    };
+    return Keys;
+}
+
+const TArray<FKey>& FWindSimOpenXrInput::RightStickXAxes()
+{
+    static const TArray<FKey> Keys = {
+        EKeys::OculusTouch_Right_Thumbstick_X,
+        EKeys::ValveIndex_Right_Thumbstick_X,
+        EKeys::MixedReality_Right_Thumbstick_X,
+        EKeys::Vive_Right_Trackpad_X,
+    };
+    return Keys;
+}
+
+const TArray<FKey>& FWindSimOpenXrInput::RightStickYAxes()
+{
+    static const TArray<FKey> Keys = {
+        EKeys::OculusTouch_Right_Thumbstick_Y,
+        EKeys::ValveIndex_Right_Thumbstick_Y,
+        EKeys::MixedReality_Right_Thumbstick_Y,
+        EKeys::Vive_Right_Trackpad_Y,
+    };
+    return Keys;
+}
+
+const TArray<FKey>& FWindSimOpenXrInput::BigEarsButtons()
+{
+    static const TArray<FKey> Keys = {
+        EKeys::OculusTouch_Right_A_Click,
+        EKeys::ValveIndex_Right_A_Click,
+        EKeys::MixedReality_Right_Trackpad_Click,
+        EKeys::Vive_Right_Trackpad_Click,
+    };
+    return Keys;
+}
+
+const TArray<FKey>& FWindSimOpenXrInput::MenuActivateKeys()
+{
+    return BigEarsButtons();
+}
+
+const TArray<FKey>& FWindSimOpenXrInput::RightBackOrMenuKeys()
+{
+    static const TArray<FKey> Keys = {
+        EKeys::OculusTouch_Right_B_Click,
+        EKeys::ValveIndex_Right_B_Click,
+        EKeys::MixedReality_Right_Menu_Click,
+        EKeys::Vive_Right_Menu_Click,
+    };
+    return Keys;
+}
+
+const TArray<FKey>& FWindSimOpenXrInput::ToggleOverlayKeys()
+{
+    static const TArray<FKey> Keys = {
+        EKeys::OculusTouch_Left_X_Click,
+        EKeys::ValveIndex_Left_A_Click,
+        EKeys::MixedReality_Left_Trackpad_Click,
+        EKeys::Vive_Left_Trackpad_Click,
+    };
+    return Keys;
+}
+
+const TArray<FKey>& FWindSimOpenXrInput::RecenterKeys()
+{
+    static const TArray<FKey> Keys = {
+        EKeys::OculusTouch_Left_Y_Click,
+        EKeys::ValveIndex_Left_B_Click,
+    };
+    return Keys;
+}
+
+const TArray<FKey>& FWindSimOpenXrInput::VarioZoomKeys()
+{
+    static const TArray<FKey> Keys = {
+        EKeys::OculusTouch_Left_Thumbstick_Click,
+        EKeys::ValveIndex_Left_Thumbstick_Click,
+        EKeys::MixedReality_Left_Thumbstick_Click,
+    };
+    return Keys;
+}
+
+const TArray<FKey>& FWindSimOpenXrInput::CameraViewKeys()
+{
+    static const TArray<FKey> Keys = {
+        EKeys::OculusTouch_Right_Thumbstick_Click,
+        EKeys::ValveIndex_Right_Thumbstick_Click,
+        EKeys::MixedReality_Right_Thumbstick_Click,
+    };
+    return Keys;
+}
+
+const TArray<FKey>& FWindSimOpenXrInput::FlightMenuKeys()
+{
+    static const TArray<FKey> Keys = {
+        EKeys::OculusTouch_Left_Menu_Click,
+        EKeys::MixedReality_Left_Menu_Click,
+        EKeys::Vive_Left_Menu_Click,
+    };
+    return Keys;
+}

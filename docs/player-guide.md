@@ -19,12 +19,12 @@ To build it yourself, follow [Building from source](setup/building-from-source.m
 | System | Windows 10 or 11, 64-bit | Same |
 | Graphics card | DirectX 12. Aimed at an RTX 4070, only measured on an RTX 5080 | Same. VR needs more power |
 | Disk | About 2.5 GB | Same |
-| Controls | Keyboard, or an Xbox-type gamepad | The two Touch controllers |
-| Headset | None | Meta Quest 3, connected to the PC with Meta Horizon Link |
-| Network | Not needed | Not needed by the game. Air Link uses your Wi-Fi |
+| Controls | Keyboard, or an Xbox-type gamepad | Two OpenXR motion controllers (Touch, Valve Index, Vive, WMR) |
+| Headset | None | Any OpenXR PCVR headset (SteamVR or Meta Horizon Link; tested on Meta Quest 3) |
+| Network | Not needed | Not needed by the game. Air Link / Steam Link use your Wi-Fi |
 
-- The game does not run on the Quest alone: the PC does the work.
-- Other OpenXR headsets have not been tried, and their buttons may not work.
+- The game does not run on a standalone headset alone: the PC does the work.
+- Only the Meta Quest 3 has been physically tested so far. Controller bindings for Valve Index, HTC Vive and Windows Mixed Reality are included via OpenXR, and feedback from those headsets is welcome.
 - Tell us how your graphics card does. This table will improve with your reports.
 
 ## 3. Install
@@ -33,7 +33,7 @@ The game comes as an installer, `FreeFlightLab-<version>-win64-setup.exe`.
 
 1. Run it. It asks for no administrator rights, and installs for your Windows account only, in `%LOCALAPPDATA%\Programs\FreeFlightLab`. Keep a folder where you can write.
 2. Windows may say that it protected your PC, because the installer is not signed. If you got it from the releases page, choose **More info**, then **Run anyway**.
-3. Choose how you want to play. **On the PC screen**: the shortcuts start the game on the screen, and a second one, **Free Flight Lab (VR headset)**, starts it in VR. **In a VR headset**: the shortcuts start it in VR, a second one, **Free Flight Lab (screen)**, starts it on the screen, and the game is added to the library of Meta Horizon Link. Run the installer again to change.
+3. Choose how you want to play. **On the PC screen**: the shortcuts start the game on the screen, and a second one, **Free Flight Lab (VR headset)**, starts it in VR. **In a VR headset**: the shortcuts start it in VR, a second one, **Free Flight Lab (screen)**, starts it on the screen, and the game is added to the **SteamVR** library (`.vrmanifest`) and/or the **Meta Horizon Link** library when installed. Run the installer again to change.
 4. Start the game from the Start menu: **Free Flight Lab**.
 
 To remove it, open **Settings → Apps** in Windows. Your settings and flights stay in `%LOCALAPPDATA%\Programs\FreeFlightLab\WindSimUE\Saved`: delete that folder if you do not want them. To update, run the newer installer over the old one.
@@ -46,13 +46,23 @@ Double-click **FreeFlightLab.exe**. The game opens in full screen on the map. **
 
 It always opens on the screen this way, even with a headset plugged in.
 
-## 5. Play in VR (Quest 3)
+## 5. Play in VR (SteamVR or Meta Horizon Link)
+
+The simulator uses **OpenXR** and works with any PCVR headset whose runtime is set as the active OpenXR runtime.
+
+**With SteamVR (Valve Index, HTC Vive, Bigscreen Beyond, PSVR2 PC adapter, Quest via Steam Link / Virtual Desktop, etc.):**
+
+1. Install **SteamVR**, connect your headset, and in SteamVR **Settings → OpenXR**, make **SteamVR** the active OpenXR runtime.
+2. Start SteamVR. If you chose VR at install, **Free Flight Lab** appears in your SteamVR library. You can also launch it from the Start menu (**Free Flight Lab (VR headset)**) or `LANCER-EN-VR.bat`.
+
+**With Meta Horizon Link (Meta Quest 3):**
 
 1. Install **Meta Horizon Link** on the PC and connect the Quest 3. A USB 3 Link cable is the most stable. Air Link works over Wi-Fi, best with the PC on Ethernet.
 2. In the Link app, under **Settings → General**, make Meta Horizon Link the active **OpenXR Runtime**.
 3. Start Link in the headset, so that you see the Link home.
 4. If you chose VR at install, quit Link on the PC and open it again after the install, then start **Free Flight Lab** from the Link library or from the Start menu. Otherwise double-click **Free Flight Lab (VR headset)** or **LANCER-EN-VR.bat**. All start the game with the option `-vr`.
-5. Put the headset on, sit down, and press **Y** on the left controller to recentre the view.
+
+Put the headset on, sit down, and press **Y** on the left controller (or **Left B** on Valve Index, or **V** on the keyboard) to recentre the view.
 
 If your folder has no `LANCER-EN-VR.bat`, make a shortcut to `FreeFlightLab.exe` and add ` -vr` at the end of its *Target*.
 

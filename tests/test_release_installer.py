@@ -69,5 +69,8 @@ def test_an_update_removes_the_program_under_its_old_name() -> None:
     for old in (r"{app}\WindSimUE.exe", r"{app}\WindSimUE\Binaries\Win64\WindSimUE.exe"):
         assert f'Type: files; Name: "{old}"' in script
     assert "UnregisterMetaLink(MetaCoreData, OldGameProgram)" in script
+    assert '#include "steam_vr.iss"' in script
+    assert "RegisterSteamVr(" in script
+    assert "UnregisterSteamVr(" in script
     # The settings and flights of the player are in this folder: it keeps its name.
     assert not re.search(r'Name: "\{app\}\\WindSimUE(\\Saved)?"', script)

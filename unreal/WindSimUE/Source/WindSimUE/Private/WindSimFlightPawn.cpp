@@ -2157,8 +2157,21 @@ FWindSimVrPoseInput AWindSimFlightPawn::SampleVrPoseInput() const
 
     if (const APlayerController* PC = Cast<APlayerController>(GetController()))
     {
-        Pose.LeftGrip = PC->GetInputAnalogKeyState(EKeys::OculusTouch_Left_Grip_Axis);
-        Pose.RightGrip = PC->GetInputAnalogKeyState(EKeys::OculusTouch_Right_Grip_Axis);
+        auto ReadGrip = [PC](const TArray<FKey>& Axes, const TArray<FKey>& Buttons)
+        {
+            float Best = 0.0f;
+            for (const FKey& Key : Axes)
+            {
+                Best = FMath::Max(Best, PC->GetInputAnalogKeyState(Key));
+            }
+            for (const FKey& Key : Buttons)
+            {
+                if (PC->IsInputKeyDown(Key)) Best = 1.0f;
+            }
+            return Best;
+        };
+        Pose.LeftGrip = ReadGrip(FWindSimOpenXrInput::LeftGripAxes(), FWindSimOpenXrInput::LeftGripButtons());
+        Pose.RightGrip = ReadGrip(FWindSimOpenXrInput::RightGripAxes(), FWindSimOpenXrInput::RightGripButtons());
     }
 
     return Pose;
@@ -2506,20 +2519,55 @@ void AWindSimFlightPawn::SamplePlayerControls(float DeltaSeconds)
         return;
     }
 
+    auto ReadVrAxisMax = [PC](const TArray<FKey>& Axes, const TArray<FKey>* Buttons = nullptr)
+    {
+        float Best = 0.0f;
+        for (const FKey& Key : Axes)
+        {
+            Best = FMath::Max(Best, PC->GetInputAnalogKeyState(Key));
+        }
+        if (Buttons != nullptr)
+        {
+            for (const FKey& Key : *Buttons)
+            {
+                if (PC->IsInputKeyDown(Key)) Best = 1.0f;
+            }
+        }
+        return Best;
+    };
+    auto ReadVrSignedAxis = [PC](const TArray<FKey>& Axes)
+    {
+        float Best = 0.0f;
+        for (const FKey& Key : Axes)
+        {
+            const float Value = PC->GetInputAnalogKeyState(Key);
+            if (FMath::Abs(Value) > FMath::Abs(Best)) Best = Value;
+        }
+        return Best;
+    };
+    auto IsAnyVrKeyDown = [PC](const TArray<FKey>& Keys)
+    {
+        for (const FKey& Key : Keys)
+        {
+            if (PC->IsInputKeyDown(Key)) return true;
+        }
+        return false;
+    };
+
     // When ANY menu (Start Page or in-flight Pilot Menu) is open:
-    // - Route ALL sticks (VR Touch L/R + Gamepad L/R) & Right Trigger EXCLUSIVELY to menu navigation.
+    // - Route ALL sticks (VR OpenXR L/R + Gamepad L/R) & Right Trigger EXCLUSIVELY to menu navigation.
     // - NEVER pass stick/key/trigger inputs to the wing or pilot!
     if (IsSimulationPausedForUi())
     {
         const float StickCandidatesX[] = {
-            PC->GetInputAnalogKeyState(EKeys::OculusTouch_Left_Thumbstick_X),
-            PC->GetInputAnalogKeyState(EKeys::OculusTouch_Right_Thumbstick_X),
+            ReadVrSignedAxis(FWindSimOpenXrInput::LeftStickXAxes()),
+            ReadVrSignedAxis(FWindSimOpenXrInput::RightStickXAxes()),
             PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftX),
             PC->GetInputAnalogKeyState(EKeys::Gamepad_RightX)
         };
         const float StickCandidatesY[] = {
-            PC->GetInputAnalogKeyState(EKeys::OculusTouch_Left_Thumbstick_Y),
-            PC->GetInputAnalogKeyState(EKeys::OculusTouch_Right_Thumbstick_Y),
+            ReadVrSignedAxis(FWindSimOpenXrInput::LeftStickYAxes()),
+            ReadVrSignedAxis(FWindSimOpenXrInput::RightStickYAxes()),
             PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftY),
             PC->GetInputAnalogKeyState(EKeys::Gamepad_RightY)
         };
@@ -2535,19 +2583,19 @@ void AWindSimFlightPawn::SamplePlayerControls(float DeltaSeconds)
             if (FMath::Abs(V) > FMath::Abs(BestY)) BestY = V;
         }
         const float RightTrig = FMath::Max(
-            PC->GetInputAnalogKeyState(EKeys::OculusTouch_Right_Trigger_Axis),
+            ReadVrAxisMax(FWindSimOpenXrInput::RightTriggerAxes()),
             PC->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis));
 
         // A menu click cannot become a pull on the first frame back in flight.
         RightTriggerGrab.bWaitForRelease = RightTrig > 0.03f;
         RiserGrab = FWindSimRiserGrab();
         VrOrbit = FWindSimVrOrbit();
-        bEarsButtonWaitRelease = PC->IsInputKeyDown(EKeys::OculusTouch_Right_A_Click);
+        bEarsButtonWaitRelease = IsAnyVrKeyDown(FWindSimOpenXrInput::BigEarsButtons());
         EarsButton.ForgetPress();
         ReserveGrab = FWindSimReserveGrab();
         ReserveHold = FWindSimHoldButton();
         ThrowReserveS = 0.0f;
-        LeftTriggerGrab.bWaitForRelease = PC->GetInputAnalogKeyState(EKeys::OculusTouch_Left_Trigger_Axis) > 0.03f;
+        LeftTriggerGrab.bWaitForRelease = ReadVrAxisMax(FWindSimOpenXrInput::LeftTriggerAxes()) > 0.03f;
         bLeftToggleGrabbed = bRightToggleGrabbed = false;
         // Pointing at something wins over the selected row.
         if (RightTrig > 0.75f && !bPrevMenuTriggerDown && PressVrPointer()) bPrevMenuTriggerDown = true;
@@ -2583,15 +2631,15 @@ void AWindSimFlightPawn::SamplePlayerControls(float DeltaSeconds)
     Raw.GamepadLeftStickX = PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftX);
     Raw.GamepadLeftStickY = PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftY);
 
-    // Meta Quest 3 / Oculus Touch OpenXR controller axes
-    Raw.VrLeftTrigger = PC->GetInputAnalogKeyState(EKeys::OculusTouch_Left_Trigger_Axis);
-    Raw.VrRightTrigger = PC->GetInputAnalogKeyState(EKeys::OculusTouch_Right_Trigger_Axis);
-    Raw.VrLeftGrip = PC->GetInputAnalogKeyState(EKeys::OculusTouch_Left_Grip_Axis);
-    Raw.VrRightGrip = PC->GetInputAnalogKeyState(EKeys::OculusTouch_Right_Grip_Axis);
-    Raw.VrLeftStickX = PC->GetInputAnalogKeyState(EKeys::OculusTouch_Left_Thumbstick_X);
-    Raw.VrLeftStickY = PC->GetInputAnalogKeyState(EKeys::OculusTouch_Left_Thumbstick_Y);
-    Raw.VrRightStickX = PC->GetInputAnalogKeyState(EKeys::OculusTouch_Right_Thumbstick_X);
-    Raw.VrRightStickY = PC->GetInputAnalogKeyState(EKeys::OculusTouch_Right_Thumbstick_Y);
+    // OpenXR motion controller axes (Oculus Touch, Valve Index, HTC Vive, Windows Mixed Reality)
+    Raw.VrLeftTrigger = ReadVrAxisMax(FWindSimOpenXrInput::LeftTriggerAxes());
+    Raw.VrRightTrigger = ReadVrAxisMax(FWindSimOpenXrInput::RightTriggerAxes());
+    Raw.VrLeftGrip = ReadVrAxisMax(FWindSimOpenXrInput::LeftGripAxes(), &FWindSimOpenXrInput::LeftGripButtons());
+    Raw.VrRightGrip = ReadVrAxisMax(FWindSimOpenXrInput::RightGripAxes(), &FWindSimOpenXrInput::RightGripButtons());
+    Raw.VrLeftStickX = ReadVrSignedAxis(FWindSimOpenXrInput::LeftStickXAxes());
+    Raw.VrLeftStickY = ReadVrSignedAxis(FWindSimOpenXrInput::LeftStickYAxes());
+    Raw.VrRightStickX = ReadVrSignedAxis(FWindSimOpenXrInput::RightStickXAxes());
+    Raw.VrRightStickY = ReadVrSignedAxis(FWindSimOpenXrInput::RightStickYAxes());
 
     FWindSimVrPoseInput VrPose = SampleVrPoseInput();
     if (bExternalCamera && VrPose.bHmdActive)
@@ -2620,7 +2668,7 @@ void AWindSimFlightPawn::SamplePlayerControls(float DeltaSeconds)
     // Descent manoeuvres: hold a button, or use the hands as on a real wing.
     const bool bAirborne = Phase == EWindSimFlightPhase::Airborne;
     Raw.bBigEarsButton = PC->IsInputKeyDown(EKeys::PageDown) || PC->IsInputKeyDown(EKeys::Gamepad_LeftShoulder);
-    const bool bTouchA = PC->IsInputKeyDown(EKeys::OculusTouch_Right_A_Click);
+    const bool bTouchA = IsAnyVrKeyDown(FWindSimOpenXrInput::BigEarsButtons());
     bEarsButtonWaitRelease &= bTouchA;
     Raw.bBigEarsButton |= bTouchA && !bEarsButtonWaitRelease;
     Raw.bBStallButton = PC->IsInputKeyDown(EKeys::End) || PC->IsInputKeyDown(EKeys::Gamepad_RightShoulder);
