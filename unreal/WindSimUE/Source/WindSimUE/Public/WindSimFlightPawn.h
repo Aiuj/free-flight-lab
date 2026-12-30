@@ -216,6 +216,8 @@ public:
     EWindSimStartKind GetSelectedStart() const;
     /** What the page says about a site that is not on this machine yet: size, progress or problem. */
     FString GetSiteDownloadText(const FWindSimSiteOption& Site) const;
+    /** The same for the button that opens the chosen site. A press during the download stops it. */
+    FString GetSiteButtonText() const;
     /** The site that opens as soon as it is downloaded. Empty when the player did not ask for it. */
     const FString& GetSiteToOpen() const { return SiteToOpen; }
     bool IsOpeningSite() const { return bOpeningSite; }

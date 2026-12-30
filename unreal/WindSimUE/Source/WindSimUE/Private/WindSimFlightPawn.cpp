@@ -622,7 +622,8 @@ void AWindSimFlightPawn::BeginPlay()
             if (PC != nullptr && PC->GetHUD() != nullptr) PC->GetHUD()->bShowHUD = bHud;
             FScreenshotRequest::RequestScreenshot(ShotPath, bHud, false);
         }), FMath::Max(ShotAtS, 0.5f), false);
-        GetWorldTimerManager().SetTimer(Quit, FTimerDelegate::CreateLambda([]()
+        // Timers outlive a level: the one of the start map must not close the site that opens after it.
+        GetWorldTimerManager().SetTimer(Quit, FTimerDelegate::CreateWeakLambda(this, []()
         {
             FPlatformMisc::RequestExit(false);
         }), FMath::Max(ShotAtS, 0.5f) + 1.5f, false);
@@ -1682,6 +1683,12 @@ void AWindSimFlightPawn::UpdateSiteDownloads()
     if (Index != INDEX_NONE) SelectedSiteIndex = Index;
     if (IsValid(RegionMap)) RegionMap->SetSites(AvailableSites);
     if (bIntroPageOpen && SiteToOpen == GetSelectedSite().Id && GetSelectedSite().bInstalled) OpenSelectedSite(bTakeOffWhenOpen);
+}
+
+FString AWindSimFlightPawn::GetSiteButtonText() const
+{
+    const FString Text = GetSiteDownloadText(GetSelectedSite());
+    return SiteToOpen == GetSelectedSite().Id ? Text + WsTr(TEXT(" - annuler"), TEXT(" - cancel")) : Text;
 }
 
 FString AWindSimFlightPawn::GetSiteDownloadText(const FWindSimSiteOption& Site) const
@@ -4814,7 +4821,7 @@ FString AWindSimFlightPawn::GetMenuItemValue(int32 Index) const
         };
         switch (Index)
         {
-            case RowIntroContinue: return !GetSelectedSite().bInstalled ? GetSiteDownloadText(GetSelectedSite()) : bOpeningSite ? FString(WsTr(TEXT("Chargement du site..."), TEXT("Loading the site...")))
+            case RowIntroContinue: return !GetSelectedSite().bInstalled ? GetSiteButtonText() : bOpeningSite ? FString(WsTr(TEXT("Chargement du site..."), TEXT("Loading the site...")))
                 : bHasLaunchedOnce && !IsSelectedSiteLoaded() ? FString(WsTr(TEXT("Arrete le vol en pause"), TEXT("Ends the paused flight")))
                 : !bWholeMap ? FString(TEXT(">")) : bIntroGroundStart ? GetSelectedLaunch().Name : GetSelectedSite().MenuName();
             case RowIntroPilot: return FString::Printf(TEXT("< %s >"), *GetPilotGenderLabel());
@@ -4829,9 +4836,7 @@ FString AWindSimFlightPawn::GetMenuItemValue(int32 Index) const
                             : bIntroHighStart ? WsTr(TEXT("< En hauteur (+1000 m) >"), TEXT("< High up (+1000 m) >")) : WsTr(TEXT("< En vol >"), TEXT("< In flight >"));
             case RowIntroControls: return WsTr(TEXT("Ouvrir >"), TEXT("Open >"));
             case RowIntroResume: return TEXT("[Tab]");
-            case RowIntroTakeOff: return !GetSelectedSite().bInstalled
-                ? SiteToOpen == GetSelectedSite().Id ? GetSiteDownloadText(GetSelectedSite()) + WsTr(TEXT(" - annuler"), TEXT(" - cancel")) : GetSiteDownloadText(GetSelectedSite())
-                : bHasLaunchedOnce ? WsTr(TEXT("Arrete le vol en pause"), TEXT("Ends the paused flight")) : WsTr(TEXT("[Entree / A]"), TEXT("[Enter / A]"));
+            case RowIntroTakeOff: return !GetSelectedSite().bInstalled ? GetSiteButtonText() : bHasLaunchedOnce ? WsTr(TEXT("Arrete le vol en pause"), TEXT("Ends the paused flight")) : WsTr(TEXT("[Entree / A]"), TEXT("[Enter / A]"));
             case RowIntroGuide: return bGuideEnabled ? WsTr(TEXT("< OUI, jusqu'a l'atterrissage >"), TEXT("< YES, down to the landing >")) : WsTr(TEXT("< NON >"), TEXT("< NO >"));
             case RowIntroRoute: return IsSelectedSiteLoaded() ? FormatRoute() : WsTr(TEXT("Une fois le site charge"), TEXT("Once the site is loaded"));
             case RowIntroRotorAlert: return bRotorAlertEnabled ? WsTr(TEXT("< OUI >"), TEXT("< YES >")) : WsTr(TEXT("< NON >"), TEXT("< NO >"));
