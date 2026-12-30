@@ -145,6 +145,10 @@ struct ParaglidingSnapshotPayload {
     LandingOutcome landing_outcome = LandingOutcome::None;
     CrashCause crash_cause = CrashCause::None;
 
+    // P4 v6 append-only: direction the wing faces, seen from the pilot on the ground (bytes
+    // 238..245). 0: wing behind, ready to run. About pi: the pilot faces the wing.
+    double canopy_yaw_rad = 0.0;
+
     [[nodiscard]] std::vector<std::uint8_t> to_bytes() const;
     [[nodiscard]] static ParaglidingSnapshotPayload from_bytes(const std::uint8_t* data,
                                                                std::size_t size);

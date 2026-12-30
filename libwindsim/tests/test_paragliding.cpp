@@ -336,14 +336,48 @@ void test_brake_release_and_turn_recovery() {
     }
 }
 
+// Flat top at 250 m for y > 0, a slope of 20 degrees towards the south, then a field at 215 m.
+class LaunchSlope final : public windsim::TerrainProvider {
+public:
+    [[nodiscard]] windsim::TerrainSample sample(windsim::Vec2 xy) const override {
+        const double fall = -xy.y * std::tan(20.0 * windsim::kPi / 180.0);
+        if (fall <= 0.0 || fall >= 35.0) {
+            return {fall <= 0.0 ? 250.0 : 215.0, windsim::Vec3{0.0, 0.0, 1.0}, true};
+        }
+        return {250.0 - fall,
+                windsim::Vec3{0.0, -std::sin(20.0 * windsim::kPi / 180.0),
+                              std::cos(20.0 * windsim::kPi / 180.0)},
+                true};
+    }
+};
+
+windsim::paragliding::ParaglidingSnapshotPayload payload_of(const windsim::Session& session) {
+    const auto s = session.snapshot();
+    return windsim::paragliding::ParaglidingSnapshotPayload::from_bytes(s.payload.data(),
+                                                                        s.payload.size());
+}
+
+void send(windsim::Session& session, double brake, double riser, double run, double yaw,
+          std::uint64_t ticks) {
+    const auto bytes = windsim::paragliding::ParaglidingCommand::from_normalized(
+                           brake, brake, 0.0, 0.0, riser, run, yaw)
+                           .to_bytes();
+    session.step(ticks,
+                 windsim::CommandView{"paragliding", windsim::paragliding::kCommandSchemaVersion,
+                                      bytes.data(), bytes.size()});
+}
+
 void test_ground_launch_inflation_abort_and_replay() {
     using namespace windsim;
     using namespace windsim::paragliding;
 
-    // Flat launch at z=250 m with 6 m/s southerly wind (blowing North, +y)
+    // Launch on a slope of 20 degrees from z=250 m down to a field 35 m lower, with 4 m/s southerly
+    // wind (blowing North, +y). Feet that touch again next to the launch run on (ADR-0037), so a
+    // landing needs a field away from it. The uniform wind has no slope lift: at 6 m/s the wing
+    // would glide over the ground at 17 degrees and skim the slope instead of leaving it.
     World world;
-    world.set_terrain(std::make_shared<FlatTerrain>(250.0));
-    world.set_wind(std::make_shared<UniformWind>(wind_from_deg_to_velocity(180.0, 6.0)));
+    world.set_terrain(std::make_shared<LaunchSlope>());
+    world.set_wind(std::make_shared<UniformWind>(wind_from_deg_to_velocity(180.0, 4.0)));
 
     Scenario sc = make_base_scenario("rk4");
     sc.start_mode = "ground_launch";
@@ -369,14 +403,14 @@ void test_ground_launch_inflation_abort_and_replay() {
     };
 
     // Partial inflation then abort back to GroundReady
-    send_cmd(0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 400);  // 0.4 s inflate
+    send_cmd(0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 500);  // 0.5 s inflate
     const auto p_mid = ParaglidingSnapshotPayload::from_bytes(session.snapshot().payload.data(),
                                                               session.snapshot().payload.size());
     check(p_mid.flight_phase == FlightPhase::Inflating && p_mid.inflation_progress > 0.05 &&
               p_mid.inflation_progress < 0.95,
           "Partial A-riser pull enters Inflating phase");
 
-    send_cmd(0.5, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 1500);  // Release risers + brake -> abort
+    send_cmd(0.5, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 2200);  // Release risers + brake -> abort
     const auto p_abort = ParaglidingSnapshotPayload::from_bytes(session.snapshot().payload.data(),
                                                                 session.snapshot().payload.size());
     check(p_abort.flight_phase == FlightPhase::GroundReady,
@@ -393,7 +427,7 @@ void test_ground_launch_inflation_abort_and_replay() {
     // Launch run -> liftoff (step in 100 ms increments to observe Airborne before flat-ground
     // touchdown)
     bool saw_airborne = false;
-    for (int i = 0; i < 20; ++i) {
+    for (int i = 0; i < 40; ++i) {
         send_cmd(0.15, 0.15, 0.0, 0.0, 0.0, 0.95, 0.0, 100);
         const Snapshot s_step = session.snapshot();
         const auto p_step =
@@ -405,7 +439,7 @@ void test_ground_launch_inflation_abort_and_replay() {
     check(saw_airborne, "Launch run achieves liftoff into Airborne phase");
 
     // Fly into uniform wind (zero updraft) until touchdown back on flat terrain
-    send_cmd(0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 8000);
+    send_cmd(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 60000);
     const Snapshot s_end = session.snapshot();
     const auto p_end =
         ParaglidingSnapshotPayload::from_bytes(s_end.payload.data(), s_end.payload.size());
@@ -441,11 +475,11 @@ void test_ground_launch_inflation_abort_and_replay() {
     // Reset restores exact initial hash and repeatability
     session.reset();
     check(session.state_hash() == hash0, "Reset after landing restores exact GroundReady hash");
-    send_cmd(0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 400);
-    send_cmd(0.5, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 1500);
+    send_cmd(0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 500);
+    send_cmd(0.5, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 2200);
     send_cmd(0.0, 0.0, 0.0, 0.0, 1.0, 0.2, 0.0, 2000);
-    send_cmd(0.15, 0.15, 0.0, 0.0, 0.0, 0.95, 0.0, 2000);
-    send_cmd(0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 8000);
+    send_cmd(0.15, 0.15, 0.0, 0.0, 0.0, 0.95, 0.0, 4000);
+    send_cmd(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 60000);
     check(session.state_hash() == final_hash,
           "Repeated ground-launch to landing run produces bit-identical final hash");
 }
@@ -566,6 +600,121 @@ void test_forward_and_reverse_launch() {
             }
         }
         check(saw_airborne, "Reverse launch lifts off after turning around and running");
+    }
+}
+
+// ADR-0037: the wing needs air, is checked with the brakes, and the feet leave the ground smoothly.
+void test_launch_behaves_like_a_wing() {
+    using namespace windsim;
+    using namespace windsim::paragliding;
+    std::vector<std::unique_ptr<World>> worlds;
+    const auto session_in = [&worlds](double from_deg, double speed_ms, double heading_deg,
+                                      bool slope) {
+        // The session refers to its world, which must stay where it is.
+        worlds.push_back(std::make_unique<World>());
+        World& world = *worlds.back();
+        if (slope) {
+            world.set_terrain(std::make_shared<LaunchSlope>());
+        } else {
+            world.set_terrain(std::make_shared<FlatTerrain>(250.0));
+        }
+        world.set_wind(
+            std::make_shared<UniformWind>(wind_from_deg_to_velocity(from_deg, speed_ms)));
+        Scenario sc = make_base_scenario("rk4");
+        sc.start_mode = "ground_launch";
+        sc.initial_position = {0.0, 0.0, 250.0};
+        sc.initial_attitude = quat_from_heading_pitch_roll_enu(heading_deg * kPi / 180.0, 0.0, 0.0);
+        return Session(std::make_unique<ParagliderSport>(), world, sc, true, 500);
+    };
+
+    // No air, no wing: the risers alone do nothing, and a wing left alone in calm air comes down.
+    {
+        Session calm = session_in(0.0, 0.0, 180.0, true);
+        send(calm, 0.0, 1.0, 0.0, 0.0, 4000);
+        check(payload_of(calm).inflation_progress < 0.05, "No wind and no run: no inflation");
+        send(calm, 0.1, 1.0, 0.5, 0.0, 4500);
+        bool up = false;
+        for (int i = 0; i < 40 && !up; ++i) {
+            send(calm, 0.1, 1.0, 0.7, 0.0, 100);
+            up = payload_of(calm).flight_phase == FlightPhase::GroundHandling;
+        }
+        check(up, "A run raises the wing in calm air");
+        send(calm, 0.1, 0.0, 0.0, 0.0, 6000);
+        check(payload_of(calm).flight_phase == FlightPhase::GroundReady,
+              "The wing comes down when the pilot stops in calm air");
+    }
+
+    // The wing overshoots, and brakes check it. In strong wind an unchecked wing folds.
+    const auto highest = [&](double wind_ms, double brake, bool& folded) {
+        Session s = session_in(180.0, wind_ms, 180.0, false);
+        double top = -10.0;
+        for (int i = 0; i < 300; ++i) {
+            send(s, brake, 1.0, 0.0, 0.0, 20);
+            top = std::max(top, payload_of(s).canopy_pitch_rad);
+        }
+        folded = false;
+        for (const auto& ev : s.poll_events()) {
+            folded = folded || ev.type == "canopy_overshoot";
+        }
+        return top;
+    };
+    bool folded = false;
+    const double unchecked = highest(4.0, 0.0, folded);
+    check(!folded && unchecked > 0.25 && unchecked < 0.60, "The wing overshoots, but not too far");
+    check(highest(4.0, 0.3, folded) < 0.4 * unchecked, "Brakes check the overshoot");
+    highest(8.0, 0.0, folded);
+    check(folded, "Strong wind, risers held and no brakes: the wing shoots ahead and folds");
+    highest(8.0, 0.3, folded);
+    check(!folded, "The same with some brake: it stays");
+
+    // Calm air on a slope: take-off without a jump in speed or height.
+    {
+        Session s = session_in(0.0, 0.0, 180.0, true);
+        Vec3 before = s.snapshot().common.velocity;
+        double z_before = s.snapshot().common.position.z;
+        bool airborne = false;
+        double left_s = 0.0;
+        for (int i = 0; i < 10000 && !airborne; ++i) {
+            before = s.snapshot().common.velocity;
+            z_before = s.snapshot().common.position.z;
+            send(s, 0.15, i < 3000 ? 1.0 : 0.0, 1.0, 0.0, 1);
+            airborne = payload_of(s).flight_phase == FlightPhase::Airborne;
+            left_s = 0.001 * i;
+        }
+        const auto after = s.snapshot().common;
+        check(airborne && left_s > 2.5 && left_s < 8.0, "Calm air: the run leads to a take-off");
+        check(norm(after.velocity - before) < 0.6 && std::abs(after.position.z - z_before) < 0.1,
+              "The feet leave the ground without a jump");
+        send(s, 0.10, 0.0, 1.0, 0.0, 6000);
+        const Vec3 away = s.snapshot().common.position;
+        check(payload_of(s).flight_phase == FlightPhase::Airborne &&
+                  away.z - LaunchSlope{}.sample({away.x, away.y}).height_m > 5.0,
+              "The wing flies away from the slope");
+    }
+
+    // Feet that touch again near the launch run on.
+    {
+        Session s = session_in(180.0, 6.0, 180.0, false);
+        send(s, 0.1, 1.0, 1.0, 0.0, 2500);
+        send(s, 0.1, 0.0, 0.0, 0.0, 8000);
+        bool ran_on = false, ended = false;
+        for (const auto& ev : s.poll_events()) {
+            ran_on = ran_on || ev.type == "launch_run_on";
+            ended = ended || ev.type == "touchdown" || ev.type == "flight_ended";
+        }
+        check(ran_on && !ended, "A hop does not end the flight");
+    }
+
+    // Facing the wing: it stays where it is while the pilot turns round under it.
+    {
+        Session s = session_in(180.0, 5.0, 0.0, false);
+        check(std::abs(payload_of(s).canopy_yaw_rad) > 3.0, "Wind in the back: facing the wing");
+        send(s, 0.0, 1.0, 0.0, 0.0, 2500);
+        check(std::abs(payload_of(s).canopy_yaw_rad) > 2.9, "The wing rises in front of the pilot");
+        send(s, 0.1, 0.0, 0.0, 1.0, 2650);
+        const auto p = payload_of(s);
+        check(p.flight_phase == FlightPhase::GroundHandling && std::abs(p.canopy_yaw_rad) < 0.4,
+              "The pilot has turned under the wing");
     }
 }
 
@@ -1489,6 +1638,7 @@ int main() {
     test_brake_release_and_turn_recovery();
     test_ground_launch_inflation_abort_and_replay();
     test_forward_and_reverse_launch();
+    test_launch_behaves_like_a_wing();
     test_light_wing_sheet_load_and_flight();
     test_lee_rotor_surges_and_asymmetric_collapse();
     test_small_crest_folds_one_side_in_wind_only();

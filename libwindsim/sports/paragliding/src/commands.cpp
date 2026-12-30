@@ -19,6 +19,7 @@ constexpr std::size_t kSnapshotBytesV2 = 164U;
 constexpr std::size_t kSnapshotBytesV3 = 204U;
 constexpr std::size_t kSnapshotBytesV4 = 228U;
 constexpr std::size_t kSnapshotBytesV5 = 238U;
+constexpr std::size_t kSnapshotBytesV6 = 246U;
 
 void append_i32_le(std::vector<std::uint8_t>& buf, std::int32_t v) {
     const auto u = std::bit_cast<std::uint32_t>(v);
@@ -131,7 +132,7 @@ ParaglidingCommand ParaglidingCommand::from_view(CommandView view) {
 
 std::vector<std::uint8_t> ParaglidingSnapshotPayload::to_bytes() const {
     std::vector<std::uint8_t> out;
-    out.reserve(kSnapshotBytesV5);
+    out.reserve(kSnapshotBytesV6);
     append_f64_le(out, airspeed_ms);
     append_f64_le(out, alpha_rad);
     append_f64_le(out, beta_rad);
@@ -167,6 +168,7 @@ std::vector<std::uint8_t> ParaglidingSnapshotPayload::to_bytes() const {
     append_f64_le(out, impact_ms);
     out.push_back(static_cast<std::uint8_t>(landing_outcome));
     out.push_back(static_cast<std::uint8_t>(crash_cause));
+    append_f64_le(out, canopy_yaw_rad);
     return out;
 }
 
@@ -174,10 +176,11 @@ ParaglidingSnapshotPayload ParaglidingSnapshotPayload::from_bytes(const std::uin
                                                                   std::size_t size) {
     if (data == nullptr ||
         (size != kSnapshotBytesV0 && size != kSnapshotBytesV1 && size != kSnapshotBytesV2 &&
-         size != kSnapshotBytesV3 && size != kSnapshotBytesV4 && size != kSnapshotBytesV5)) {
+         size != kSnapshotBytesV3 && size != kSnapshotBytesV4 && size != kSnapshotBytesV5 &&
+         size != kSnapshotBytesV6)) {
         throw std::runtime_error(
-            "ParaglidingSnapshotPayload expects 89 (v0), 131 (v1), 164 (v2), 204 (v3), 228 (v4) or "
-            "238 (v5) bytes, got " +
+            "ParaglidingSnapshotPayload expects 89 (v0), 131 (v1), 164 (v2), 204 (v3), 228 (v4), "
+            "238 (v5) or 246 (v6) bytes, got " +
             std::to_string(size));
     }
     ParaglidingSnapshotPayload p;
@@ -233,6 +236,9 @@ ParaglidingSnapshotPayload ParaglidingSnapshotPayload::from_bytes(const std::uin
         p.impact_ms = read_f64_le(data + 228);
         p.landing_outcome = static_cast<LandingOutcome>(data[236]);
         p.crash_cause = static_cast<CrashCause>(data[237]);
+    }
+    if (size >= kSnapshotBytesV6) {
+        p.canopy_yaw_rad = read_f64_le(data + 238);
     }
     return p;
 }

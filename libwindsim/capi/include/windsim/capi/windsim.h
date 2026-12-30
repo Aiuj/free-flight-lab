@@ -9,8 +9,8 @@ extern "C" {
 #endif
 
 #define WINDSIM_API_VERSION_MAJOR 0U
-/* v0.10.0: lake breeze and slope winds on any wind. */
-#define WINDSIM_API_VERSION_MINOR 10U
+/* v0.11.0: heading of the wing on the ground (canopy_yaw_rad). */
+#define WINDSIM_API_VERSION_MINOR 11U
 #define WINDSIM_API_VERSION_PATCH 0U
 
 #define WS_PARAGLIDING_COMMAND_SCHEMA_V0 0U
@@ -283,12 +283,12 @@ typedef struct ws_telemetry {
     char sport_id[32];
     char wind_description[64];
     /* v0.3.0 additions (append-only) */
-    double headwind_ms;        /* Wind component opposing horizontal heading (m/s, + headwind) */
-    double crosswind_ms;       /* Wind component from right to left (m/s, + from right) */
-    double inflation_progress; /* Canopy inflation [0.0 = ground, 1.0 = overhead] */
-    double canopy_pitch_rad;   /* Canopy pitch relative to overhead (-pi/2 behind -> 0 overhead) */
-    double canopy_roll_rad;    /* Canopy lateral roll on ground / overhead (rad) */
-    double applied_riser_a;    /* Smoothed A-riser pull [0, 1] */
+    double headwind_ms;          /* Wind component opposing horizontal heading (m/s, + headwind) */
+    double crosswind_ms;         /* Wind component from right to left (m/s, + from right) */
+    double inflation_progress;   /* Canopy inflation [0.0 = ground, 1.0 = overhead] */
+    double canopy_pitch_rad;     /* On the ground: -pi/2 lying down, 0 overhead, > 0 ahead */
+    double canopy_roll_rad;      /* Canopy lateral roll on ground / overhead (rad) */
+    double applied_riser_a;      /* Smoothed A-riser pull [0, 1] */
     double applied_run_throttle; /* Smoothed ground run throttle [-1, +1] */
     int ground_contact;          /* 1 if pilot feet are in contact with terrain, 0 if airborne */
     /* v0.5.0 additions (append-only): turbulence & collapse incidents */
@@ -313,6 +313,9 @@ typedef struct ws_telemetry {
     ws_landing_outcome_t landing_outcome;
     ws_crash_cause_t crash_cause;
     int flight_ended; /* 1 once the pilot has stopped and the wing is down */
+    /* v0.11.0 addition (append-only): direction the wing faces relative to the pilot on the ground
+     * (rad, + = to the right). 0: wing behind, ready to run. About pi: the pilot faces the wing. */
+    double canopy_yaw_rad;
 } ws_telemetry_t;
 
 typedef struct ws_replay_result {

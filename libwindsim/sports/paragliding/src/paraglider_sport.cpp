@@ -112,12 +112,41 @@ constexpr double kHarnessSwingZeta = 0.35;
 constexpr double kHarnessSwingGain = 0.6;  // Part of the free swing left by the chest strap
 constexpr double kHarnessShiftRad = 0.14;  // Static harness tilt at full weight shift
 
+// Take-off (all *estimate*, ADR-0037). The wing swings over the pilot like a pendulum driven by the
+// air that enters it, whether the wind or the run makes that air.
+constexpr double kWingDownRad = -kHalfPi;  // Lying on the ground
+constexpr double kWingSwingPerMs = 0.31;   // Natural frequency per m/s of air (rad/s)
+constexpr double kWingSwingMinRadS = 0.6;
+constexpr double kWingSwingMaxRadS = 2.4;
+constexpr double kWingFallRadS = 1.3;       // Same, for a wing that comes down
+constexpr double kWingSwingDamping = 0.48;  // Overshoots a little: the pilot checks it
+constexpr double kWingBrakeDamping = 0.60;  // Added by full brakes
+constexpr double kWingFillMinMs = 1.3;      // Air below which the wing cannot stay up
+constexpr double kWingFillMs = 2.8;         // Air that holds it up fully
+constexpr double kRiserLeadRad = 0.12;      // Front risers pull the wing ahead of the pilot
+constexpr double kRiserLeadMs = 4.5;        // Beyond this wind, more and more
+constexpr double kBrakeLagRad = 0.45;       // Full brakes hold it back
+constexpr double kWingOverheadRad = -0.10;  // Up: the run can start
+constexpr double kWingHeldBackRad = -0.35;  // Also up, when the brakes hold it there
+constexpr double kWingLostRad = -0.55;      // Fell back: raise it again
+constexpr double kWingOvershootRad = 0.62;  // Too far ahead: the leading edge folds
+constexpr double kFacingAheadRad = 1.05;    // Pilot turned less than this from the wing: runs
+constexpr double kFacingWingRad = 2.09;     // More than this: faces the wing
+constexpr double kLaunchTowRad = 0.05;      // The run tows the wing at a higher angle of attack
+constexpr double kLaunchStallMarginRad = 0.05;
+constexpr double kLiftoffNormalMs = 0.25;  // Last stride, away from the slope
+constexpr double kRunOnS = 2.0;            // Feet that touch again run on by reflex this long
+constexpr double kRunOnDownS = 1.1;        // and stay down for the first of it, to gain speed
+constexpr double kLoadedLift = 1.15;       // Lift over weight that takes the pilot off at once
+constexpr double kLoadedS = 0.5;     // Less than that, but more than the weight, for this long
+constexpr double kLaunchHopM = 4.0;  // Below this height the feet may touch and run on
+
 constexpr std::array<LayerId, 2> kRequiredLayers = {"terrain", "wind.mean"};
 constexpr std::array<StartMode, 3> kStartModes = {"airborne", "ground_launch", "ground_ready"};
 
 const SportDescriptor kDescriptor{
     ParagliderSport::kSportId,
-    SemVer{0, 7, 0},
+    SemVer{0, 8, 0},
     SchemaVersions{0, kCommandSchemaVersion, kSnapshotSchemaVersion},
     kRequiredLayers,
     kStartModes,
@@ -250,12 +279,18 @@ void ParagliderSport::create(const Scenario& scenario, const WorldQuery& world,
 
     const Vec3 fwd_enu = quat_rotate(initial_state_.attitude, {1.0, 0.0, 0.0});
     initial_ground_heading_rad_ = std::atan2(fwd_enu.x, fwd_enu.y);
+    initial_wing_heading_rad_ = initial_ground_heading_rad_;
 
     if (is_ground_start_mode(scenario.start_mode)) {
         const TerrainSample ts =
             world.terrain({initial_state_.position.x, initial_state_.position.y});
         if (ts.in_bounds) {
             initial_state_.position.z = ts.height_m;
+        }
+        // With the wind in the back, the pilot starts facing a wing laid out into the wind.
+        const Vec3 wind = world.wind(initial_state_.position + Vec3{0.0, 0.0, 2.0}, 0.0);
+        if (wind.x * fwd_enu.x + wind.y * fwd_enu.y > 1.0) {
+            initial_wing_heading_rad_ = wrap_angle_rad(initial_ground_heading_rad_ + kPi);
         }
         initial_state_.velocity = Vec3{0.0, 0.0, 0.0};
         initial_state_.omega_body = Vec3{0.0, 0.0, 0.0};
@@ -288,6 +323,12 @@ void ParagliderSport::reset() {
     canopy_roll_rad_ = initial_canopy_roll_rad_;
     ground_heading_rad_ = initial_ground_heading_rad_;
     ground_speed_ms_ = 0.0;
+    canopy_rate_rads_ = 0.0;
+    wing_heading_rad_ = initial_wing_heading_rad_;
+    ground_pitch_rad_ = launch_lift_ = 0.0;
+    wing_folded_ = false;
+    launch_hop_ = false;
+    run_on_s_ = carried_s_ = 0.0;
     canopy_surge_rate_rads_ = 0.0;
     prev_canopy_wind_z_ = 0.0;
     has_prev_canopy_wind_ = false;
@@ -872,92 +913,115 @@ void ParagliderSport::update_pilot_motion(const StateDerivative& k) {
     harness_roll_rad_ = clamp(harness_roll_rad_ + harness_roll_rate_rads_ * dt_s_, -0.5, 0.5);
 }
 
+void ParagliderSport::update_wing_heading(double headwind_ms, double wing_airflow_ms,
+                                          double yaw_rate_rads, const Vec3& wind_enu) {
+    const double from_pilot = wrap_angle_rad(wing_heading_rad_ - ground_heading_rad_);
+    const double apart = std::abs(from_pilot);
+    double goal = wing_heading_rad_;
+    double tau = 1.0;
+    double max_rate = 1.5;
+    if (flight_phase_ == FlightPhase::GroundReady) {
+        // The pilot stands still: the wing is laid out again behind, or in front when the wind
+        // comes from behind.
+        if (std::abs(yaw_rate_rads) > 0.05 || std::abs(ground_speed_ms_) > 0.3) {
+            return;
+        }
+        if (headwind_ms < -1.0) {
+            goal = ground_heading_rad_ + kPi;
+        } else if (apart < kFacingWingRad) {
+            goal = ground_heading_rad_;
+        }
+    } else if (apart < kFacingAheadRad) {
+        goal = ground_heading_rad_;  // Towed by the pilot
+        tau = 0.5;
+    } else if (apart > kFacingWingRad) {
+        goal = ground_heading_rad_ + kPi;  // Steered from the front, more slowly
+        tau = 3.0;
+        max_rate = 0.4;
+    }
+    double rate = clamp(wrap_angle_rad(goal - wing_heading_rad_) / tau, -max_rate, max_rate);
+    if (flight_phase_ != FlightPhase::GroundReady && std::hypot(wind_enu.x, wind_enu.y) > 0.5) {
+        // A wing in the air turns into the wind.
+        const double into_wind = std::atan2(-wind_enu.x, -wind_enu.y) - wing_heading_rad_;
+        rate += 0.25 * std::sin(into_wind) * clamp(wing_airflow_ms / 4.0, 0.0, 1.5);
+    }
+    wing_heading_rad_ = wrap_angle_rad(wing_heading_rad_ + rate * dt_s_);
+}
+
 void ParagliderSport::step_ground(Tick tick, SimTime t, const WorldQuery& world,
                                   EventSink& events) {
     const double brake_avg = 0.5 * (state_.brake_left + state_.brake_right);
     const double brake_diff = state_.brake_right - state_.brake_left;
+    const double run = state_.run_throttle;
+    const bool overhead = flight_phase_ == FlightPhase::GroundHandling;
+    const double turned = std::abs(wrap_angle_rad(wing_heading_rad_ - ground_heading_rad_));
+    const bool facing_ahead = turned < kFacingAheadRad;
 
-    // Ground heading steering (positive ground_yaw_rate turns clockwise / right)
+    // The pilot turns on the spot. Overhead, a brake also pulls the pilot round with the wing.
     double yaw_rate_rads = state_.ground_yaw_rate * kMaxGroundYawRateRadS;
-    if (flight_phase_ == FlightPhase::GroundHandling) {
+    if (overhead && facing_ahead) {
         yaw_rate_rads += 0.35 * brake_diff;
     }
     ground_heading_rad_ = wrap_angle_rad(ground_heading_rad_ + yaw_rate_rads * dt_s_);
-    state_.attitude = quat_from_heading_pitch_roll_enu(ground_heading_rad_, 0.0, 0.0);
-    state_.omega_body = Vec3{0.0, 0.0, yaw_rate_rads};
-
     const Vec3 h_hat{std::sin(ground_heading_rad_), std::cos(ground_heading_rad_), 0.0};
-    const Vec3 r_hat{std::cos(ground_heading_rad_), -std::sin(ground_heading_rad_), 0.0};
 
+    // Speed of the pilot along the ground. A wing overhead that already carries part of the weight
+    // makes the strides longer; one that is still coming up holds the pilot back.
     const TerrainSample ts_cur = world.terrain({state_.position.x, state_.position.y});
     const double downslope_sin =
         clamp(h_hat.x * ts_cur.normal.x + h_hat.y * ts_cur.normal.y, -0.7, 0.7);
-
-    // Target ground run speed along heading
-    double target_speed_ms = 0.0;
-    if (flight_phase_ == FlightPhase::GroundReady) {
-        // Allow a decisive forward run even before inflation starts (forward launch in light wind).
-        target_speed_ms = (state_.run_throttle >= 0.0) ? (3.8 * state_.run_throttle)
-                                                       : (1.0 * state_.run_throttle);
-    } else if (flight_phase_ == FlightPhase::Inflating) {
-        target_speed_ms = (state_.run_throttle >= 0.0) ? (4.5 * state_.run_throttle)
-                                                       : (1.5 * state_.run_throttle);
-    } else {
-        // GroundHandling launch run: faster forward acceleration assisted by downslope,
-        // checked by symmetric brakes.
-        if (state_.run_throttle >= 0.0) {
-            const double slope_assist = 1.5 * std::max(0.0, downslope_sin);
-            const double brake_drag = 2.5 * brake_avg;
-            // Once running, the wing carries part of the weight and the strides get longer
-            // (estimate). Without this a launch in a light breeze never leaves the ground.
-            const double carried = 1.6 * clamp((ground_speed_ms_ - 3.0) / 2.5, 0.0, 1.0);
+    const AirState air = world.air(state_.position, t);
+    const double weight_n = derived_.total_mass_kg * kGravity;
+    double target_speed_ms = (overhead ? 1.5 : 1.0) * run;
+    if (run >= 0.0) {
+        double top_ms = 3.8;
+        if (flight_phase_ == FlightPhase::Inflating) {
+            top_ms = 4.2;
+        } else if (overhead) {
+            top_ms = clamp(
+                5.5 + 1.5 * std::max(0.0, downslope_sin) + 2.0 * launch_lift_ - 2.0 * brake_avg,
+                0.0, 7.8);
+        }
+        target_speed_ms = top_ms * run;
+        if (run_on_s_ > 0.0) {
+            // The wing still flies and draws the pilot down the slope.
+            const double drawn =
+                0.7 * kGravity * std::max(0.0, downslope_sin) * std::min(1.0, launch_lift_);
             target_speed_ms =
-                clamp((5.5 + slope_assist + carried - brake_drag) * state_.run_throttle, 0.0, 7.8);
-        } else {
-            target_speed_ms = 1.5 * state_.run_throttle;
+                std::max(target_speed_ms, std::min(9.0, ground_speed_ms_ + 0.6 * drawn));
         }
     }
+    ground_speed_ms_ += (target_speed_ms - ground_speed_ms_) * (1.0 - std::exp(-dt_s_ / 0.6));
 
-    // Smooth ground speed (tau = 0.6 s)
-    const double speed_alpha = 1.0 - std::exp(-dt_s_ / 0.6);
-    ground_speed_ms_ += (target_speed_ms - ground_speed_ms_) * speed_alpha;
-
-    // Advance horizontal position and project onto terrain contact surface
-    state_.position.x += h_hat.x * ground_speed_ms_ * dt_s_;
-    state_.position.y += h_hat.y * ground_speed_ms_ * dt_s_;
-    const TerrainSample ts_new = world.terrain({state_.position.x, state_.position.y});
-    if (ts_new.in_bounds) {
-        state_.position.z = ts_new.height_m;
+    // Follow the terrain. The speed is along the slope, so a steep one is not run down faster.
+    const double level = std::sqrt(1.0 - downslope_sin * downslope_sin);
+    state_.position.x += h_hat.x * ground_speed_ms_ * level * dt_s_;
+    state_.position.y += h_hat.y * ground_speed_ms_ * level * dt_s_;
+    const TerrainSample ts = world.terrain({state_.position.x, state_.position.y});
+    if (ts.in_bounds) {
+        state_.position.z = ts.height_m;
     }
     ground_contact_ = true;
+    const double vx = h_hat.x * ground_speed_ms_ * level;
+    const double vy = h_hat.y * ground_speed_ms_ * level;
+    const double nz = std::max(ts.normal.z, 0.2);
+    // The legs smooth the edges of the terrain mesh.
+    const double vz_ground = -(vx * ts.normal.x + vy * ts.normal.y) / nz;
+    state_.velocity.z += (vz_ground - state_.velocity.z) * (1.0 - std::exp(-dt_s_ / 0.12));
+    state_.velocity = Vec3{vx, vy, state_.velocity.z};
 
-    const double vx = h_hat.x * ground_speed_ms_;
-    const double vy = h_hat.y * ground_speed_ms_;
-    const double nz = std::max(ts_new.normal.z, 0.2);
-    const double vz = -(vx * ts_new.normal.x + vy * ts_new.normal.y) / nz;
-    state_.velocity = Vec3{vx, vy, vz};
-
-    // Sample local wind at canopy/pilot launch height (~2 m AGL)
-    const Vec3 wind_enu = world.wind(state_.position + Vec3{0.0, 0.0, 2.0}, t);
-    const double ambient_headwind = -(wind_enu.x * h_hat.x + wind_enu.y * h_hat.y);
-    const double headwind_rel = ambient_headwind + ground_speed_ms_;
-    const double crosswind_rel = -(wind_enu.x * r_hat.x + wind_enu.y * r_hat.y);
-    // Forward launch faces the takeoff/wind; reverse launch faces the canopy with wind on the
-    // pilot's back blowing into the open leading edge.
-    const bool facing_reverse = (ambient_headwind < -1.0);
-    const double reverse_wind = std::max(0.0, -ambient_headwind - ground_speed_ms_);
-    const double v_inf = facing_reverse ? reverse_wind : std::max(0.0, headwind_rel);
-    const double v_air_eff = std::hypot(v_inf, crosswind_rel);
-
-    // Update diagnostics for telemetry
-    const Vec3 v_rel_enu = state_.velocity - wind_enu;
-    const Vec3 v_rel_body = quat_rotate_inv(state_.attitude, v_rel_enu);
-    last_diag_.airspeed_ms = norm(v_rel_body);
-    last_diag_.alpha_rad = std::atan2(v_rel_body.z, std::max(1e-6, std::abs(v_rel_body.x)));
-    last_diag_.beta_rad = (last_diag_.airspeed_ms > 1e-6)
-                              ? std::asin(clamp(v_rel_body.y / last_diag_.airspeed_ms, -1.0, 1.0))
-                              : 0.0;
-    last_diag_.local_wind_enu = wind_enu;
+    // Air at the wing, which is about as high as it has come up. Only what enters the leading edge
+    // counts: wind in the pilot's back fills a wing that the pilot faces.
+    const Vec3 wind_pilot = world.wind(state_.position + Vec3{0.0, 0.0, 2.0}, t);
+    const double height_m =
+        1.0 + std::cos(canopy_pitch_rad_) * (derived_.canopy_z_above_pilot_m - 1.0);
+    const Vec3 v_air = state_.velocity - world.wind(state_.position + Vec3{0.0, 0.0, height_m}, t);
+    const Vec3 w_hat{std::sin(wing_heading_rad_), std::cos(wing_heading_rad_), 0.0};
+    const Vec3 w_right{w_hat.y, -w_hat.x, 0.0};
+    const double airflow = std::max(0.0, dot(v_air, w_hat));
+    const double from_right = dot(v_air, w_right);
+    const double headwind = -dot(wind_pilot, h_hat);
+    update_wing_heading(headwind, airflow, yaw_rate_rads, wind_pilot);
 
     auto emit_event = [&](const char* type, const char* msg, double val) {
         Event ev;
@@ -970,93 +1034,128 @@ void ParagliderSport::step_ground(Tick tick, SimTime t, const WorldQuery& world,
         events.emit(std::move(ev));
     };
 
+    // The front risers, or a decided run with the wing behind, open the leading edge.
+    const double run_pull = (facing_ahead && run > 0.4) ? 0.9 * run : 0.0;
+    const double pull = std::max(state_.riser_a, run_pull);
     if (flight_phase_ == FlightPhase::GroundReady) {
-        inflation_progress_ = 0.0;
-        canopy_pitch_rad_ = -kHalfPi;
-        canopy_roll_rad_ = 0.0;
-
-        if (state_.riser_a > 0.15 || (!facing_reverse && state_.run_throttle > 0.5 &&
-                                      (headwind_rel > 2.5 || ground_speed_ms_ > 2.3))) {
+        canopy_pitch_rad_ = kWingDownRad;
+        canopy_rate_rads_ = canopy_roll_rad_ = 0.0;
+        wing_folded_ = false;
+        if (state_.riser_a > 0.15 ||
+            (run_pull > 0.0 && (airflow > 2.5 || ground_speed_ms_ > 2.0))) {
             flight_phase_ = FlightPhase::Inflating;
-            emit_event("inflation_started", "Canopy inflation started", v_inf);
+            emit_event("inflation_started", "Canopy inflation started", airflow);
         }
-        return;
-    }
+    } else {
+        // Swing of the wing over the pilot. Low down it needs the risers, higher it flies by
+        // itself, and it comes down without air or with deep brakes.
+        const auto ease = [](double x, double lo, double hi) {
+            const double u = clamp((x - lo) / (hi - lo), 0.0, 1.0);
+            return u * u * (3.0 - 2.0 * u);
+        };
+        const double own = ease(canopy_pitch_rad_, -1.05, -0.45);
+        const double deep = clamp((brake_avg - 0.70) / 0.2, 0.0, 1.0);
+        const double up = wing_folded_ ? 0.0
+                                       : ease(airflow, kWingFillMinMs, kWingFillMs) *
+                                             (pull + (1.0 - pull) * own) * (1.0 - deep);
+        const double strong = std::max(1.0, airflow / kRiserLeadMs);
+        const double flying =
+            kRiserLeadRad * state_.riser_a * strong * strong - kBrakeLagRad * brake_avg;
+        const double goal = kWingDownRad - 0.18 + (flying - kWingDownRad + 0.18) * up;
+        const double fall = kWingFallRadS + 1.2 * brake_avg;
+        const double omega =
+            fall +
+            (clamp(kWingSwingPerMs * airflow, kWingSwingMinRadS, kWingSwingMaxRadS) - fall) * up;
+        const double zeta = kWingSwingDamping + kWingBrakeDamping * brake_avg;
+        canopy_rate_rads_ +=
+            (omega * omega * (goal - canopy_pitch_rad_) - 2.0 * zeta * omega * canopy_rate_rads_) *
+            dt_s_;
+        canopy_pitch_rad_ += canopy_rate_rads_ * dt_s_;
 
-    if (flight_phase_ == FlightPhase::Inflating) {
-        const double drive = state_.riser_a * clamp(v_inf / 3.5, 0.0, 2.0) * 0.55;
-        const double run_assist = (!facing_reverse && state_.run_throttle > 0.5 && v_inf > 1.8)
-                                      ? (0.40 * state_.run_throttle * clamp(v_inf / 3.2, 0.6, 1.5))
-                                      : 0.0;
-        const double brake_check = 0.45 * brake_avg;
-        const double settle =
-            (1.0 - std::max(state_.riser_a, run_assist > 0.0 ? 0.85 : 0.0)) * 0.35;
-        const double d_inf = drive + run_assist - brake_check - settle;
-        inflation_progress_ = clamp(inflation_progress_ + d_inf * dt_s_, 0.0, 1.0);
-        canopy_pitch_rad_ = -kHalfPi * (1.0 - inflation_progress_);
-
-        const double target_roll = clamp(
-            0.04 * crosswind_rel + 0.35 * brake_diff + 0.20 * state_.weight_shift, -0.45, 0.45);
+        // To the side: brakes and body steer the wing, a cross wind pushes it over.
+        const double target_roll =
+            clamp(-0.04 * from_right + 0.35 * brake_diff + 0.20 * state_.weight_shift, -0.45, 0.45);
         canopy_roll_rad_ += (target_roll - canopy_roll_rad_) * (1.0 - std::exp(-dt_s_ / 0.35));
 
-        if (inflation_progress_ >= 0.98) {
-            inflation_progress_ = 1.0;
-            canopy_pitch_rad_ = 0.0;
+        if (canopy_pitch_rad_ > kWingOvershootRad) {
+            canopy_pitch_rad_ = kWingOvershootRad;
+            canopy_rate_rads_ = 0.0;
+            wing_folded_ = true;
+            flight_phase_ = FlightPhase::Inflating;
+            emit_event("canopy_overshoot", "The wing shot ahead and folded: brake it as it rises",
+                       airflow);
+        } else if (canopy_pitch_rad_ <= kWingDownRad) {
+            canopy_pitch_rad_ = kWingDownRad;
+            canopy_rate_rads_ = std::max(0.0, canopy_rate_rads_);
+            if (wing_folded_ || pull < 0.05) {
+                flight_phase_ = FlightPhase::GroundReady;
+                wing_folded_ = false;
+                canopy_roll_rad_ = 0.0;
+                emit_event("inflation_aborted", "Inflation aborted; canopy returned to ground",
+                           0.0);
+            }
+        } else if (flight_phase_ == FlightPhase::Inflating && !wing_folded_ &&
+                   (canopy_pitch_rad_ > kWingOverheadRad ||
+                    (canopy_pitch_rad_ > kWingHeldBackRad && std::abs(canopy_rate_rads_) < 0.1))) {
             flight_phase_ = FlightPhase::GroundHandling;
-            emit_event("canopy_overhead", "Canopy stabilized overhead", v_air_eff);
-        } else if (inflation_progress_ <= 0.01 && state_.riser_a < 0.05 && d_inf < 0.0) {
-            inflation_progress_ = 0.0;
-            canopy_pitch_rad_ = -kHalfPi;
-            canopy_roll_rad_ = 0.0;
-            flight_phase_ = FlightPhase::GroundReady;
-            emit_event("inflation_aborted", "Inflation aborted; canopy returned to ground", 0.0);
+            emit_event("canopy_overhead", "Canopy stabilized overhead", airflow);
+        } else if (overhead && canopy_pitch_rad_ < kWingLostRad) {
+            flight_phase_ = FlightPhase::Inflating;
         }
-        return;
     }
+    // Overhead counts as fully up; the last 20 degrees blend into it when the wing falls back.
+    inflation_progress_ = clamp((flight_phase_ == FlightPhase::GroundHandling)
+                                    ? 1.2 + canopy_pitch_rad_
+                                    : 1.0 - canopy_pitch_rad_ / kWingDownRad,
+                                0.0, 1.0);
 
-    // GroundHandling: canopy overhead, pilot balancing and running for liftoff
-    inflation_progress_ = 1.0;
-    const double target_pitch = clamp(0.12 * state_.riser_a - 0.25 * brake_avg, -0.35, 0.25);
-    canopy_pitch_rad_ += (target_pitch - canopy_pitch_rad_) * (1.0 - std::exp(-dt_s_ / 0.25));
+    // Lift of a wing towed by the run. On a slope the air comes from below, so the same speed
+    // carries more. The lines keep the wing short of its stall.
+    const double sink = -v_air.z;
+    const double flow = std::atan2(sink, std::max(airflow, 0.5));
+    const double alpha = clamp(derived_.rigging_angle_rad + flow + kLaunchTowRad, -0.05,
+                               derived_.alpha_stall_rad - kLaunchStallMarginRad);
+    const double cl = compute_cl(alpha, brake_avg, wing_sheet_, derived_.alpha_stall_rad);
+    const double lift_n = 0.5 * air.density_kgm3 * (airflow * airflow + sink * sink) *
+                          wing_sheet_.projected_area_m2 * cl;
+    const bool carrying = flight_phase_ == FlightPhase::GroundHandling && facing_ahead;
+    launch_lift_ =
+        carrying ? clamp(lift_n * std::cos(canopy_pitch_rad_) / (weight_n * nz), 0.0, 1.5) : 0.0;
 
-    const double target_roll =
-        clamp(0.04 * crosswind_rel + 0.35 * brake_diff + 0.20 * state_.weight_shift, -0.45, 0.45);
-    canopy_roll_rad_ += (target_roll - canopy_roll_rad_) * (1.0 - std::exp(-dt_s_ / 0.35));
+    // The body leans into the angle it will fly at as the wing takes the weight.
+    const double lean = std::min(1.0, launch_lift_) * (alpha - derived_.rigging_angle_rad - flow);
+    ground_pitch_rad_ += (lean - ground_pitch_rad_) * (1.0 - std::exp(-dt_s_ / 0.15));
+    state_.attitude = quat_from_heading_pitch_roll_enu(ground_heading_rad_, ground_pitch_rad_, 0.0);
+    state_.omega_body = Vec3{0.0, 0.0, yaw_rate_rads};
 
-    // Intentional abort/deflation with heavy brakes in light air
-    if (brake_avg > 0.75 && v_inf < 2.5 && state_.riser_a < 0.05) {
-        flight_phase_ = FlightPhase::Inflating;
-        inflation_progress_ = 0.90;
-        return;
-    }
+    // Telemetry of the air felt by the pilot
+    const Vec3 v_rel_body = quat_rotate_inv(state_.attitude, state_.velocity - wind_pilot);
+    last_diag_.airspeed_ms = norm(v_rel_body);
+    last_diag_.alpha_rad = std::atan2(v_rel_body.z, std::max(1e-6, std::abs(v_rel_body.x)));
+    last_diag_.beta_rad = (last_diag_.airspeed_ms > 1e-6)
+                              ? std::asin(clamp(v_rel_body.y / last_diag_.airspeed_ms, -1.0, 1.0))
+                              : 0.0;
+    last_diag_.local_wind_enu = wind_pilot;
 
-    // Evaluate aerodynamic lift for liftoff
-    const AirState air = world.air(state_.position, t);
-    const double cl_launch =
-        compute_cl(derived_.rigging_angle_rad, brake_avg, wing_sheet_, derived_.alpha_stall_rad);
-    const double lift_n =
-        0.5 * air.density_kgm3 * v_air_eff * v_air_eff * wing_sheet_.projected_area_m2 * cl_launch;
-    const double weight_n = derived_.total_mass_kg * kGravity;
-
-    const bool pilot_committing = (state_.run_throttle > 0.20) || (v_air_eff >= 8.0) ||
-                                  (downslope_sin > 0.12 && ground_speed_ms_ > 1.5);
-
-    // Do not lift off backwards while still facing the wing in a reverse launch.
-    if (!facing_reverse && std::abs(canopy_roll_rad_) < 0.45 && brake_avg < 0.65 &&
-        lift_n >= 0.80 * weight_n && pilot_committing) {
+    // The feet leave the ground once the wing carries the weight, after a stride or two. Speed
+    // and attitude go on as they
+    // are; only the last stride pushes away from the slope.
+    run_on_s_ = std::max(0.0, run_on_s_ - dt_s_);
+    carried_s_ = (launch_lift_ > 1.0) ? carried_s_ + dt_s_ : 0.0;
+    if ((launch_lift_ > kLoadedLift || carried_s_ > kLoadedS) &&
+        run_on_s_ < kRunOnS - kRunOnDownS && std::abs(canopy_roll_rad_) < 0.44 &&
+        brake_avg < 0.70) {
         flight_phase_ = FlightPhase::Airborne;
         ground_contact_ = false;
-        canopy_pitch_rad_ = 0.0;
-        canopy_roll_rad_ = 0.0;
-        if (ts_new.in_bounds) {
-            state_.position.z = ts_new.height_m + 0.30;
-        }
-        const double launch_airspeed = std::max(v_air_eff, 7.5);
-        const Vec3 v_air_launch = quat_rotate(state_.attitude, {launch_airspeed, 0.0, 0.0});
-        state_.velocity = Vec3{v_air_launch.x + wind_enu.x, v_air_launch.y + wind_enu.y,
-                               std::max(0.3, wind_enu.z * 0.5)};
-        state_.omega_body = Vec3{0.0, 0.0, 0.0};
-        emit_event("liftoff", "Pilot lifted off from launch", launch_airspeed);
+        launch_hop_ = true;
+        launch_lift_ = carried_s_ = run_on_s_ = 0.0;
+        canopy_pitch_rad_ = canopy_rate_rads_ = canopy_roll_rad_ = 0.0;
+        inflation_progress_ = 1.0;
+        state_.position.z += 0.05;
+        state_.velocity += ts.normal * kLiftoffNormalMs;
+        state_.omega_body = Vec3{};
+        ground_pitch_rad_ = 0.0;
+        emit_event("liftoff", "Pilot lifted off from launch", norm(v_air));
     }
 }
 
@@ -1103,7 +1202,11 @@ void ParagliderSport::check_ground_contact(Tick tick, const WorldQuery& world, E
         message = "Crash: ground too steep to land";
     }
     const bool crashed = crash_cause_ != CrashCause::None;
-    if (crashed) {
+    // The first strides of a launch often touch again: the pilot runs on under the wing.
+    const bool run_on = launch_hop_ && !crashed;
+    if (run_on) {
+        impact_ms_ = 0.0;
+    } else if (crashed) {
         landing_outcome_ = LandingOutcome::Crash;
     } else if (impact_ms_ > kHardImpactMs || ground_speed > kHardGroundSpeedMs) {
         landing_outcome_ = LandingOutcome::Hard;
@@ -1124,8 +1227,17 @@ void ParagliderSport::check_ground_contact(Tick tick, const WorldQuery& world, E
                                   state_.velocity.y + impact_ms_ * ts.normal.y);
     state_.position.z = std::max(state_.position.z, ts.height_m);
     state_.omega_body = Vec3{};
-    flight_phase_ = crashed ? FlightPhase::Crashed : FlightPhase::LandingRun;
+    flight_phase_ = run_on    ? FlightPhase::GroundHandling
+                    : crashed ? FlightPhase::Crashed
+                              : FlightPhase::LandingRun;
     ground_contact_ = true;
+    launch_hop_ = false;
+    run_on_s_ = run_on ? kRunOnS : 0.0;
+    carried_s_ = 0.0;
+    canopy_rate_rads_ = 0.0;
+    wing_folded_ = false;
+    wing_heading_rad_ = ground_heading_rad_;
+    ground_pitch_rad_ = run_on ? landing_pitch_rad_ : 0.0;
     inflation_progress_ = 1.0;
     canopy_pitch_rad_ = 0.0;
     canopy_roll_rad_ = 0.0;
@@ -1147,8 +1259,11 @@ void ParagliderSport::check_ground_contact(Tick tick, const WorldQuery& world, E
     Event ev;
     ev.tick = tick + 1;
     ev.time_s = static_cast<double>(tick + 1) * dt_s_;
-    ev.type = crashed ? "crash" : "touchdown";
+    ev.type = run_on ? "launch_run_on" : crashed ? "crash" : "touchdown";
     ev.message = message;
+    if (run_on) {
+        ev.message = "Feet down again: keep running";
+    }
     ev.position = state_.position;
     ev.value = impact_ms_;
     events.emit(std::move(ev));
@@ -1473,6 +1588,10 @@ void ParagliderSport::step(Tick tick, CommandView cmd, const WorldQuery& world, 
         });
     }
 
+    if (launch_hop_) {
+        const TerrainSample ts = world.terrain({state_.position.x, state_.position.y});
+        launch_hop_ = ts.in_bounds && state_.position.z - ts.height_m < kLaunchHopM;
+    }
     if (touchdown_enabled_) {
         check_ground_contact(tick, world, events);
     }
@@ -1520,6 +1639,11 @@ void ParagliderSport::snapshot(SnapshotWriter& writer) const {
     payload.impact_ms = impact_ms_;
     payload.landing_outcome = landing_outcome_;
     payload.crash_cause = crash_cause_;
+    const bool with_wing = flight_phase_ == FlightPhase::GroundReady ||
+                           flight_phase_ == FlightPhase::Inflating ||
+                           flight_phase_ == FlightPhase::GroundHandling;
+    payload.canopy_yaw_rad =
+        with_wing ? wrap_angle_rad(wing_heading_rad_ - ground_heading_rad_) : 0.0;
 
     writer.set_payload(std::string(kSportId), kSnapshotSchemaVersion, payload.to_bytes());
 }
@@ -1550,6 +1674,14 @@ void ParagliderSport::hash_state(StateHasher& hasher) const {
     hasher.write_f64(canopy_roll_rad_);
     hasher.write_f64(ground_heading_rad_);
     hasher.write_f64(ground_speed_ms_);
+    hasher.write_f64(canopy_rate_rads_);
+    hasher.write_f64(wing_heading_rad_);
+    hasher.write_f64(ground_pitch_rad_);
+    hasher.write_f64(launch_lift_);
+    hasher.write_bool(wing_folded_);
+    hasher.write_bool(launch_hop_);
+    hasher.write_f64(run_on_s_);
+    hasher.write_f64(carried_s_);
     hasher.write_f64(state_.big_ears);
     hasher.write_f64(state_.b_stall);
     hasher.write_f64(state_.reserve);

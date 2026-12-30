@@ -368,10 +368,16 @@ void test_p2_capi_launch_to_landing_synthetic() {
     expect(t_air.flight_state == WS_FLIGHT_AIRBORNE && t_air.ground_contact == 0,
            "Lifted off into AIRBORNE");
 
-    expect(step_v1({0.0, 0.0, 0.0, 0.7, 0.0, 0.0, 0.0}, 10000) == WS_OK, "Fly to touchdown");
+    // The wing now leaves the launch for good and glides along the ridge down to the plain
+    // (ADR-0037), about four minutes away.
     ws_telemetry_t t_end{};
     t_end.struct_size = sizeof(t_end);
-    ws_session_telemetry(session, &t_end);
+    int legs = 0;
+    while (legs < 40 && t_end.flight_ended == 0) {
+        expect(step_v1({0.0, 0.0, 0.0, 0.7, 0.0, 0.0, 0.0}, 10000) == WS_OK, "Fly to touchdown");
+        ws_session_telemetry(session, &t_end);
+        ++legs;
+    }
     expect(t_end.flight_state == WS_FLIGHT_LANDED && t_end.ground_contact == 1,
            "Landed cleanly on terrain");
     const uint64_t hash_end = t_end.state_hash;
@@ -398,7 +404,9 @@ void test_p2_capi_launch_to_landing_synthetic() {
                                             WS_DEBUG_FLAG_TELEMETRY_HUD);
     step_v1({0.0, 0.0, 0.0, 0.0, 1.0, 0.25, 0.0}, 2000);
     step_v1({0.15, 0.15, 0.0, 0.0, 0.0, 0.9, 0.0}, 3000);
-    step_v1({0.0, 0.0, 0.0, 0.7, 0.0, 0.0, 0.0}, 10000);
+    for (int i = 0; i < legs; ++i) {
+        step_v1({0.0, 0.0, 0.0, 0.7, 0.0, 0.0, 0.0}, 10000);
+    }
     uint64_t h_debug = 0;
     ws_session_state_hash(session, &h_debug);
     expect(h_debug == hash_end, "Debug/overlay flags leave P2 launch-to-landing hash identical");

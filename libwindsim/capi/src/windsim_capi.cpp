@@ -1016,7 +1016,8 @@ ws_status_t ws_session_telemetry(const ws_session_t* session, ws_telemetry_t* ou
         if (snap.sport_id == "paragliding" &&
             (snap.payload.size() == 89U || snap.payload.size() == 131U ||
              snap.payload.size() == 164U || snap.payload.size() == 204U ||
-             snap.payload.size() == 228U || snap.payload.size() == 238U)) {
+             snap.payload.size() == 228U || snap.payload.size() == 238U ||
+             snap.payload.size() == 246U)) {
             ws_paragliding_snapshot_v1_t pg{};
             if (ws_paragliding_snapshot_v1_unpack(snap.payload.data(), snap.payload.size(), &pg) ==
                 WS_OK) {
@@ -1060,6 +1061,9 @@ ws_status_t ws_session_telemetry(const ws_session_t* session, ws_telemetry_t* ou
                         static_cast<ws_landing_outcome_t>(snap.payload[236]);
                     out_telemetry->crash_cause = static_cast<ws_crash_cause_t>(snap.payload[237]);
                     out_telemetry->flight_ended = pg.touchdown;
+                }
+                if (snap.payload.size() >= 246U) {
+                    out_telemetry->canopy_yaw_rad = read_f64_le(snap.payload.data() + 238);
                 }
                 if (snap.common.tick > 0U) {
                     out_telemetry->airspeed_ms = pg.airspeed_ms;
@@ -1530,9 +1534,12 @@ ws_status_t ws_paragliding_snapshot_unpack(const uint8_t* payload, size_t payloa
         return WS_ERR_INVALID_ARG;
     }
     if (payload_size != 89U && payload_size != 131U && payload_size != 164U &&
-        payload_size != 204U && payload_size != 228U && payload_size != 238U) {
-        set_error("ws_paragliding_snapshot_unpack: expected 89, 131, 164, 204 or 228 bytes, got " +
-                  std::to_string(payload_size));
+        payload_size != 204U && payload_size != 228U && payload_size != 238U &&
+        payload_size != 246U) {
+        set_error(
+            "ws_paragliding_snapshot_unpack: expected 89, 131, 164, 204, 228, 238 or 246 "
+            "bytes, got " +
+            std::to_string(payload_size));
         return WS_ERR_INVALID_ARG;
     }
     out_pg->airspeed_ms = read_f64_le(payload + 0);
@@ -1558,9 +1565,11 @@ ws_status_t ws_paragliding_snapshot_v1_unpack(const uint8_t* payload, size_t pay
         return WS_ERR_INVALID_ARG;
     }
     if (payload_size != 89U && payload_size != 131U && payload_size != 164U &&
-        payload_size != 204U && payload_size != 228U && payload_size != 238U) {
+        payload_size != 204U && payload_size != 228U && payload_size != 238U &&
+        payload_size != 246U) {
         set_error(
-            "ws_paragliding_snapshot_v1_unpack: expected 89, 131, 164, 204 or 228 bytes, got " +
+            "ws_paragliding_snapshot_v1_unpack: expected 89, 131, 164, 204, 228, 238 or 246 "
+            "bytes, got " +
             std::to_string(payload_size));
         return WS_ERR_INVALID_ARG;
     }

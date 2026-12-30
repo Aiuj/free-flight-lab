@@ -94,7 +94,12 @@ private:
     // specific force. Output only: it does not feed back into the wing (estimate).
     void update_pilot_motion(const StateDerivative& k);
 
+    // On the ground with the wing: laid out, coming up, overhead, and the run (estimate, ADR-0037).
     void step_ground(Tick tick, SimTime t, const WorldQuery& world, EventSink& events);
+
+    // Where the wing faces on the ground. The pilot turns under it.
+    void update_wing_heading(double headwind_ms, double wing_airflow_ms, double yaw_rate_rads,
+                             const Vec3& wind_enu);
 
     // First contact with the terrain: decides between a landing and a crash (estimate).
     void check_ground_contact(Tick tick, const WorldQuery& world, EventSink& events);
@@ -121,6 +126,7 @@ private:
     double initial_canopy_pitch_rad_ = 0.0;
     double initial_canopy_roll_rad_ = 0.0;
     double initial_ground_heading_rad_ = 0.0;
+    double initial_wing_heading_rad_ = 0.0;
 
     RigidState state_{};
     Diagnostics last_diag_{};
@@ -132,6 +138,14 @@ private:
     double canopy_roll_rad_ = 0.0;
     double ground_heading_rad_ = 0.0;
     double ground_speed_ms_ = 0.0;
+    double canopy_rate_rads_ = 0.0;  // Swing of the wing over the pilot, on the ground
+    double wing_heading_rad_ = 0.0;  // Where the leading edge points, on the ground
+    double ground_pitch_rad_ = 0.0;  // Body leaning into the run
+    double launch_lift_ = 0.0;       // Share of the weight that the wing carries in the run
+    bool wing_folded_ = false;       // Shot ahead and folded: down before it can come up again
+    bool launch_hop_ = false;        // Just off the launch: feet may touch again without landing
+    double run_on_s_ = 0.0;          // Time left of the reflex run after such a touch
+    double carried_s_ = 0.0;         // Time since the wing carries the whole weight in the run
     double canopy_surge_rate_rads_ = 0.0;
     double prev_canopy_wind_z_ = 0.0;
     bool has_prev_canopy_wind_ = false;
