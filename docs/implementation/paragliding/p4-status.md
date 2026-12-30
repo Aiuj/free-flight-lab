@@ -334,9 +334,9 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 30. Fly in *Realiste* slope-lift mode close to the ridges/barres (e.g., Barres Rouges, Planfait/Mont Veyrier, Montdenier/Les Vernis) on the desktop and in the headset (P4-B14). Check that hugging the upper relief holds lift without the flat-ground gradient pulling you down, that landing flares on flat fields stay clean, and that small convective bubbles help you stay aloft on lively days.
 31. Rebuild the standalone package and installer (`scripts/unreal.ps1 package -Standalone` then `scripts/unreal.ps1 installer`), install in VR mode on a PC with SteamVR installed, verify **Free Flight Lab** appears in the SteamVR library and launches in VR, and test controller inputs on a non-Quest OpenXR headset if available (P4-B15).
 
-32. Try the sites (P4-B16, P4-B17). Run `build\installer-b19\FreeFlightLab-0.2.0-alpha-win64-setup.exe`, choose Annecy on the map, then *Go to the launch*: the page shows the progress and the site opens by itself, on the screen and in the headset. Stop a download with a second press, then start it again: it goes on from there. On a PC that has the current release, the installer should say that it removed the three other sites.
+32. Try the sites (P4-B16, P4-B17). Run `build\installer-b20\FreeFlightLab-0.2.0-alpha-win64-setup.exe`, choose Annecy on the map, then *Go to the launch*: the page shows the progress and the site opens by itself, on the screen and in the headset. Stop a download with a second press, then start it again: it goes on from there. On a PC that has the current release, the installer should say that it removed the three other sites.
 
-33. With `build\installer-b19\FreeFlightLab-0.2.0-alpha-win64-setup.exe`, install in VR mode with Steam open (P4-B18). The installer should offer to close Steam and open it again. Answer yes: is *Free Flight Lab* in the Steam library with its pictures, and does it start in the headset from there? Do it once more and answer no: the message should tell you to quit Steam and open it again.
+33. With `build\installer-b20\FreeFlightLab-0.2.0-alpha-win64-setup.exe`, install in VR mode with Steam open (P4-B18). The installer should offer to close Steam and open it again. Answer yes: is *Free Flight Lab* in the Steam library with its pictures, and does it start in the headset from there? Do it once more and answer no: the message should tell you to quit Steam and open it again.
 
 ## Checks for P4-B16 (2026-12-30, Ryzen 9 9950X, RTX 5080)
 
@@ -380,7 +380,7 @@ The handling guide now lists four routes. In the local development package, open
 - README and website still describe the published release (2 GB, four sites). Change them when the base installer is published.
 - The base package holds the NNE denoiser of Unreal (about 90 MB of models), which the game does not seem to use. Check, then turn the plugin off.
 
-- VR: five non-fatal OpenXR errors (`xrAcquireSwapchainImage`, `XR_ERROR_CALL_ORDER_INVALID`) in the development package on 28 and 29 December, seen while doing P4-B12. Cause unknown; the game went on. Ask the owner what the headset showed.
+- VR through SteamVR: the frame rate is not known yet. In the short trial of P4-B18 the headset was in standby, without focus, and the frames took 158 ms.
 - `win-debug`: the linker sometimes reports `windsim_world.lib` as damaged (LNK1235) after the library changed, for one program out of many, and works on the next build. Seen twice on 2026-12-29, not reproduced in five forced rebuilds. Incremental linking is the suspect: try `/INCREMENTAL:NO` in that preset.
 - Moustiers, level 1 route: the autopilot lands out in realistic slope lift (P4-B11). Consider an easier first route there.
 - The entry of Meta Horizon Link uses a format that Meta does not document. A Link update may break it.
@@ -414,3 +414,11 @@ Cause, from the logs of Steam and Windows on this PC: Steam reads `shortcuts.vdf
 - `tests/test_release_steam_vr.py`: 2 new tests with a stand-in `steam.exe`. By hand, the detection recognised the real Steam, and the entry was written in a copy of the real `shortcuts.vdf`.
 - `scripts/ci.ps1` on `d37873a`: passed on every preset. After the change of B18, which touches only the installer, its tests and documents: ruff and all 179 Python tests passed, and the installer was built (0.61 GB, SHA-256 `d6922f1b47c17208b282fbb234c3f8cc4743b07f8c250df0af14cf466c9c1a07`).
 - Not checked by an agent: the new installer with the real Steam (human step 33).
+
+### SteamVR ended the game at its start (owner report, 2026-12-30)
+
+- With `installer-b19` the game appeared in Steam. Started from there, it crashed at its fifth frame, three times out of three (`xrAcquireSwapchainImage`, `XR_ERROR_CALL_ORDER_INVALID`, then a fatal error in `xrWaitSwapchainImage`). Steam starts it with the runtime of SteamVR. The runtime of Meta accepts the same error, which was the unexplained one of 28 and 29 December.
+- Cause: the four panels of the headset (`UStereoLayerComponent`) did not have `bLiveTexture`. Unreal then makes static OpenXR images, which may be acquired once only, and the game draws them again and again. Fixed in `c207163`. `WindSim.P1.TerrainAndVegetationLoad` checks the flag on every panel.
+- Unreal 63 of 63, 179 Python tests. The packaged game ran for 35 s on SteamVR 2.19.7 (189 frames) without an OpenXR error, with the headset in standby.
+- `build\installer-b20`, 0.61 GB, SHA-256 `3ca7c6e4934f91f7b43f3b85866214f79559669a0cc719af8fc31f04fb5db8b5`. The site catalog is the same, so the published archives still fit.
+- Not checked by an agent: picture, comfort and frame rate in the headset, start from the Steam library (human step 33).
