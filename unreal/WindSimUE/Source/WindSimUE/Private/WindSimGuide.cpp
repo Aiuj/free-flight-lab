@@ -12,6 +12,7 @@ namespace
     constexpr double SinkMs = 1.35;
     constexpr double IntoWindBelowM = 22.0;
     constexpr double ClearanceM = 30.0;
+    constexpr double RaiseByWindMs = 3.5; // Less than this does not raise the wing without a run (estimate)
 
     double CourseDeg(const FVector2D& D) { return FMath::RadiansToDegrees(FMath::Atan2(D.X, D.Y)); }
     FVector2D Along(double Deg) { return FVector2D(FMath::Sin(FMath::DegreesToRadians(Deg)), FMath::Cos(FMath::DegreesToRadians(Deg))); }
@@ -103,11 +104,13 @@ void FWindSimGuide::Update(const FWindSimTelemetry& T)
         case EWindSimFlightPhase::PreLaunch:
         case EWindSimFlightPhase::Inflating:
             Step = EWindSimGuideStep::Inflate;
+            bLightWind = FMath::Square(T.AmbientWindEastMs) + FMath::Square(T.AmbientWindNorthMs) < FMath::Square(RaiseByWindMs);
             LiftoffS = -1.0;
             return;
         case EWindSimFlightPhase::GroundHandling:
         case EWindSimFlightPhase::LaunchRun:
             Step = EWindSimGuideStep::Run;
+            LiftoffS = -1.0; // The feet can touch again after the first metres
             return;
         case EWindSimFlightPhase::LandingRun:
             Step = EWindSimGuideStep::Stop;
@@ -257,6 +260,7 @@ FString FWindSimGuide::GetText(bool bVr) const
         case EWindSimGuideStep::OutOfReach:
             return WS_PRINTF(TEXT("Pas de vol guide d'ici : partez de %s"), TEXT("No guided flight from here: start from %s"), *MainLaunch);
         case EWindSimGuideStep::Inflate:
+            if (bLightWind) return bVr ? WsTr(TEXT("1. Tenez les 2 Grips, stick en avant : courez, la voile monte"), TEXT("1. Hold both Grips, stick forward: run, the wing rises")) : WsTr(TEXT("1. Tenez [I] et [Espace] : courez, la voile monte"), TEXT("1. Hold [I] and [Space]: run, the wing rises"));
             return bVr ? WsTr(TEXT("1. Tenez les 2 Grips : la voile monte"), TEXT("1. Hold both Grips: the wing rises")) : WsTr(TEXT("1. Tenez [I] : la voile monte au-dessus de vous"), TEXT("1. Hold [I]: the wing rises above you"));
         case EWindSimGuideStep::Run:
             return bVr ? WsTr(TEXT("2. Stick en avant : courez vers la pente"), TEXT("2. Stick forward: run down the slope")) : WsTr(TEXT("2. Gardez [I] et tenez [Espace] : courez vers la pente"), TEXT("2. Keep [I] and hold [Space]: run down the slope"));

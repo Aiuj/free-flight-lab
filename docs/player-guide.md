@@ -103,12 +103,21 @@ What happens in short:
 | Step | What to do |
 |---|---|
 | Raise the wing | Hold **I** (gamepad **X**, or both grips in VR) until it is above you |
-| Run | Hold **Space** (or push the stick forward) until your feet leave the ground |
+| Check it | If it shoots ahead of you, brake a little (**S**) |
+| Run | Hold **Space** (or push the stick forward) until you fly clear of the slope |
 | Turn | Pull the brake on the side you want to go, and lean the same way |
 | Stay up | Fly along the slope that faces the wind, or circle where the vario beeps |
 | Land | Face the wind, hands up, then pull both brakes fully just above the ground |
 
 For an easy start, choose the *Type of day* called *Calm morning*. At *Start*, *In flight* skips the take-off, and *High up* gives room to try manoeuvres.
+
+**Taking off well.** The wind and your run both fill the wing.
+
+- **No wind:** run while you raise the wing, and keep running. The run is long on a gentle slope. A little wind makes it much shorter.
+- **Your feet touch again:** keep running. The run is not the speed bar: that starts only when you release and push again in flight.
+- **Strong wind:** the wing rises fast. Release **I** early and brake, or it shoots ahead and folds. Then let it fall behind you and start again.
+- **Without wind or speed** the wing comes down again, and full brakes bring it down too.
+- **Facing the wing:** turn round with the arrows (stick to the side) before you raise it. Watch it rise, turn back, then run.
 
 ## 7. Controls
 
@@ -134,7 +143,7 @@ The game shows them: *Show controllers and keyboard*, in every menu. The Quest 3
 - **Big ears:** a short press keeps them folded, the next one opens them. A long press folds them only while you hold it. Add the speed bar and lean at the same time to go down and steer.
 - **R** goes back to the take-off. **Esc** goes back in the menus. **In flight, Esc closes the game.**
 - The letters are those printed on your keys, on AZERTY and QWERTY.
-- In VR, *Brakes* on the page of the site chooses between the triggers and pulling the handles by hand. *Lean* lets you lean with your body. It is off at first.
+- In VR, *Brakes* on the page of the site chooses between the triggers and pulling the handles by hand. *Lean* lets you lean with your body in flight. It is on at first. On the ground, only the stick turns you.
 
 ## 8. Sites, air and wing
 

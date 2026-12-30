@@ -63,6 +63,7 @@ struct FWindSimRawInputs
     bool bKeySpeedBar = false;
     bool bKeyLaunchRun = false;
     bool bLaunchGrips = false;
+    bool bLaunchRunHeld = false; // Still held from the launch run: not yet the speed bar
     bool bLeftTriggerGrab = false;
     bool bRightTriggerGrab = false;
     bool bKeyInflationPull = false;
@@ -88,6 +89,13 @@ struct FWindSimRawInputs
     float VrLeftStickY = 0.0f;
     float VrRightStickX = 0.0f;
     float VrRightStickY = 0.0f;
+};
+
+/** The controls that run on the ground push the speed bar in flight. What was held at the lift-off keeps
+ *  running, in case the feet touch again, and becomes the speed bar only once released and pushed anew. */
+struct WINDSIMUE_API FWindSimLaunchRunLatch
+{
+    static bool Update(bool bHeld, bool bOnLaunch, const FWindSimRawInputs& Raw);
 };
 
 /**
@@ -667,6 +675,7 @@ private:
 
     FWindSimSessionAdapter SessionAdapter;
     bool bLaunchGripsHeld = false;
+    bool bLaunchRunHeld = false;
     FWindSimControlInput CurrentInput;
 
     // P2 VR controls, tracking-loss guard, haptics, and comfort/quality state

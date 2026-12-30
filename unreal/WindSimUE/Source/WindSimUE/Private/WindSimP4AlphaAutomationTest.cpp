@@ -5,11 +5,15 @@
 #if WITH_AUTOMATION_TESTS
 
 #include "Dom/JsonObject.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
 #include "HAL/FileManager.h"
 #include "Misc/Base64.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Misc/ScopeExit.h"
 #include "Serialization/JsonSerializer.h"
+#include "WindSimCanopyComponent.h"
 #include "WindSimCoord.h"
 #include "WindSimFeedback.h"
 #include "WindSimFlightPawn.h"
@@ -22,6 +26,7 @@
 #include "WindSimAssetManager.h"
 #include "WindSimSite.h"
 #include "WindSimSiteStore.h"
+#include "WindSimVrControls.h"
 
 namespace
 {
@@ -413,7 +418,7 @@ bool FWindSimGuidedFlightTest::RunTest(const FString& Parameters)
             (Turn > 0.0f ? In.RightBrake : In.LeftBrake) += 0.35f * FMath::Abs(Turn);
             In.WeightShift = 0.6f * Turn;
             In.InflationPull = Guide.GetStep() <= EWindSimGuideStep::Run ? 1.0f : 0.0f;
-            In.LaunchThrottle = Guide.GetStep() == EWindSimGuideStep::Run ? 1.0f : 0.0f;
+            In.LaunchThrottle = Guide.ShouldRun() ? 1.0f : 0.0f;
             const FWindSimTelemetry Was = T;
             if (!Adapter.StepExactTicks(50, In)) break;
             if (Was.LandingOutcome == EWindSimLandingOutcome::None && T.LandingOutcome != EWindSimLandingOutcome::None)
@@ -523,6 +528,115 @@ bool FWindSimFeedbackTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Silent when off"), Pawn->GetGuidanceText(true).IsEmpty());
     FWindSimSavedSettings Old;
     TestTrue(TEXT("Not forced on someone with older settings"), FWindSimSavedSettings::FromJson(TEXT("{\"version\":1}"), Old) && !Old.bGuide);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWindSimLaunchFeelTest, "WindSim.P4.LaunchFeel", AlphaFlags)
+
+bool FWindSimLaunchFeelTest::RunTest(const FString& Parameters)
+{
+    using EPhase = EWindSimFlightPhase;
+
+    // The run held across the lift-off is not the speed bar until it is released and pushed again.
+    FWindSimRawInputs Raw;
+    Raw.bKeyLaunchRun = Raw.bKeySpeedBar = true;
+    bool bHeld = FWindSimLaunchRunLatch::Update(false, true, Raw);
+    TestTrue(TEXT("Held on the ground"), bHeld);
+    bHeld = Raw.bLaunchRunHeld = FWindSimLaunchRunLatch::Update(bHeld, false, Raw);
+    FWindSimControlInput Out = AWindSimFlightPawn::ComputeMappedControls(Raw);
+    TestTrue(TEXT("Still running after the lift-off, without speed bar"), bHeld && Out.SpeedBar == 0.0f && Out.LaunchThrottle == 1.0f);
+    bHeld = FWindSimLaunchRunLatch::Update(bHeld, false, FWindSimRawInputs());
+    Raw.bLaunchRunHeld = bHeld = FWindSimLaunchRunLatch::Update(bHeld, false, Raw);
+    TestTrue(TEXT("Pushed anew in flight: speed bar"), !bHeld && AWindSimFlightPawn::ComputeMappedControls(Raw).SpeedBar == 1.0f);
+    FWindSimRawInputs Stick;
+    Stick.VrLeftStickY = 0.8f;
+    TestTrue(TEXT("The stick of the headset counts too"), FWindSimLaunchRunLatch::Update(false, true, Stick));
+
+    // The head shifts the weight, but does not turn a standing pilot.
+    FWindSimVrPoseInput Pose;
+    Pose.bHmdActive = true;
+    Pose.HmdLocalPosCm = FVector(0.0, 0.0, 115.0);
+    FWindSimVrCalibration Calibration;
+    FWindSimVrControls::CalibrateFromPose(Pose, Calibration);
+    Pose.HmdLocalPosCm.Y = 25.0;
+    Pose.HmdLocalRot.Roll = 20.0;
+    FWindSimComfortSettings Comfort;
+    Comfort.bHeadsetLeanEnabled = true;
+    Out = AWindSimFlightPawn::ComputeMappedControlsP2(FWindSimRawInputs(), Pose, Calibration, Comfort);
+    TestTrue(TEXT("Leaning shifts the weight"), FMath::Abs(Out.WeightShift) > 0.2f);
+    TestEqual(TEXT("Leaning does not turn on the ground"), Out.GroundYawRate, 0.0f);
+    FWindSimRawInputs Side;
+    Side.VrRightStickX = 1.0f;
+    TestTrue(TEXT("The stick does"), AWindSimFlightPawn::ComputeMappedControlsP2(Side, Pose, Calibration, Comfort).GroundYawRate > 0.9f);
+
+    // The drawn wing follows the simulated one: behind, ahead, and in front of a pilot who turned round.
+    UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+    GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
+    ON_SCOPE_EXIT
+    {
+        GEngine->DestroyWorldContext(World);
+        World->DestroyWorld(false);
+    };
+    AActor* Actor = World->SpawnActor<AActor>();
+    UWindSimCanopyComponent* Wing = NewObject<UWindSimCanopyComponent>(Actor);
+    Actor->SetRootComponent(Wing);
+    Wing->RegisterComponent();
+    const auto Edge = [Wing](EPhase Phase, float PitchDeg, float YawDeg, float DeltaS = 0.0f)
+    {
+        Wing->SetWingHeading(YawDeg, DeltaS);
+        Wing->UpdateVisualState(0.1f, 0.1f, 0.0f, Phase, 1.0f + FMath::Min(0.0f, PitchDeg / 90.0f), PitchDeg);
+        return Wing->GetLeadingEdgeCm();
+    };
+    const FVector Above = Edge(EPhase::GroundHandling, 0.0f, 0.0f);
+    if (!TestTrue(TEXT("The wing is drawn"), Above.Z > 400.0)) return false;
+    TestTrue(TEXT("Lying behind the pilot"), Edge(EPhase::PreLaunch, -90.0f, 0.0f).X < -400.0);
+    const FVector Behind = Edge(EPhase::Inflating, -45.0f, 0.0f);
+    TestTrue(TEXT("Half up, still behind"), Behind.X < Above.X - 200.0 && Behind.Z < Above.Z - 100.0);
+    TestTrue(TEXT("Shot ahead"), Edge(EPhase::GroundHandling, 25.0f, 0.0f).X > Above.X + 150.0);
+    TestTrue(TEXT("Facing the wing"), Edge(EPhase::PreLaunch, -90.0f, 180.0f).X > 400.0);
+    TestTrue(TEXT("Beside a pilot who turned halfway"), FMath::Abs(Edge(EPhase::PreLaunch, -90.0f, 90.0f).Y) > 400.0);
+
+    // No jump of the wing at the lift-off.
+    const FVector Last = Edge(EPhase::GroundHandling, -12.0f, 0.0f);
+    const FVector First = Edge(EPhase::Airborne, 0.0f, 0.0f, 0.011f);
+    TestTrue(TEXT("The wing goes on from where it was"), FVector::Dist(Last, First) < 30.0);
+    FVector Later = First;
+    for (int32 I = 0; I < 180; ++I) Later = Edge(EPhase::Airborne, 0.0f, 0.0f, 0.011f);
+    TestTrue(TEXT("and settles overhead"), Later.X > Last.X + 80.0);
+
+    // Raised facing the wing, then turned round, in the simulation itself.
+    FAlphaSiteScope Scope;
+    FWindSimSessionAdapter Adapter;
+    if (!TestTrue(TEXT("Ground start"), Adapter.CreateGroundLaunchSession(EWindSimWindMode::RidgeWindNinja))) return false;
+    FWindSimControlInput Turn;
+    Turn.GroundYawRate = 1.0f;
+    float Widest = 0.0f;
+    for (int32 I = 0; I < 40 && Widest < 150.0f; ++I)
+    {
+        Adapter.StepExactTicks(100, Turn);
+        Widest = FMath::Max(Widest, FMath::Abs(Adapter.GetTelemetry().CanopyYawDeg));
+    }
+    TestTrue(TEXT("The pilot turns round, the wing stays"), Widest >= 150.0f);
+
+    // Whoever does what the guide says takes off without wind too.
+    FWindSimAerologySettings Calm = FWindSimAerologySettings::ForActiveSite();
+    Calm.BreezeSpeedMs = 0.0f;
+    Calm.InstabilityLevel = 0;
+    Calm.TurbulenceMode = 0;
+    if (!TestTrue(TEXT("Calm air"), Adapter.CreateGroundLaunchSession() && Adapter.ApplyCustomAerology(Calm))) return false;
+    FWindSimGuide Guide;
+    Guide.Start(FWindSimSiteOption::Active(), FWindSimSiteOption::ActiveLaunch(), Adapter);
+    Guide.Update(Adapter.GetTelemetry());
+    TestTrue(TEXT("Run to raise the wing"), Guide.ShouldRun());
+    while (Adapter.GetTelemetry().SimTimeS < 25.0 && Adapter.GetTelemetry().AltitudeAglM < 3.0)
+    {
+        Guide.Update(Adapter.GetTelemetry());
+        FWindSimControlInput In;
+        In.InflationPull = Guide.GetStep() <= EWindSimGuideStep::Run ? 1.0f : 0.0f;
+        In.LaunchThrottle = Guide.ShouldRun() ? 1.0f : 0.0f;
+        if (!Adapter.StepExactTicks(50, In)) break;
+    }
+    TestTrue(FString::Printf(TEXT("Flying without wind after %.0f s"), Adapter.GetTelemetry().SimTimeS), Adapter.GetTelemetry().AltitudeAglM >= 3.0);
     return true;
 }
 

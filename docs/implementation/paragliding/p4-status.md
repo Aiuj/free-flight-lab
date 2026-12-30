@@ -51,6 +51,7 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 | P4-B17 | Sites download by themselves when they are chosen (owner request) | A→O | review | Claude, 2026-12-30 | Same branch and ADR as B16. The owner approved network use for this. The three site files were published on 2026-12-30 with the owner's approval. Unreal slot released. Human step 32 |
 | P4-B18 | The game must appear in Steam after the install, even when Steam is open (owner report) | A→O | review | Claude, 2026-12-30 | Branch `p4/B16-site-packs`. The installer offers to close and reopen Steam. Human step 33 |
 | P4-B19 | Bypass OpenXR Toolkit for the game | A→O | review | Codex, 2026-12-30 | `p4/B19-openxr-toolkit`, d86ace7. CI passed, Unreal slot released. Human step 34 |
+| P4-B20 | More realistic take-off and handling on the ground (owner request) | A→O | in progress | Claude, 2026-12-30 | Branch `p4/B20-launch-and-handling`. Unreal slot claimed |
 
 ## Next step
 

@@ -254,8 +254,9 @@ struct FWindSimTelemetry
     // P2 launch / inflation / ground-handling state (C API v0.3.0)
     EWindSimFlightPhase FlightPhase = EWindSimFlightPhase::Airborne;
     float InflationProgress = 1.0f; // [0, 1]
-    float CanopyPitchDeg = 0.0f;
+    float CanopyPitchDeg = 0.0f; // On the ground: + ahead of the pilot, -90 lying down
     float CanopyRollDeg = 0.0f;
+    float CanopyYawDeg = 0.0f;   // On the ground: the wing faces this much to the right of the pilot (C API v0.11.0)
     bool bOnGround = false;
     bool bGroundLaunchStart = false;
     bool bHighStart = false;  // Started about 1000 m above the hill

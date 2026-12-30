@@ -61,6 +61,8 @@ public:
     /** Turn to make, degrees, + to the right. 0 while the order is not to turn. */
     double GetTurnDeg() const { return TurnDeg; }
     double GetBrake() const { return Brake; } // [0, 1] that the order asks for
+    /** The pilot should be running: always under the wing, and already to raise it in a light wind. */
+    bool ShouldRun() const { return Step == EWindSimGuideStep::Run || (Step == EWindSimGuideStep::Inflate && bLightWind); }
     const FWindSimPlace& GetLanding() const { return Landing; }
     /** East and north of the centre of the circles that lose height. */
     FVector2D GetHoldM() const { return HoldM; }
@@ -93,6 +95,7 @@ private:
     double TurnSide = 1.0;
     bool bTurnSideSet = false;
     double LiftoffS = -1.0;
+    bool bLightWind = false;
     double TurnDeg = 0.0;
     double Brake = 0.0;
     double DistanceM = 0.0;

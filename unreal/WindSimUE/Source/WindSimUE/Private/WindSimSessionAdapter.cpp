@@ -58,6 +58,12 @@
 #define WINDSIM_HAS_CAPI_V09 0
 #endif
 
+#if WINDSIM_WITH_LIBWINDSIM && defined(WINDSIM_API_VERSION_MINOR) && (WINDSIM_API_VERSION_MINOR >= 11)
+#define WINDSIM_HAS_CAPI_V011 1
+#else
+#define WINDSIM_HAS_CAPI_V011 0
+#endif
+
 FWindSimSessionAdapter::FWindSimSessionAdapter() = default;
 
 FWindSimSessionAdapter::~FWindSimSessionAdapter()
@@ -1272,6 +1278,9 @@ void FWindSimSessionAdapter::CaptureSnapshot(bool bInitializeBoth)
         Telemetry.LandingOutcome = static_cast<EWindSimLandingOutcome>(T.landing_outcome);
         Telemetry.CrashCause = static_cast<EWindSimCrashCause>(T.crash_cause);
         Telemetry.ImpactMs = static_cast<float>(T.impact_ms);
+#endif
+#if WINDSIM_HAS_CAPI_V011
+        Telemetry.CanopyYawDeg = static_cast<float>(FMath::RadiansToDegrees(T.canopy_yaw_rad));
 #endif
         switch (T.flight_state)
         {

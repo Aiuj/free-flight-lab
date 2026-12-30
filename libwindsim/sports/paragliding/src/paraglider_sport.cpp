@@ -1058,7 +1058,9 @@ void ParagliderSport::step_ground(Tick tick, SimTime t, const WorldQuery& world,
         const double up = wing_folded_ ? 0.0
                                        : ease(airflow, kWingFillMinMs, kWingFillMs) *
                                              (pull + (1.0 - pull) * own) * (1.0 - deep);
-        const double strong = std::max(1.0, airflow / kRiserLeadMs);
+        // Held in a strong wind the risers pull it far ahead. A run does not: the pilot follows.
+        const double wind_in = airflow - std::max(0.0, vx * w_hat.x + vy * w_hat.y);
+        const double strong = std::max(1.0, wind_in / kRiserLeadMs);
         const double flying =
             kRiserLeadRad * state_.riser_a * strong * strong - kBrakeLagRad * brake_avg;
         const double goal = kWingDownRad - 0.18 + (flying - kWingDownRad + 0.18) * up;

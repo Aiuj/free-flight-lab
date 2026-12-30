@@ -614,3 +614,29 @@ A longer press folds the ears only while you hold it. The speed bar and the harn
 | Opening | Press A again. Do the ears open at once, and never by surprise? | |
 | Lean, headset | *Se pencher* on the body, Y to recentre, then lean on ears. Natural and comfortable? | |
 | Sink | Is the descent on ears with the bar as fast as on a real wing? | |
+
+## Take-off and handling on the ground, 2026-12-30
+
+Everything here is an *estimate* ([ADR-0037](../decisions/0037-take-off-as-a-swinging-wing.md)). The flight itself did not change.
+
+- The wing swings up over the pilot, faster with more air, and overshoots. Brakes check it. Unchecked in strong wind it folds.
+- It comes down without wind or speed. Before, it stayed up for ever.
+- The feet leave the ground when the wing carries the weight, without a jump in speed. They can touch again in the first metres: keep running.
+- A take-off without wind is possible. Before, it was not.
+- You can turn under the wing and raise it facing it. The wing stays where it is, and the lines cross.
+- The run held over the lift-off is not the speed bar until you release it.
+- In the headset, leaning the body no longer turns you on the ground. It is on by default since 2026-12-30.
+
+### Checklist for the take-off (owner)
+
+| Check | How | Result |
+|---|---|---|
+| No wind | Wind at 0, hold I and Space. Is the length of the run right? | |
+| 10 km/h | Raise, check with the brakes, run. Natural? | |
+| 25 km/h | Raise without brakes: the wing folds. With brakes: it stays | |
+| Overshoot | Is its speed right, and is the time left to brake enough? | |
+| Feet touch again | Release the run early at 10 km/h. Do the feet land and run on without a jolt? | |
+| Facing the wing | Turn round, raise, turn back, run. Does the drawn wing stay in place? | |
+| Lift-off | Is the change from the ground to the flight smooth, picture included? | |
+| Headset | Same checks with the grips and the stick. Look around and lean on the ground: you must not turn | |
+| Comfort, headset | Any discomfort in the run or at the lift-off? | |

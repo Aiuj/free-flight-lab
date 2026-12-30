@@ -53,6 +53,13 @@ public:
                            float LeftCollapse = 0.0f, float RightCollapse = 0.0f,
                            float CanopySurgeDeg = 0.0f);
 
+    /** Heading of the wing relative to the pilot, who can turn under it on the ground (+ to the right). The
+     *  time carries the swing of the wing over the lift-off. Applied by the next UpdateVisualState. */
+    void SetWingHeading(float YawDeg, float DeltaSeconds);
+
+    /** Middle of the leading edge in the frame of the component, as drawn (for tests). */
+    FVector GetLeadingEdgeCm() const;
+
     /** Folded tips, B-stall crease, reserve parachute and stalled halves, all [0, 1]. Applied by the next
      *  UpdateVisualState. */
     void SetManoeuvreState(float BigEars, float BStall, float Reserve, float StallLeft = 0.0f, float StallRight = 0.0f);
@@ -112,6 +119,9 @@ private:
     float ReserveShown = 0.0f;
     float StallLeftShown = 0.0f;
     float StallRightShown = 0.0f;
+    float WingYawDeg = 0.0f;
+    float GroundTiltDeg = 0.0f;   // Last tilt on the ground
+    float LiftoffTiltDeg = 0.0f;  // What is left of it after the lift-off
     bool bManoeuvreMoved = false;
     float GroundBelowEyeCm = 165.0f;
     TArray<float> GroundRiseCm;

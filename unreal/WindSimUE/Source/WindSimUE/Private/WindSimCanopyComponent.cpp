@@ -469,6 +469,28 @@ void UWindSimCanopyComponent::SetManoeuvreState(float BigEars, float BStall, flo
     UpdateReserveMesh();
 }
 
+void UWindSimCanopyComponent::SetWingHeading(float YawDeg, float DeltaSeconds)
+{
+    YawDeg = FMath::UnwindDegrees(YawDeg);
+    if (FMath::Abs(FMath::FindDeltaAngleDegrees(YawDeg, WingYawDeg)) > 0.4f || (YawDeg == 0.0f && WingYawDeg != 0.0f))
+    {
+        WingYawDeg = YawDeg;
+        bManoeuvreMoved = true;
+    }
+    if (LiftoffTiltDeg != 0.0f)
+    {
+        LiftoffTiltDeg *= FMath::Exp(-FMath::Max(0.0f, DeltaSeconds) / 0.35f);
+        if (FMath::Abs(LiftoffTiltDeg) < 0.1f) LiftoffTiltDeg = 0.0f;
+        bManoeuvreMoved = true;
+    }
+}
+
+FVector UWindSimCanopyComponent::GetLeadingEdgeCm() const
+{
+    const int32 Middle = (Shape.Columns.Num() / 2) * ChordSamples;
+    return CachedVerts.IsValidIndex(Middle) ? CachedVerts[Middle] : FVector::ZeroVector;
+}
+
 float UWindSimCanopyComponent::GroundRiseAt(float X, float Y) const
 {
     if (GroundRiseCm.Num() != GroundRows * GroundColumns)
@@ -795,6 +817,15 @@ void UWindSimCanopyComponent::RebuildCanopyGeometry(float LeftBrake, float Right
                                                     float CanopyPitchDeg, float CanopyRollDeg, float WeightShift,
                                                     float LeftCollapse, float RightCollapse, float CanopySurgeDeg)
 {
+    const auto StandsUnderWing = [](EWindSimFlightPhase P)
+    {
+        return P == EWindSimFlightPhase::PreLaunch || P == EWindSimFlightPhase::Inflating ||
+               P == EWindSimFlightPhase::GroundHandling || P == EWindSimFlightPhase::LaunchRun;
+    };
+    const bool bStanding = StandsUnderWing(Phase);
+    if (bStanding || Phase != EWindSimFlightPhase::Airborne) LiftoffTiltDeg = 0.0f;
+    else if (bGeometryBuilt && StandsUnderWing(LastPhase)) LiftoffTiltDeg = GroundTiltDeg;
+
     LastLeftBrake = LeftBrake;
     LastRightBrake = RightBrake;
     LastSpeedBar = SpeedBar;
@@ -846,22 +877,23 @@ void UWindSimCanopyComponent::RebuildCanopyGeometry(float LeftBrake, float Right
     const float LaidRiseCm = FMath::Clamp(GroundRiseAt(-0.95f * CanopyHeightCm, 0.0f), -300.0f, 300.0f);
     switch (Phase)
     {
+        // The simulated swing of the wing: positive ahead of the pilot, -90 on the ground.
         case EWindSimFlightPhase::PreLaunch:
             EffectiveInflation = FMath::Clamp(InflationProgress, 0.0f, 0.25f);
-            BackTiltDeg = FMath::Lerp(80.0f, 65.0f, EffectiveInflation * 4.0f);
+            BackTiltDeg = 80.0f;
             break;
         case EWindSimFlightPhase::Inflating:
-            BackTiltDeg = FMath::Lerp(78.0f, 6.0f, FMath::SmoothStep(0.0f, 1.0f, EffectiveInflation));
+            BackTiltDeg = FMath::Clamp(-CanopyPitchDeg, -40.0f, 80.0f);
             break;
         case EWindSimFlightPhase::GroundHandling:
         case EWindSimFlightPhase::LaunchRun:
             EffectiveInflation = FMath::Max(EffectiveInflation, 0.88f);
-            BackTiltDeg = FMath::Clamp(CanopyPitchDeg, -18.0f, 22.0f);
+            BackTiltDeg = FMath::Clamp(-CanopyPitchDeg, -40.0f, 80.0f);
             break;
         case EWindSimFlightPhase::Airborne:
             EffectiveInflation = 1.0f;
             // Positive CanopySurgeDeg pitches the wing forward ahead of the pilot ("abattée")
-            BackTiltDeg = FMath::Clamp(CanopyPitchDeg * 0.25f - CanopySurgeDeg * 0.85f, -38.0f, 22.0f);
+            BackTiltDeg = FMath::Clamp(CanopyPitchDeg * 0.25f - CanopySurgeDeg * 0.85f + LiftoffTiltDeg, -38.0f, 22.0f);
             // A stalled canopy falls back behind the pilot.
             BackTiltDeg = FMath::Lerp(BackTiltDeg, 20.0f, FMath::Min(StallLeftShown, StallRightShown));
             // Clear of the reserve: the collapsed wing hangs back and low.
@@ -882,6 +914,8 @@ void UWindSimCanopyComponent::RebuildCanopyGeometry(float LeftBrake, float Right
         }
     }
 
+    if (bStanding) GroundTiltDeg = BackTiltDeg;
+
     const float SmoothInfl = FMath::SmoothStep(0.0f, 1.0f, EffectiveInflation);
     const float SpanScale = FMath::Lerp(FMath::Lerp(0.58f, 1.0f, SmoothInfl), bCrashed ? 0.62f : 0.86f, Lay);
     const float LineLengthScale = FMath::Lerp(FMath::Lerp(0.88f, 1.0f, SmoothInfl), 0.95f, Lay);
@@ -897,6 +931,10 @@ void UWindSimCanopyComponent::RebuildCanopyGeometry(float LeftBrake, float Right
     const float CosRoll = FMath::Cos(RollRad);
     const float SinRoll = FMath::Sin(RollRad);
     constexpr float PivotZCm = 24.0f; // Carabiner pivot plane
+    // The pilot can turn under the wing until the feet leave the ground.
+    const float YawRad = bStanding ? FMath::DegreesToRadians(WingYawDeg) : 0.0f;
+    const float CosYaw = FMath::Cos(YawRad);
+    const float SinYaw = FMath::Sin(YawRad);
 
     const bool bNeedFullCreate = !bTopologyCreated;
     if (bNeedFullCreate)
@@ -1087,7 +1125,7 @@ void UWindSimCanopyComponent::RebuildCanopyGeometry(float LeftBrake, float Right
                 }
 
                 const int32 VIdx = BaseSurfIdx + i * ChordSamples + j;
-                CachedVerts[VIdx] = FVector(TiltedX, FinalY, FinalZ);
+                CachedVerts[VIdx] = FVector(TiltedX * CosYaw - FinalY * SinYaw, TiltedX * SinYaw + FinalY * CosYaw, FinalZ);
 
                 if (bNeedFullCreate)
                 {
@@ -1188,7 +1226,8 @@ void UWindSimCanopyComponent::RebuildCanopyGeometry(float LeftBrake, float Right
 
     LastTabs = MoveTemp(Tabs);
     // The risers stay on the shoulders when the wing is on the ground.
-    LastTiltRad = FMath::Min(TiltRad, 1.40f);
+    // Under a wing that faces the pilot they lean forward, and the lines cross.
+    LastTiltRad = FMath::Clamp(TiltRad * CosYaw, -1.40f, 1.40f);
     LastSmoothInflation = SmoothInfl;
     BuildRiggingAndLinesGeometry(LastTabs, LeftBrake, RightBrake, SpeedBar, LastTiltRad, SmoothInfl);
     bToggleMoved = false;

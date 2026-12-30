@@ -196,6 +196,13 @@ AWindSimFlightPawn::AWindSimFlightPawn()
     AudioComponent = CreateDefaultSubobject<UWindSimAudioComponent>(TEXT("FlightAudio"));
 }
 
+bool FWindSimLaunchRunLatch::Update(bool bHeld, bool bOnLaunch, const FWindSimRawInputs& Raw)
+{
+    const bool bPushed = Raw.bKeySpeedBar || Raw.bKeyLaunchRun ||
+        FMath::Max3(Raw.GamepadLeftStickY, Raw.VrLeftStickY, Raw.VrRightStickY) > 0.1f;
+    return bPushed && (bOnLaunch || bHeld);
+}
+
 FWindSimControlInput AWindSimFlightPawn::ComputeMappedControls(const FWindSimRawInputs& Raw)
 {
     FWindSimVrPoseInput EmptyPose;
@@ -288,6 +295,8 @@ FWindSimControlInput AWindSimFlightPawn::ComputeMappedControlsP2(
     PickStronger(PadStick.X);
     PickStronger(LeftStick.X);
     PickStronger(RightStick.X);
+    // On the ground the head may look around and lean: only the sticks and keys turn the pilot.
+    Out.GroundYawRate = BestWeight;
     PickStronger(FWindSimVrControls::ComputeHeadsetLeanWeightShift(
         VrPose, Calibration, Comfort.bHeadsetLeanEnabled));
     Out.WeightShift = BestWeight;
@@ -296,7 +305,8 @@ FWindSimControlInput AWindSimFlightPawn::ComputeMappedControlsP2(
     const float VrBar = FMath::Max(FMath::Clamp(LeftStick.Y, 0.0f, 1.0f),
                                    FMath::Clamp(RightStick.Y, 0.0f, 1.0f));
     const float PadBar = FMath::Clamp(PadStick.Y, 0.0f, 1.0f);
-    Out.SpeedBar = FMath::Clamp(FMath::Max3(Raw.bKeySpeedBar ? 1.0f : 0.0f, PadBar, VrBar), 0.0f, 1.0f);
+    Out.SpeedBar = Raw.bLaunchRunHeld ? 0.0f
+        : FMath::Clamp(FMath::Max3(Raw.bKeySpeedBar ? 1.0f : 0.0f, PadBar, VrBar), 0.0f, 1.0f);
 
     // P2 launch run, A-riser inflation pull, and ground steering hooks
     Out.LaunchThrottle = FMath::Clamp(
@@ -305,7 +315,6 @@ FWindSimControlInput AWindSimFlightPawn::ComputeMappedControlsP2(
                                       FMath::Clamp(Raw.VrRightGrip, 0.0f, 1.0f));
     Out.InflationPull = FMath::Clamp(
         FMath::Max(Raw.bKeyInflationPull ? 1.0f : 0.0f, DualGrip), 0.0f, 1.0f);
-    Out.GroundYawRate = Out.WeightShift;
 
     // Descent manoeuvres. The hands hold the risers in a B-stall, so the brakes stay up.
     // Buttons are allowed to brake in big ears: that is how the pilot helps them reopen.
@@ -1262,7 +1271,7 @@ void AWindSimFlightPawn::HandleVrHudCanvasUpdate(UCanvas* Canvas, int32 Width, i
                 break;
             case EWindSimFlightPhase::GroundHandling:
             case EWindSimFlightPhase::LaunchRun:
-                Prompt = WsTr(TEXT("Stick avant : courir, lacher en l'air"), TEXT("Stick fwd to run, release at liftoff"));
+                Prompt = WsTr(TEXT("Stick avant : courez jusqu'en l'air"), TEXT("Stick fwd: run until you fly"));
                 PromptColor = FLinearColor(0.45f, 0.98f, 0.55f);
                 break;
             case EWindSimFlightPhase::LandingRun:
@@ -1379,6 +1388,7 @@ void AWindSimFlightPawn::Tick(float DeltaSeconds)
                 CanopyComponent->SetGroundCm(
                     static_cast<float>(HarnessPivot->GetComponentLocation().Z - T.PositionUeCm.Z), Rise);
             }
+            CanopyComponent->SetWingHeading(T.CanopyYawDeg, DeltaSeconds);
             CanopyComponent->SetManoeuvreState(T.BigEars, T.BStall, T.Reserve, T.StallLeft, T.StallRight);
             CanopyComponent->UpdateVisualState(
                 T.AppliedLeftBrake, T.AppliedRightBrake, T.AppliedSpeedBar,
@@ -2731,8 +2741,11 @@ void AWindSimFlightPawn::SamplePlayerControls(float DeltaSeconds)
     }
     // Reserve both grips for inflation until released, even across liftoff.
     const auto Phase = SessionAdapter.GetTelemetry().FlightPhase;
-    if (Phase == EWindSimFlightPhase::PreLaunch || Phase == EWindSimFlightPhase::Inflating ||
-        Phase == EWindSimFlightPhase::GroundHandling || Phase == EWindSimFlightPhase::LaunchRun)
+    const bool bOnLaunch = Phase == EWindSimFlightPhase::PreLaunch || Phase == EWindSimFlightPhase::Inflating ||
+        Phase == EWindSimFlightPhase::GroundHandling || Phase == EWindSimFlightPhase::LaunchRun;
+    bLaunchRunHeld = FWindSimLaunchRunLatch::Update(bLaunchRunHeld, bOnLaunch, Raw);
+    Raw.bLaunchRunHeld = bLaunchRunHeld;
+    if (bOnLaunch)
     {
         bLaunchGripsHeld = Raw.VrLeftGrip > 0.1f || Raw.VrRightGrip > 0.1f;
     }

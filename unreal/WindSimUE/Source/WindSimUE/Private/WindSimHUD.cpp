@@ -242,11 +242,11 @@ void AWindSimHUD::DrawP1FlightHud(const AWindSimFlightPawn* FlightPawn, float Fp
                     T.InflationProgress * 100.0f);
                 break;
             case EWindSimFlightPhase::GroundHandling:
-                ActionPrompt = WsTr(TEXT("VOILE LEVEE : tenez [Espace] (ou [Haut]) pour courir vers la pente  |  [Gauche/Droite] Diriger"), TEXT("WING OVERHEAD: Hold [Space] (or [Up]) to run downslope for liftoff  |  [Left/Right] Steer"));
+                ActionPrompt = WsTr(TEXT("VOILE LEVEE : freinez si elle vous depasse ([S]), puis tenez [Espace] pour courir vers la pente  |  [Gauche/Droite] Tourner"), TEXT("WING OVERHEAD: Brake if it shoots ahead ([S]), then hold [Space] to run downslope  |  [Left/Right] Turn"));
                 PromptFg = FLinearColor(0.45f, 0.98f, 0.55f, 1.0f);
                 break;
             case EWindSimFlightPhase::LaunchRun:
-                ActionPrompt = WsTr(TEXT("COURSE : gardez [Espace] jusqu'a l'envol !"), TEXT("LAUNCH RUN: Keep holding [Space] until liftoff!"));
+                ActionPrompt = WsTr(TEXT("COURSE : gardez [Espace] meme si vos pieds retouchent, jusqu'a voler loin de la pente"), TEXT("LAUNCH RUN: Keep holding [Space], even if your feet touch again, until you fly clear of the slope"));
                 PromptFg = FLinearColor(0.45f, 0.98f, 0.55f, 1.0f);
                 break;
             case EWindSimFlightPhase::LandingRun:
