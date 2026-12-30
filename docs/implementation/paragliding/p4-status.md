@@ -331,6 +331,11 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 30. Fly in *Realiste* slope-lift mode close to the ridges/barres (e.g., Barres Rouges, Planfait/Mont Veyrier, Montdenier/Les Vernis) on the desktop and in the headset (P4-B14). Check that hugging the upper relief holds lift without the flat-ground gradient pulling you down, that landing flares on flat fields stay clean, and that small convective bubbles help you stay aloft on lively days.
 31. Rebuild the standalone package and installer (`scripts/unreal.ps1 package -Standalone` then `scripts/unreal.ps1 installer`), install in VR mode on a PC with SteamVR installed, verify **Free Flight Lab** appears in the SteamVR library and launches in VR, and test controller inputs on a non-Quest OpenXR headset if available (P4-B15).
 
+## ROM release build (2026-12-30)
+
+- Built the four-site standalone package from clean commit `6999b5b` with `scripts/unreal.ps1 package -Standalone` and `scripts/unreal.ps1 installer -Version 0.1.0-alpha`. The game executable matches the tested development package. Full CI, 61 Unreal automation tests and 35 focused release tests passed. Installation and headset checks remain manual.
+- Replacement asset for the existing `v0.1.0-alpha` prerelease, `FreeFlightLab-0.1.0-alpha-win64-setup.exe`, 1,926,589,884 bytes, SHA-256 `f6f3c6ff573365d6a735b7cfee1fe7d39767f3459a8e4cbfc9372c4bd768a45e`. The release tag stays on its original commit.
+
 ## ROM review (Codex reviewer, 2026-12-30)
 
 Static review found no blocking code issue. Update the fourth route in the handling guide. The steady thermal flight and fixed wind samples leave the south to SSW ridge climb for pilot confirmation.
