@@ -17,6 +17,7 @@
 #include "WindSimRouteActor.h"
 #include "WindSimSessionAdapter.h"
 #include "WindSimSettings.h"
+#include "WindSimAssetManager.h"
 #include "WindSimSite.h"
 
 namespace
@@ -64,6 +65,42 @@ namespace
         In.WeightShift = TimeS > 20.0 ? 0.3f * FMath::Cos(static_cast<float>(TimeS) * 0.7f) : 0.0f;
         return In;
     }
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWindSimSitePacksTest, "WindSim.P4.SitePacks", AlphaFlags)
+
+bool FWindSimSitePacksTest::RunTest(const FString& Parameters)
+{
+    (void)Parameters;
+#if WITH_EDITOR
+    FString Register;
+    TestTrue(TEXT("The register of the packs is read"), FFileHelper::LoadFileToString(
+        Register, *FPaths::Combine(WindSimCoord::GetRepoRootDir(), TEXT("tools/release/site_packs.json"))));
+    const TMap<FString, int32> Packs = UWindSimAssetManager::ReadPacks(Register);
+    TestTrue(TEXT("Annecy has a pack"), Packs.Contains(TEXT("annecy-planfait")));
+    TestFalse(TEXT("La Romaniere is in the base"), Packs.Contains(TEXT("romaniere-barres-rouges")));
+    const TMap<FString, int32> Two = {{TEXT("lake"), 101}, {TEXT("lake-north"), 102}};
+    TestEqual(TEXT("Level"), UWindSimAssetManager::ChunkOf(TEXT("/Game/Maps/Site_lake"), Two), 101);
+    TestEqual(TEXT("Level of a longer name"), UWindSimAssetManager::ChunkOf(TEXT("/Game/Maps/Site_lake-north"), Two), 102);
+    TestEqual(TEXT("Assets"), UWindSimAssetManager::ChunkOf(TEXT("/Game/Generated/Sites/lake-north/Far/SM_A"), Two), 102);
+    TestEqual(TEXT("Shared assets"), UWindSimAssetManager::ChunkOf(TEXT("/Game/Generated/Romaniere/M_ProvenceVertexColor"), Two), 0);
+    TestTrue(TEXT("The project uses the rule"), UAssetManager::Get().IsA<UWindSimAssetManager>());
+#endif
+
+    const FAlphaFolder Folder(TEXT("SitePacks"));
+    const auto Put = [&](const TCHAR* Name, const TCHAR* Text)
+    {
+        FFileHelper::SaveStringToFile(Text, *FPaths::Combine(Folder.Path, Name));
+    };
+    Put(TEXT("package.json"), TEXT("{\"compat\": \"a1\"}"));
+    Put(TEXT("sites/same/pack.json"), TEXT("{\"compat\": \"a1\"}"));
+    Put(TEXT("sites/old/pack.json"), TEXT("{\"compat\": \"b2\"}"));
+    Put(TEXT("sites/broken/pack.json"), TEXT("{"));
+    TestTrue(TEXT("Same version"), FWindSimSiteOption::PackFits(Folder.Path, TEXT("same")));
+    TestFalse(TEXT("Another version"), FWindSimSiteOption::PackFits(Folder.Path, TEXT("old")));
+    TestFalse(TEXT("Unreadable"), FWindSimSiteOption::PackFits(Folder.Path, TEXT("broken")));
+    TestTrue(TEXT("Not a pack"), FWindSimSiteOption::PackFits(Folder.Path, TEXT("repository")));
+    return true;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWindSimLakeBreezeSettingTest, "WindSim.P4.LakeBreeze", AlphaFlags)

@@ -5,7 +5,8 @@ Usage (called by `scripts/unreal.ps1 package -Standalone`):
 
 Copies the scenarios, the generic equipment and what the game reads from each site next to the
 game, adds the notices and the texts for the tester, then checks every file that came from here:
-no commercial wing, no flight track, no path of this machine.
+no commercial wing, no flight track, no path of this machine. The sites that `site_packs.json`
+gives a chunk go to `packs/<id>` beside the game, with their Unreal files (ADR-0036).
 """
 
 from __future__ import annotations
@@ -18,9 +19,11 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from tools.release import packs
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TEXTS = Path(__file__).resolve().parent / "files"
-SITES = ("romaniere-barres-rouges", "annecy-planfait", "moustiers-verdon", "aiguines-verdon")
+SITES = (*packs.register()["base"], *packs.chunks())
 # The scenario files of La Romaniere do not carry the full site id.
 SCENARIO_PREFIX = {"romaniere-barres-rouges": "romaniere"}
 WING = "generic-en-b-24"
@@ -252,31 +255,108 @@ def stage(
     sites: tuple[str, ...] = SITES,
     *,
     cli: Path | None = None,
+    chunks: dict[str, int] | None = None,
+    engine: str = "",
 ) -> dict[str, object]:
     if not (package / GAME).is_file():
         raise FileNotFoundError(f"No packaged game in {package}")
+    split = {s: c for s, c in (packs.chunks() if chunks is None else chunks).items() if s in sites}
+    base = [site for site in sites if site not in split]
+    if not base:
+        raise ValueError("The base game needs a site")
     previous = _previous_files(package)
+    # Everything is checked before the first change.
+    folders = {site: package.parent / packs.FOLDER / site for site in split}
+    old = {site: packs.checked(folder, _digest) for site, folder in folders.items()}
+    paks = {site: packs.chunk_files(package, chunk) for site, chunk in split.items()}
+    for site, found in paks.items():
+        if not found and not (
+            old[site] and packs.containers(folders[site] / packs.paks_folder(site))
+        ):
+            raise FileNotFoundError(
+                f"The package has no Unreal files for {site} (chunk {split[site]})"
+            )
+    key = packs.compat(root, engine)
     _incomplete(package, previous)
     # Build beside the game so a failed copy, audit or replay leaves the last data intact.
     with tempfile.TemporaryDirectory(dir=package.parent, prefix="windsim-") as folder:
         candidate = Path(folder)
-        files = _stage_data(candidate, root, sites, cli)
+        everything = _stage_data(candidate, root, sites, cli)
+        files = {n: d for n, d in everything.items() if packs.owner(n, split) is None}
+        for site, folder_out in folders.items():
+            own = {n: d for n, d in everything.items() if packs.owner(n, split) == site}
+            info = {"chunk": split[site], "compat": key, "build": _commit(root)}
+            _write_pack(site, folder_out, candidate, own, paks[site], old[site], info)
         for name in files:
             dest = package / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             (candidate / name).replace(dest)
         for name in previous.keys() - files.keys():
             (package / name).unlink()
+        # A site that moved to a pack leaves empty folders, which the installer would create.
+        for path in sorted((package / "sites").rglob("*"), reverse=True):
+            if path.is_dir() and not any(path.iterdir()):
+                path.rmdir()
     index = {
         "schema": SCHEMA,
         "schema_version": 1,
         "complete": True,
         "build": _commit(root),
-        "sites": list(sites),
+        "compat": key,
+        "sites": base,
         "files": files,
     }
     _write_json(package / INDEX, index)
     return index
+
+
+def _write_pack(
+    site: str,
+    folder: Path,
+    candidate: Path,
+    files: dict[str, str],
+    paks: list[Path],
+    old: dict | None,
+    info: dict,
+) -> None:
+    """Moves the data and the Unreal files of a site to its pack folder."""
+    paks_folder = packs.paks_folder(site)
+    before = dict(old["files"]) if old else {}
+    index_path = folder / packs.index_name(site)
+    # Without its index, an interrupted pack is refused by the next run and by the installer.
+    index_path.unlink(missing_ok=True)
+    if paks:
+        moves = {f"{paks_folder}/{path.name}": path for path in paks}
+        files = files | {name: _digest(path) for name, path in moves.items()}
+    else:
+        moves = {}  # The game was not packaged again: its Unreal files are already in the pack
+        files = files | {n: d for n, d in before.items() if n.startswith(f"{paks_folder}/")}
+    moves |= {name: candidate / name for name in files if not name.startswith(f"{paks_folder}/")}
+    for name in before.keys() - files.keys():
+        (folder / name).unlink()
+    for name, source in moves.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        source.replace(folder / name)
+    index = {"schema": packs.SCHEMA, "schema_version": 1, "site": site, **info, "files": files}
+    _write_json(index_path, index)
+
+
+def prepare(package: Path) -> None:
+    """Checks the destination before Unreal writes to it, and removes the old Unreal files.
+
+    Unreal does not empty its archive folder. A pack file left there would be mounted with the new
+    ones.
+    """
+    if not package.exists() or not any(package.iterdir()):
+        return
+    previous = _previous_files(package)
+    if not (package / INDEX).exists() or not any(
+        (package / name).is_file() for name in (GAME, OLD_GAME)
+    ):
+        raise FileExistsError(f"Choose a fresh -ArchiveDir instead of {package}")
+    _incomplete(package, previous)
+    for path in packs.containers(package / packs.PAKS):
+        path.unlink()
 
 
 def _stage_data(
@@ -295,6 +375,11 @@ def _stage_data(
     for name in ("LISEZ-MOI.txt", "COMPTE-RENDU.txt", "LANCER-EN-VR.bat"):
         _copy(TEXTS / name, package / name)
         written.append(package / name)
+    for site in sites:
+        # A pack carries its own credits. The base has those of every site.
+        credit = package / "sites" / site / "ATTRIBUTIONS.txt"
+        credit.write_text(_attributions(root, (site,)), encoding="utf-8", newline="\n")
+        written.append(credit)
     credit = package / "ATTRIBUTIONS.txt"
     credit.write_text(_attributions(root, sites), encoding="utf-8", newline="\n")
     written.append(credit)
@@ -322,20 +407,14 @@ def main() -> None:
     args = parser.parse_args()
     package = args.package.resolve()
     if args.prepare_archive:
-        if package.exists() and any(package.iterdir()):
-            previous = _previous_files(package)
-            if not (package / INDEX).exists() or not any(
-                (package / name).is_file() for name in (GAME, OLD_GAME)
-            ):
-                raise FileExistsError(f"Choose a fresh -ArchiveDir instead of {package}")
-            _incomplete(package, previous)
+        prepare(package)
         return
-    index = stage(package, cli=args.cli.resolve() if args.cli else None)
-    size = sum(p.stat().st_size for p in args.package.rglob("*") if p.is_file())
-    print(
-        f"Standalone package {index['build']}: {len(index['files'])} files added, "
-        f"{size / 1e9:.2f} GB in all"
-    )
+    cli = args.cli.resolve() if args.cli else None
+    index = stage(package, cli=cli, engine=packs.engine_build())
+    print(f"Standalone package {index['build']}: {len(index['files'])} files added")
+    for folder in (package, *(package.parent / packs.FOLDER / site for site in packs.chunks())):
+        size = sum(p.stat().st_size for p in folder.rglob("*") if p.is_file())
+        print(f"  {folder.name}: {size / 1e9:.2f} GB")
 
 
 if __name__ == "__main__":

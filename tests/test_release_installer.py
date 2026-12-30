@@ -53,8 +53,9 @@ def test_an_incomplete_package_is_refused(package: Path) -> None:
 
 
 def test_the_version_is_checked_and_passed_to_the_compiler(tmp_path: Path) -> None:
-    line = installer.command(tmp_path / "ISCC.exe", tmp_path, tmp_path, "1.2.3-alpha")
+    line = installer.command(tmp_path / "ISCC.exe", tmp_path, tmp_path, "1.2.3-alpha", "a1")
     assert "/DNumericVersion=1.2.3" in line
+    assert "/DCompat=a1" in line
     with pytest.raises(ValueError):
         installer.numeric_version('1.2" /x')
 
@@ -95,7 +96,7 @@ def test_the_installer_script_compiles_with_inno_setup(tmp_path: Path) -> None:
     (pkg / "ATTRIBUTIONS.txt").write_text("credits", encoding="utf-8")
     (card / "original.jpg").write_bytes(b"img")
     (grid / "2672438044p.jpg").write_bytes(b"img")
-    cmd = installer.command(compiler, pkg, out, "0.1.0-alpha")
+    cmd = installer.command(compiler, pkg, out, "0.1.0-alpha", "a1")
     cmd = [
         f"/DCardDir={card}"
         if arg.startswith("/DCardDir=")

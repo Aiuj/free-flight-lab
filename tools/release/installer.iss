@@ -56,6 +56,8 @@ en.BothVrDone=Free Flight Lab was added to Steam / SteamVR and Meta Horizon Link
 fr.BothVrDone=Free Flight Lab a été ajouté à Steam / SteamVR et à Meta Horizon Link. Quittez Steam et Meta Horizon Link puis rouvrez-les pour le voir.
 en.LinkFailed=Neither SteamVR nor Meta Horizon Link was found. Install your VR runtime, then run this installer again. The VR shortcut works without it for any OpenXR headset.
 fr.LinkFailed=Ni SteamVR ni Meta Horizon Link n'ont été trouvés. Installez votre environnement VR, puis relancez cet installateur. Le raccourci VR fonctionne sans cela pour tout casque OpenXR.
+en.SitesRemoved=These sites were made for an older version of the game and were removed. Download their packs again to fly there:
+fr.SitesRemoved=Ces sites venaient d'une version plus ancienne du jeu et ont été retirés. Téléchargez à nouveau leurs packs pour y voler :
 en.ReadMe=Read me (French)
 fr.ReadMe=Lisez-moi
 en.Credits=Credits and licences
@@ -66,13 +68,14 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [InstallDelete]
 ; An update must not mount the packs or list the scenarios of the older version.
-Type: filesandordirs; Name: "{app}\WindSimUE\Content\Paks"; Check: IsUpdate
+; The site packs, in Paks\sites, are kept when the new game can open them (site_packs.iss).
+Type: files; Name: "{app}\WindSimUE\Content\Paks\*"; Check: IsUpdate
 ; Name of the program until 2026-12-29 (ADR-0035).
 Type: files; Name: "{app}\WindSimUE.exe"
 Type: files; Name: "{app}\WindSimUE\Binaries\Win64\WindSimUE.exe"
-Type: filesandordirs; Name: "{app}\scenarios"; Check: IsUpdate
+Type: files; Name: "{app}\scenarios\romaniere-*.json"; Check: IsUpdate
 Type: filesandordirs; Name: "{app}\equipment"; Check: IsUpdate
-Type: filesandordirs; Name: "{app}\sites"; Check: IsUpdate
+Type: filesandordirs; Name: "{app}\sites\romaniere-barres-rouges"; Check: IsUpdate
 ; The other mode may have left its shortcut.
 Type: files; Name: "{group}\{cm:PlayVR}.lnk"
 Type: files; Name: "{group}\{cm:PlayScreen}.lnk"
@@ -97,6 +100,7 @@ Filename: "{app}\FreeFlightLab.exe"; Parameters: "{code:GameParameters}"; Descri
 
 #include "meta_link.iss"
 #include "steam_vr.iss"
+#include "site_packs.iss"
 
 [Code]
 var
@@ -162,8 +166,13 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   LinkOk, SteamVrOk, SteamShortcutOk, SteamOk: Boolean;
-  VrConfigDir, SteamDir: String;
+  VrConfigDir, SteamDir, Removed: String;
 begin
+  if CurStep = ssInstall then begin
+    Removed := RemoveOldSites(ExpandConstant('{app}'), '{#Compat}');
+    if Removed <> '' then
+      SuppressibleMsgBox(CustomMessage('SitesRemoved') + #13#10 + Removed, mbInformation, MB_OK, IDOK);
+  end;
   if CurStep <> ssPostInstall then
     exit;
   UnregisterMetaLink(MetaCoreData, OldGameProgram);
@@ -196,6 +205,7 @@ end;
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then begin
+    RemoveSitePacks(ExpandConstant('{app}'));
     UnregisterMetaLink(MetaCoreData, GameProgram);
     UnregisterSteamVr(SteamVrManifestPath, FindSteamVrConfigDir(DefaultOpenVrPathsFile, True));
     UpdateSteamLibraryShortcuts(FindSteamInstallDir, ExpandConstant('{app}\FreeFlightLab.exe'),

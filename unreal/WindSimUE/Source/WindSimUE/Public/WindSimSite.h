@@ -73,6 +73,11 @@ struct WINDSIMUE_API FWindSimSiteOption
 
     /** La Romaniere, then every other site whose data and map exist on this machine. */
     static TArray<FWindSimSiteOption> FindAll();
+    /**
+     * False for a site pack made for another version of the game (ADR-0036). Its level could crash.
+     * Always true without `sites/<id>/pack.json`, as in the repository.
+     */
+    static bool PackFits(const FString& RootDir, const FString& SiteId);
     static bool LoadFromFarMeta(const FString& JsonPath, FWindSimSiteOption& Out);
 
     /** The site of the loaded map. Scenarios, thermals, routes and places come from it. */

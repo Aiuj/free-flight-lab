@@ -19,10 +19,12 @@
     Output directory for `package` (defaults to %WINDSIM_ROOT%\build\packages).
 .PARAMETER Standalone
     With `package`: a game for a machine without this repository (P4-B4), in build\standalone.
-    La Romaniere, Annecy and the Verdon, with their data, the generic wing, notices and tester texts.
+    build\standalone\Windows holds the game and La Romaniere, build\standalone\packs\<id> each other
+    site of tools\release\site_packs.json (ADR-0036).
 .PARAMETER Version
     With `installer`: the version shown by Windows and in the file name, such as 0.1.0-alpha.
-    `installer` makes build\installer from the package of `package -Standalone` (Inno Setup 6);
+    `installer` makes build\installer from the package of `package -Standalone` (Inno Setup 6):
+    the setup program, one archive for each site pack and site-packs.json;
     -ArchiveDir names that package folder when it is not build\standalone.
 .PARAMETER QualityProfile
     Optional quality profile for `profile`: VrComfort72Hz, VrQuality90Hz, or FlatScreen.
@@ -145,7 +147,8 @@ try {
                 Sort-Object Name | ForEach-Object { "/Game/Maps/$($_.BaseName)" })
             $extra = @()
             if ($Standalone) {
-                $sites = @('annecy-planfait', 'moustiers-verdon', 'aiguines-verdon')
+                $register = Get-Content -LiteralPath (Join-Path $env:WINDSIM_ROOT 'tools\release\site_packs.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+                $sites = @($register.packs | ForEach-Object { $_.site })
                 $wanted = @('/Game/Maps/P1_Romaniere') + @($sites | ForEach-Object { "/Game/Maps/Site_$_" })
                 $maps = @($maps | Where-Object { $_ -in $wanted })
                 if ($maps.Count -ne $wanted.Count) {

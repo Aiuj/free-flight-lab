@@ -1,0 +1,11 @@
+{
+  "schema": "windsim-site-pack-register",
+  "schema_version": 1,
+  "format": 1,
+  "base": ["romaniere-barres-rouges"],
+  "packs": [
+    {"site": "annecy-planfait", "chunk": 101},
+    {"site": "moustiers-verdon", "chunk": 102},
+    {"site": "aiguines-verdon", "chunk": 103}
+  ]
+}

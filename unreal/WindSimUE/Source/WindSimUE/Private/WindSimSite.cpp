@@ -171,6 +171,25 @@ bool FWindSimSiteOption::LoadFromFarMeta(const FString& JsonPath, FWindSimSiteOp
     return true;
 }
 
+bool FWindSimSiteOption::PackFits(const FString& RootDir, const FString& SiteId)
+{
+    const auto ReadKey = [](const FString& Path)
+    {
+        FString Text, Key;
+        TSharedPtr<FJsonObject> Root;
+        if (FFileHelper::LoadFileToString(Text, *Path) &&
+            FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root) && Root.IsValid())
+        {
+            Root->TryGetStringField(TEXT("compat"), Key);
+        }
+        return Key;
+    };
+    const FString Pack = FPaths::Combine(RootDir, TEXT("sites"), SiteId, TEXT("pack.json"));
+    if (!FPaths::FileExists(Pack)) return true;
+    const FString Key = ReadKey(Pack);
+    return !Key.IsEmpty() && Key == ReadKey(FPaths::Combine(RootDir, TEXT("package.json")));
+}
+
 TArray<FWindSimSiteOption> FWindSimSiteOption::FindAll()
 {
     TArray<FWindSimSiteOption> Out = {MakeRomaniereDefault()};
@@ -182,6 +201,11 @@ TArray<FWindSimSiteOption> FWindSimSiteOption::FindAll()
     {
         const FString Meta = FPaths::Combine(Sites, Folder, TEXT("terrain"), TEXT("far_meta.json"));
         FWindSimSiteOption Site;
+        if (!PackFits(WindSimCoord::GetRepoRootDir(), Folder))
+        {
+            UE_LOG(LogWindSimUE, Warning, TEXT("Site %s is left out: its pack is for another version of the game"), *Folder);
+            continue;
+        }
         if (Folder != Out[0].Id && FPaths::FileExists(Meta) && LoadFromFarMeta(Meta, Site) &&
             FPackageName::DoesPackageExist(Site.MapPath))
         {
