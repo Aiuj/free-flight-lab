@@ -50,9 +50,9 @@ In realistic lift, the autopilot finishes 17 of the 20 routes in the Stable mode
 
 In Realistic mode the wind samples the rise 100 and 200 m ahead as well as the approach slope. The blend grows between 15 and 55 m above the local crest sample and between 2.5 and 4.5 m/s. Close to a convex lip the compression term gains up to ten percentage points, decaying over 30 m. Deep lee flow retains the original sink. This is a shared terrain model. No turnpoint adds lift.
 
-The EN-B pass in `site_air` starts airborne 45 m south of launch in a living June day, 195° at 5 m/s. It gains 13.2 m in 28 s without a fold. The eight wind samples at 45 m AGL test the shoulder, rock band and summit separately. They do not prove a continuous ridge-only ascent. At 6 m/s the 90th percentile at 60 m AGL is 1.24 m/s at Romanière and 2.04 at Annecy, against 1.03 and 1.75 in the solved grids.
+The EN-B pass in `site_air` starts airborne 45 m south of launch in a living June day, 195Â° at 5 m/s. It gains 13.2 m in 28 s without a fold. The eight wind samples at 45 m AGL test the shoulder, rock band and summit separately. They do not prove a continuous ridge-only ascent. At 6 m/s the 90th percentile at 60 m AGL is 1.24 m/s at RomaniÃ¨re and 2.04 at Annecy, against 1.03 and 1.75 in the solved grids.
 
-In the steady 180° 2.5 m/s route test, the autopilot finished the Opies circuit in 2,958 s with three climbs. The beacons approximate a pilot description within the local terrain. All measurements here use win-release on the Ryzen 9 9950X and are simulator estimates.
+In the steady 180Â° 2.5 m/s route test, the autopilot finished the Opies circuit in 2,958 s with three climbs. The beacons approximate a pilot description within the local terrain. All measurements here use win-release on the Ryzen 9 9950X and are simulator estimates.
 
 ## Reproduce
 

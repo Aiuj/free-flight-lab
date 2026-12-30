@@ -47,7 +47,7 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 | P4-B13 | No internal name left in the texts of the game (owner request) | A→O | review | Claude, 2026-12-29 | Branch `p4/B13-last-old-names`. Four titles; `tests/test_game_name.py` keeps them out |
 | P4-B14 | Stronger ridge/crest lift near relief, flat-ground vertical gradient, and mini-thermal bubbles (owner request) | A→O | review | Antigravity, 2026-12-29 | Branch `p4/B14-ridge-lift-and-bubbles`. Amends [ADR-0034](../../decisions/0034-easy-or-realistic-slope-lift.md). All values *estimates*. Human step 30 |
 | P4-B15 | SteamVR library registration in the Windows installer and multi-headset OpenXR controller bindings (owner request) | A→O | review | Antigravity, 2026-12-30 | Branch `p4/B15-steamvr-and-openxr-input`. `.vrmanifest` via `vrpathreg.exe`, OpenXR bindings for Oculus Touch, Valve Index, HTC Vive, and WMR. Human step 31 |
-| P4-B16 | Small installer: base game with La Romanière, one pack for each other site (owner request) | A→O | in progress | Claude, 2026-12-30 | Branch `p4/B16-site-packs`. [ADR-0036](../../decisions/0036-site-packs.md). Unreal slot claimed |
+| P4-B16 | Small installer: base game with La Romanière, one pack for each other site (owner request) | A→O | review | Claude, 2026-12-30 | Branch `p4/B16-site-packs`. [ADR-0036](../../decisions/0036-site-packs.md). Installer 0.61 GB instead of 1.93, packs under 0.5 GB each. Not published. Human step 32 |
 
 ## Next step
 
@@ -332,6 +332,23 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 30. Fly in *Realiste* slope-lift mode close to the ridges/barres (e.g., Barres Rouges, Planfait/Mont Veyrier, Montdenier/Les Vernis) on the desktop and in the headset (P4-B14). Check that hugging the upper relief holds lift without the flat-ground gradient pulling you down, that landing flares on flat fields stay clean, and that small convective bubbles help you stay aloft on lively days.
 31. Rebuild the standalone package and installer (`scripts/unreal.ps1 package -Standalone` then `scripts/unreal.ps1 installer`), install in VR mode on a PC with SteamVR installed, verify **Free Flight Lab** appears in the SteamVR library and launches in VR, and test controller inputs on a non-Quest OpenXR headset if available (P4-B15).
 
+32. Try the site packs (P4-B16), best on a PC without the game. Run `build\installer-b16\FreeFlightLab-0.2.0-alpha-win64-setup.exe`: La Romanière is alone on the map. Unpack `FreeFlightLab-0.2.0-alpha-site-annecy-planfait.zip` over the game folder ([steps](../../player-guide.md#add-flying-sites)): Annecy has a pin, and opens on the screen and in the headset. On a PC that has the current release, the installer should say that it removed the three other sites.
+
+## Checks for P4-B16 (2026-12-30, Ryzen 9 9950X, RTX 5080)
+
+| File | Before | Now |
+|---|---|---|
+| Installer | 1.93 GB, four sites | 0.61 GB, La Romanière |
+| Pack of Annecy / Moustiers / Aiguines | - | 0.46 / 0.47 / 0.48 GB |
+| Installed base game | 2.1 GB | 0.99 GB |
+
+- `scripts/unreal.ps1 test`: 62 of 62. `scripts/ci.ps1`: passed on every preset, 177 Python tests. It failed on `main` before: two documents of ROM held wrongly encoded letters, now repaired (and one more in the player guide).
+- Package from `3476ac7`, data staged again from `8bbec01`, which became `730de24` (only an ignored file differs). `UnrealPak -List`: each pack holds its own level and assets only, the base none of them.
+- Packaged game, offscreen: with no pack only La Romanière is listed; with all packs every place is listed and the three levels open with their textures; a pack with another key is left out without a crash; the archive of Annecy unpacked over the base game works.
+- Update and removal of packs: tested with a harness on the code of the installer. The installer itself was not run, because it would replace the game installed on this PC.
+- Not checked by an agent: headset, choosing a site by hand in the menu.
+- Unreal slot released.
+
 ## ROM release build (2026-12-30)
 
 - Built the four-site standalone package from clean commit `6999b5b` with `scripts/unreal.ps1 package -Standalone` and `scripts/unreal.ps1 installer -Version 0.1.0-alpha`. The game executable matches the tested development package. Full CI, 61 Unreal automation tests and 35 focused release tests passed. Installation and headset checks remain manual.
@@ -344,6 +361,10 @@ Static review found no blocking code issue. Update the fourth route in the handl
 The handling guide now lists four routes. In the local development package, open La Romanière, select Le tour des Opies, Realiste, normal turbulence and 18 km/h from 195 degrees. With the EN-B, turn right, try the shoulder and rock band before the summit, then fly west, out over the plain and back along the ridge. Record the height at the rock band, any fold and its location, and whether the west turn and return match the intended line. Repeat without thermals to isolate slope lift. Simulator estimates only.
 
 ## Follow-ups
+
+- Site packs (P4-B16): choose and download a site from the map of the game, with `site-packs.json`. Needs a host for the files and the owner's approval for network use.
+- README and website still describe the published release (2 GB, four sites). Change them when the base installer is published.
+- The base package holds the NNE denoiser of Unreal (about 90 MB of models), which the game does not seem to use. Check, then turn the plugin off.
 
 - VR: five non-fatal OpenXR errors (`xrAcquireSwapchainImage`, `XR_ERROR_CALL_ORDER_INVALID`) in the development package on 28 and 29 December, seen while doing P4-B12. Cause unknown; the game went on. Ask the owner what the headset showed.
 - `win-debug`: the linker sometimes reports `windsim_world.lib` as damaged (LNK1235) after the library changed, for one program out of many, and works on the next build. Seen twice on 2026-12-29, not reproduced in five forced rebuilds. Incremental linking is the suspect: try `/INCREMENTAL:NO` in that preset.

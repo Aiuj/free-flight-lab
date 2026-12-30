@@ -357,9 +357,9 @@ Choose **Parcours** on the start page or the aerology page. La RomaniÃ¨re has th
 | 1 | 0.7 km | 0 |
 | 2 | 2.7 km | 1 |
 | 3 | 5.7 km | 2 |
-| 3 · Le tour des Opies | 5.3 km | 2 |
+| 3 Â· Le tour des Opies | 5.3 km | 2 |
 
-The climb counts are estimates. The autopilot used three on the Opies circuit with realistic slope lift. For a separate ridge test, try 18 km/h from 195° and normal turbulence. From launch, turn right along the west shoulder and work the rock band before heading north to the summit. Follow the ridge west, push out over the plain, then regain the ridge to return.
+The climb counts are estimates. The autopilot used three on the Opies circuit with realistic slope lift. For a separate ridge test, try 18 km/h from 195Â° and normal turbulence. From launch, turn right along the west shoulder and work the rock band before heading north to the summit. Follow the ridge west, push out over the plain, then regain the ridge to return.
 
 - Yellow marks the next cylinder, green the goal and blue the others. A passed cylinder disappears.
 - The clock starts when you leave the start cylinder, or fly into it.
