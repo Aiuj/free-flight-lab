@@ -287,11 +287,8 @@ void ParagliderSport::create(const Scenario& scenario, const WorldQuery& world,
         if (ts.in_bounds) {
             initial_state_.position.z = ts.height_m;
         }
-        // With the wind in the back, the pilot starts facing a wing laid out into the wind.
-        const Vec3 wind = world.wind(initial_state_.position + Vec3{0.0, 0.0, 2.0}, 0.0);
-        if (wind.x * fwd_enu.x + wind.y * fwd_enu.y > 1.0) {
-            initial_wing_heading_rad_ = wrap_angle_rad(initial_ground_heading_rad_ + kPi);
-        }
+        initial_wing_heading_rad_ =
+            laid_out_heading(world, initial_state_.position, initial_ground_heading_rad_, 0.0);
         initial_state_.velocity = Vec3{0.0, 0.0, 0.0};
         initial_state_.omega_body = Vec3{0.0, 0.0, 0.0};
         initial_state_.attitude =
@@ -913,6 +910,15 @@ void ParagliderSport::update_pilot_motion(const StateDerivative& k) {
     harness_roll_rad_ = clamp(harness_roll_rad_ + harness_roll_rate_rads_ * dt_s_, -0.5, 0.5);
 }
 
+// With the wind in the back, the pilot starts facing a wing laid out into the wind.
+double ParagliderSport::laid_out_heading(const WorldQuery& world, Vec3 position,
+                                         double pilot_heading_rad, SimTime t) {
+    const Vec3 wind = world.wind(position + Vec3{0.0, 0.0, 2.0}, t);
+    const double from_behind =
+        wind.x * std::sin(pilot_heading_rad) + wind.y * std::cos(pilot_heading_rad);
+    return (from_behind > 1.0) ? wrap_angle_rad(pilot_heading_rad + kPi) : pilot_heading_rad;
+}
+
 void ParagliderSport::update_wing_heading(double headwind_ms, double wing_airflow_ms,
                                           double yaw_rate_rads, const Vec3& wind_enu) {
     const double from_pilot = wrap_angle_rad(wing_heading_rad_ - ground_heading_rad_);
@@ -950,6 +956,10 @@ void ParagliderSport::update_wing_heading(double headwind_ms, double wing_airflo
 
 void ParagliderSport::step_ground(Tick tick, SimTime t, const WorldQuery& world,
                                   EventSink& events) {
+    if (tick == 0) {
+        // The host may have set another wind since the session was made.
+        wing_heading_rad_ = laid_out_heading(world, state_.position, ground_heading_rad_, t);
+    }
     const double brake_avg = 0.5 * (state_.brake_left + state_.brake_right);
     const double brake_diff = state_.brake_right - state_.brake_left;
     const double run = state_.run_throttle;
@@ -975,7 +985,9 @@ void ParagliderSport::step_ground(Tick tick, SimTime t, const WorldQuery& world,
     double target_speed_ms = (overhead ? 1.5 : 1.0) * run;
     if (run >= 0.0) {
         double top_ms = 3.8;
-        if (flight_phase_ == FlightPhase::Inflating) {
+        if (!overhead && turned > kFacingWingRad) {
+            top_ms = 1.0;  // Towards a wing on the ground: the pilot only walks
+        } else if (flight_phase_ == FlightPhase::Inflating) {
             top_ms = 4.2;
         } else if (overhead) {
             top_ms = clamp(

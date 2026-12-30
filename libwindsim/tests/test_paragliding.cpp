@@ -692,6 +692,17 @@ void test_launch_behaves_like_a_wing() {
               "The wing flies away from the slope");
     }
 
+    // The host sets the wind after the start: the wing lies behind the pilot all the same.
+    {
+        Session s = session_in(0.0, 5.0, 180.0, true);
+        check(std::abs(payload_of(s).canopy_yaw_rad) > 3.0, "Wind in the back: the wing in front");
+        worlds.back()->set_wind(
+            std::make_shared<UniformWind>(wind_from_deg_to_velocity(180.0, 2.5)));
+        send(s, 0.1, 1.0, 1.0, 0.0, 5000);
+        check(payload_of(s).flight_phase == FlightPhase::Airborne,
+              "Running at once in the new wind takes off");
+    }
+
     // Feet that touch again near the launch run on.
     {
         Session s = session_in(180.0, 6.0, 180.0, false);

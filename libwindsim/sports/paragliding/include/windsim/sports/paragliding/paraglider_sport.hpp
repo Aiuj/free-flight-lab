@@ -98,6 +98,8 @@ private:
     void step_ground(Tick tick, SimTime t, const WorldQuery& world, EventSink& events);
 
     // Where the wing faces on the ground. The pilot turns under it.
+    [[nodiscard]] static double laid_out_heading(const WorldQuery& world, Vec3 position,
+                                                 double pilot_heading_rad, SimTime t);
     void update_wing_heading(double headwind_ms, double wing_airflow_ms, double yaw_rate_rads,
                              const Vec3& wind_enu);
 

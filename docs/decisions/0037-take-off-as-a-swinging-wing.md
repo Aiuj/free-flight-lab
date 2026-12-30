@@ -30,6 +30,7 @@ Option 2, in `ParagliderSport::step_ground`. All values are *estimates*.
 
 - **Rising.** The frequency of the swing grows with the air into the leading edge, from wind and run together. Risers lead the wing, more so in strong wind but not because of the run, and brakes hold it back and damp it. Without air (1.3 to 2.8 m/s) or with deep brakes it comes down. Beyond 0.62 rad ahead it folds (event `canopy_overshoot`).
 - **Heading of the wing.** It is separate from that of the pilot, who can turn under it. API 0.11 adds `canopy_yaw_rad` to the telemetry, and the snapshot payload grows to 246 bytes. Older payloads are still read.
+- **Laid out in the wind of the first tick.** The game sets the chosen wind after it creates the session. With the wind of the scenario, the wing at Entrevernes lay in front of a pilot who ran off without it.
 - **Lift-off.** The lift comes from the air on the slope. The feet leave the ground when it exceeds the weight by 15 %, or exceeds it for 0.5 s. Speed and attitude go on, plus a last stride of 0.25 m/s.
 - **Touching again** below 4 m after a lift-off is not a landing (event `launch_run_on`). The pilot runs on for up to 2 s by reflex, drawn by the wing.
 - **Guided flight.** Below 3.5 m/s of wind the first order is to run while raising the wing, because the wind alone does not raise it.
@@ -46,7 +47,7 @@ Run at full speed with 10 % brake, each launch facing the wind (Ryzen 9 9950X, 1
 | 0 m/s | 4 to 11 s | 0.3 m/s or less, 2.0 at Les Vernis (Aiguines), where the ground drops away |
 | 1.5 m/s | 3 s | 0.3 m/s or less |
 | 3 m/s | 1.9 s | 0.3 m/s or less |
-| 5 to 7 m/s | 1.0 to 1.2 s | 0.3 m/s or less |
+| 5 to 7 m/s | 1.1 to 1.3 s | 0.3 m/s or less |
 
 The time includes raising the wing. A player who holds the risers all the way, with no brake or with 10 %, flies clear of all twelve launches from 0 to 7.5 m/s without a fold, if running from the start. Below 3 m/s, nobody takes off without running first.
 
