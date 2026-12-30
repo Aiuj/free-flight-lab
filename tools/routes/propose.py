@@ -205,7 +205,10 @@ def curated_routes(site: SiteDefinition, checker: RouteChecker) -> list[dict]:
             )
         goal = fields[spec["landing"]]
         landing = site.frame.wgs84_to_local(float(goal["lat_deg"]), float(goal["lon_deg"]))
-        provenance = {"generator": "tools.routes.propose", "basis": "published descriptions"}
+        provenance = {
+            "generator": "tools.routes.propose",
+            "basis": spec.get("basis", "published descriptions"),
+        }
         provenance |= {"flights": 0, "pilots": 0}
         route = _route(spec["id"], 4, middle, checker.launch, landing, provenance)
         route |= {"name": spec["name"], "description": spec["description"]}

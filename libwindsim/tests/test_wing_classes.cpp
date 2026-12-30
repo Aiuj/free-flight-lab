@@ -53,7 +53,8 @@ std::string sheet_text(const std::string& wing) {
 // Sinking air on the left half of the wing for one second, in rough air that calms down after.
 class LeftGust final : public WindField {
 public:
-    LeftGust(double sink_ms, bool both_sides) : sink_ms_(sink_ms), both_sides_(both_sides) {}
+    LeftGust(double sink_ms, bool both_sides, TurbulenceZone zone, double intensity)
+        : zone_(zone), intensity_(intensity), sink_ms_(sink_ms), both_sides_(both_sides) {}
     static constexpr double kStartS = 10.0;
 
     Vec3 sample(Vec3 position, SimTime t) const override {
@@ -67,13 +68,16 @@ public:
     }
     TurbulenceSample sample_turbulence(Vec3, SimTime t) const override {
         TurbulenceSample r{};
-        r.intensity = t < kStartS ? 0.0 : t < kStartS + 2.5 ? 0.5 : 0.1;
+        r.intensity = t < kStartS ? 0.0 : t < kStartS + 2.5 ? intensity_ : 0.1;
+        r.zone = zone_;
         return r;
     }
     std::string description() const override { return "test gust"; }
 
 private:
     static constexpr double kLengthS = 1.0;
+    TurbulenceZone zone_;
+    double intensity_;
     double sink_ms_;
     bool both_sides_;
 };
@@ -175,8 +179,10 @@ struct Fold {
 
 // `brake`: what the pilot holds on both sides once the gust has passed.
 Fold measure_fold(const std::string& wing, double gust_ms, bool both_sides, double brake,
-                  bool check_replay = false) {
-    Flight f(wing, std::make_shared<LeftGust>(gust_ms, both_sides));
+                  bool check_replay = false, TurbulenceZone zone = TurbulenceZone::None,
+                  double intensity = 0.5, double ground = -3000.0) {
+    Flight f(wing, std::make_shared<LeftGust>(gust_ms, both_sides, zone, intensity),
+             std::make_shared<FlatTerrain>(ground));
     f.fly(0, 0, 0, LeftGust::kStartS, kNever);
     const auto start = f.state();
     Fold r;
@@ -268,6 +274,17 @@ void test_handling() {
 }
 
 void test_collapses() {
+    for (auto zone :
+         {TurbulenceZone::TerrainRotor, TurbulenceZone::ThermalShear, TurbulenceZone::ThermalLee}) {
+        check(measure_fold(kClasses[1], 5.0, false, 0.0, false, zone, 0.38).worst == 0.0,
+              "Moderate turbulence does not initiate a fold");
+        check(measure_fold(kClasses[1], 5.0, false, 0.0, false, zone, 0.8).worst > 0.2,
+              "Severe unloading aloft can still fold a tip");
+    }
+    check(
+        measure_fold(kClasses[1], 5.0, false, 0.0, false, TurbulenceZone::ThermalShear, 0.8, 950.0)
+                .worst == 0.0,
+        "Near the ground a thermal edge pitches without folding");
     // Weakest gust that folds a fifth of one side.
     const auto needed = each_class([](std::size_t i) {
         double gust = 1.0;
@@ -401,7 +418,7 @@ void test_sheet_block() {
 // State of the EN-B after hard flying, to compare two versions of the library.
 void print_reference_hashes() {
     for (const char* wing : {"light-en-b-24", "generic-en-b-p0"}) {
-        Flight f(wing, std::make_shared<LeftGust>(6.5, false));
+        Flight f(wing, std::make_shared<LeftGust>(6.5, false, TurbulenceZone::None, 0.5));
         f.fly(0, 0.5, 1, 9, kNever);
         f.fly(0.1, 0.1, 0, 12, kNever);
         f.fly(0, 1, 1, 15, kNever);

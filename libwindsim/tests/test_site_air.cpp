@@ -240,6 +240,40 @@ void audit_places(Air& air, const Site& site) {
     }
 }
 
+// Fly west across the windward face, in the normal turbulence setting of a living day.
+void audit_romaniere_pass(const std::string& repo) {
+    const std::string json =
+        R"({"sport_id":"paragliding","start_mode":"airborne","base_dir":")" + repo +
+        R"(","site":{"id":"romaniere-barres-rouges","manifest":"sites/romaniere-barres-rouges/manifest.json"},
+        "equipment":{"file":"equipment/paragliding/generic-en-b-p0.json"},
+        "simulation":{"tick_rate_hz":1000,"integrator":"rk4","seed":1},
+        "wind":{"type":"synthetic_soaring","from_deg":195,"speed_ms":5,"surface_layer":true,
+        "intensity":"normal","slope_lift":"realistic","time_of_day_hours":14.5,
+        "thermals":{"file":"thermal/thermals.json","predictability":"living","month":6,"seed":1}},
+        "initial_state":{"position_m":[40,-45,285],"heading_deg":260,"airspeed_ms":10}})";
+    ws_session_t* session = nullptr;
+    if (ws_session_create(WINDSIM_API_VERSION_MAJOR, json.c_str(), &session) != WS_OK) {
+        check(false, ws_last_error());
+        return;
+    }
+    ws_telemetry_t t{};
+    t.struct_size = sizeof(t);
+    double fold = 0;
+    for (int i = 0; i < 280; ++i) {
+        if (ws_session_step(session, 100, nullptr) != WS_OK ||
+            ws_session_telemetry(session, &t) != WS_OK) {
+            check(false, ws_last_error());
+            break;
+        }
+        fold = std::max(fold, std::max(t.collapse_left, t.collapse_right));
+    }
+    std::printf("West pass: %.1f %.1f %.1f, fold %.3f\n", t.position.x, t.position.y, t.position.z,
+                fold);
+    check(t.position.x < -90 && t.position.z > 285 && fold == 0.0 && !t.flight_ended,
+          "Gain height without a fold across the launch");
+    ws_session_destroy(session);
+}
+
 void audit_thermals(Air& air, const Site& site) {
     const double from = site.launches.front().from_deg;
     for (const double speed : {2.5, 7.0}) {
@@ -384,6 +418,30 @@ int main(int argc, char** argv) {
             continue;
         }
         ++done;
+        if (id == "romaniere-barres-rouges") {
+            audit_romaniere_pass(root);
+            for (double from : {180.0, 195.0, 202.5}) {
+                air.soaring(from, 5.0, true, "", true);
+                double sum = 0.0;
+                for (auto [x, y] : {std::pair{0, -40},
+                                    {-100, 0},
+                                    {-175, 55},
+                                    {-210, 125},
+                                    {-230, 240},
+                                    {-260, 410},
+                                    {-300, 450},
+                                    {-220, 1030}}) {
+                    const double z = air.ground(x, y) + 45.0;
+                    const double w = air.wind(x, y, z).z;
+                    check(air.rotor(x, y).intensity < 0.2,
+                          "No strong rotor on the windward approach");
+                    check(w > 0.75, "The approach to the rock band keeps lifting");
+                    sum += w;
+                    std::printf("ROM %.1f %d %d w %.2f\n", from, x, y, w);
+                }
+                check(sum / 8.0 > 1.5, "South to SSW supports soaring along the ridge");
+            }
+        }
         audit_relief(air, site, 5.0);
         audit_relief(air, site, 9.0);
         audit_places(air, site);

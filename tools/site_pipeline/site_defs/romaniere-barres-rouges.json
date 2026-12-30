@@ -27,5 +27,64 @@
   "unreal": {
     "map": "/Game/Maps/P1_Romaniere",
     "asset_dir": "/Game/Generated/Romaniere"
-  }
+  },
+  "routes": [
+    {
+      "id": "tour-des-opies",
+      "name": "Le tour des Opies",
+      "description": "Par la barre rocheuse, rejoindre les Opies. Suivre la crete vers l'ouest, avancer en plaine puis revenir par le relief.",
+      "landing": "La Romaniere - Atterrissage (FFVL 1876)",
+      "basis": "pilot description",
+      "turnpoints": [
+        {
+          "name": "Epaule ouest",
+          "east_m": -210,
+          "north_m": 115,
+          "radius_m": 110
+        },
+        {
+          "name": "Barre rocheuse",
+          "east_m": -270,
+          "north_m": 430,
+          "radius_m": 125
+        },
+        {
+          "name": "Sommet des Opies",
+          "east_m": -220,
+          "north_m": 1120,
+          "radius_m": 150
+        },
+        {
+          "name": "Crete ouest",
+          "east_m": -1200,
+          "north_m": 1160,
+          "radius_m": 180
+        },
+        {
+          "name": "Bout de crete",
+          "east_m": -1680,
+          "north_m": 1120,
+          "radius_m": 180
+        },
+        {
+          "name": "Plaine",
+          "east_m": -1200,
+          "north_m": -200,
+          "radius_m": 180
+        },
+        {
+          "name": "Retour au relief",
+          "east_m": -750,
+          "north_m": 450,
+          "radius_m": 150
+        },
+        {
+          "name": "Barres Rouges",
+          "east_m": -490,
+          "north_m": 410,
+          "radius_m": 150
+        }
+      ]
+    }
+  ]
 }

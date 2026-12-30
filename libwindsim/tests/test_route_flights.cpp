@@ -24,7 +24,7 @@ struct Site {
     int max_flight_s;
     int routes;  // Three found routes, and the circuits of the site after them
 };
-constexpr Site kSites[] = {{"romaniere-barres-rouges", 180.0, {0.0, -10.0, 305.0}, 3000, 3},
+constexpr Site kSites[] = {{"romaniere-barres-rouges", 180.0, {0.0, -10.0, 305.0}, 3000, 4},
                            {"annecy-planfait", 260.0, {-10.0, 0.0, 1005.0}, 14400, 5},
                            {"moustiers-verdon", 265.0, {1920.0, 953.0, 1458.0}, 10800, 6},
                            {"aiguines-verdon", 250.0, {428.0, -483.0, 1064.0}, 10800, 6}};
@@ -219,7 +219,7 @@ int main(int argc, char** argv) {
     }
     const std::string repo = root.generic_string();
 #ifndef NDEBUG
-    if (chosen->routes > 3) {
+    if (chosen->routes > 4) {
         std::cout << "SKIPPED: hours of flight take too long without optimisation\n";
         return 77;
     }

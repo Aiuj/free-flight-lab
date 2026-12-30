@@ -53,3 +53,7 @@ All values are *estimates*, compared with no real wing. 85 kg of pilot and harne
 ./build/win-dev/libwindsim/tests/windsim_test_wing_classes.exe
 ./build/win-dev/libwindsim/tests/windsim_test_paragliding.exe
 ```
+
+## Collapse onset, 2026-12-30
+
+All wings retain their individual pressure margin, surge and reopening. The common onset test now requires an incidence deficit and sufficiently disturbed flow. The estimated intensity threshold is 0.45, dropping to 0.25 in a terrain rotor with gust amplitude at least 1 m/s. A thermal edge or wake must also unload the tip or produce a rapid loss of vertical wind. Its threshold decreases from 1.05 at 60 m AGL to 0.55 at 160 m AGL. Thermal edges can still pitch the canopy below that height. These are tuning parameters for the simulated wind field, not real flight limits.

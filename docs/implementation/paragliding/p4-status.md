@@ -8,6 +8,7 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 
 | ID | Task | By | Status | Agent, date | Notes |
 |---|---|---|---|---|---|
+| ROM | Romanière ridge, collapses and circuit | Codex | review | Codex 2026-12-30 | CI and 61 Unreal tests passed. Package build/romaniere, pilot check below |
 | P4-VSCODE | VS Code build and desktop/VR launch | A | in progress | Codex, 2026-12-28 | Branch `p4/vscode-launch`. CI blocked by copied CMake caches and pytest launcher; headset launch needs owner check |
 | P4-A1 | Places and rules | A→O | pending evidence | Claude, 2026-12-24 | Four launches, three landings, with sources. Local pilot confirmation missing |
 | P4-A2 | Site data and far area | A | review | Claude, 2026-12-24 | [ADR-0022](../../decisions/0022-large-sites-and-site-choice.md). 20.8 km square, lake of 26.8 km², horizon |
@@ -329,6 +330,12 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 29. After the next installer is built, install it over the installed game (P4-B12). Are your settings still there, does the shortcut start `FreeFlightLab.exe`, and is there only one entry in Meta Horizon Link? For the development package, run `./scripts/link-card.ps1` again and restart Link.
 30. Fly in *Realiste* slope-lift mode close to the ridges/barres (e.g., Barres Rouges, Planfait/Mont Veyrier, Montdenier/Les Vernis) on the desktop and in the headset (P4-B14). Check that hugging the upper relief holds lift without the flat-ground gradient pulling you down, that landing flares on flat fields stay clean, and that small convective bubbles help you stay aloft on lively days.
 31. Rebuild the standalone package and installer (`scripts/unreal.ps1 package -Standalone` then `scripts/unreal.ps1 installer`), install in VR mode on a PC with SteamVR installed, verify **Free Flight Lab** appears in the SteamVR library and launches in VR, and test controller inputs on a non-Quest OpenXR headset if available (P4-B15).
+
+## ROM review (Codex reviewer, 2026-12-30)
+
+Static review found no blocking code issue. Update the fourth route in the handling guide. The steady thermal flight and fixed wind samples leave the south to SSW ridge climb for pilot confirmation.
+
+The handling guide now lists four routes. In the local development package, open La Romanière, select Le tour des Opies, Realiste, normal turbulence and 18 km/h from 195 degrees. With the EN-B, turn right, try the shoulder and rock band before the summit, then fly west, out over the plain and back along the ridge. Record the height at the rock band, any fold and its location, and whether the west turn and return match the intended line. Repeat without thermals to isolate slope lift. Simulator estimates only.
 
 ## Follow-ups
 

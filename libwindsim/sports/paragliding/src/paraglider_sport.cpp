@@ -1265,6 +1265,19 @@ void ParagliderSport::update_turbulence_and_incidents(Tick tick, SimTime t, cons
     const double cos_anh = std::cos(derived_.arc_anhedral_rad);
     const double sin_anh = std::sin(derived_.arc_anhedral_rad);
 
+    // Ordinary thermal edges still pitch the canopy. Only a developed shear layer
+    // can unload it enough to fold. Terrain rotors can do so even close to the ground.
+    const bool thermal =
+        turb.zone == TurbulenceZone::ThermalShear || turb.zone == TurbulenceZone::ThermalLee;
+    // In fast flow even a compact wake can have a large gust amplitude.
+    double threshold =
+        (turb.zone == TurbulenceZone::TerrainRotor && turb.shear_ms >= 1.0) ? 0.25 : 0.45;
+    if (thermal) {
+        const auto ground = world.terrain({canopy_world.x, canopy_world.y});
+        const double agl = ground.in_bounds ? canopy_world.z - ground.height_m : 0.0;
+        threshold = 0.55 + 0.50 * clamp((160.0 - agl) / 100.0, 0.0, 1.0);
+    }
+
     // A half-wing that folds hangs back and unloads: the other half keeps its air (estimate). Most
     // collapses in a rotor are therefore asymmetric, and a frontal one needs the whole wing to
     // dive.
@@ -1304,7 +1317,8 @@ void ParagliderSport::update_turbulence_and_incidents(Tick tick, SimTime t, cons
         const double deficit = (trigger_alpha - alpha_eff) +
                                0.045 * std::max(0.0, tip_down_gust - 0.9) * turb.intensity;
 
-        if (turb.intensity > 0.22 && deficit > 0.0) {
+        const bool unloading = tip_down_gust > 0.8 || dw_dt < -1.5;
+        if (turb.intensity > threshold && (!thermal || unloading) && deficit > 0.0) {
             const double target_c =
                 clamp(0.18 + 2.4 * wing_sheet_.collapse_size * deficit * turb.intensity, 0.0,
                       0.72 * wing_sheet_.collapse_size);

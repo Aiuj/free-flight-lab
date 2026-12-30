@@ -343,7 +343,7 @@ Choose **Mode des thermiques** on the start page or the aerology page.
 - **Jour** is a number from 1 to 999. The same number and settings give the same air.
 - In these modes each cumulus belongs to one thermal and lags it slightly. A shrinking cloud means the lift below is ending.
 - The aerology page has a switch for thermals, gusts, turbulence and rotors.
-- **Ascendance de pente** is *Facile* or *Realiste* ([ADR-0034](../decisions/0034-easy-or-realistic-slope-lift.md)). The routes are rated for *Facile*. With *Realiste*, the autopilot misses 3 of 20: the first one of Moustiers, *Vers les gorges* and the *Grand tour du lac*.
+- **Ascendance de pente** is *Facile* or *Realiste* ([ADR-0034](../decisions/0034-easy-or-realistic-slope-lift.md)). The routes are rated for *Facile*. With *Realiste*, reaching a turnpoint can take extra climbs.
 - The windsocks at launch and landing follow the simulated wind.
 
 Thermal places and strengths are *estimates* from the terrain. No flight confirms them.
@@ -357,6 +357,9 @@ Choose **Parcours** on the start page or the aerology page. La Romani√®re has th
 | 1 | 0.7 km | 0 |
 | 2 | 2.7 km | 1 |
 | 3 | 5.7 km | 2 |
+| 3 ∑ Le tour des Opies | 5.3 km | 2 |
+
+The climb counts are estimates. The autopilot used three on the Opies circuit with realistic slope lift. For a separate ridge test, try 18 km/h from 195∞ and normal turbulence. From launch, turn right along the west shoulder and work the rock band before heading north to the summit. Follow the ridge west, push out over the plain, then regain the ridge to return.
 
 - Yellow marks the next cylinder, green the goal and blue the others. A passed cylinder disappears.
 - The clock starts when you leave the start cylinder, or fly into it.
@@ -367,7 +370,7 @@ Choose **Parcours** on the start page or the aerology page. La Romani√®re has th
 
 Airspace is not modelled. A route is not advice for real flying.
 
-For a quick start from the command line: `-WindSimMode=1..4 -WindSimDay=<n> -WindSimRoute=1..3`.
+For a quick start from the command line: `-WindSimMode=1..4 -WindSimDay=<n> -WindSimRoute=1..4`.
 
 ### Checklist for thermals, routes and effects (owner)
 

@@ -193,6 +193,7 @@ struct SyntheticSoaringParams {
     double speed_cycle_s = 60.0;           // Period of the breeze variation
     double slope_upwind_m = 100.0;         // Terrain sample distance upwind of the glider
     double slope_downwind_m = 20.0;        // Terrain sample distance downwind (crest side)
+    bool upstream_deflection = false;      // Rising terrain ahead deflects the flow before the face
     double slope_gain = 2.5;               // Vertical wind per unit slope and breeze speed
     double slope_min = -0.15;              // Clamp on gain * slope (lee sink)
     double slope_max = 0.7;                // Clamp on gain * slope (windward lift)

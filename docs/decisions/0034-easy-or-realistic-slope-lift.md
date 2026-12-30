@@ -46,11 +46,21 @@ In realistic lift, the autopilot finishes 17 of the 20 routes in the Stable mode
   - Procedural deterministic mini-thermal bubbles (36â€“56 m radius, +0.55 to +1.20 m/s core, fading above ~520 m AGL) detach from sun-warmed terrain when convection is active, stronger on slopes/crests and starting above the flat-ground landing layer (15â€“50 m AGL on flat ground, 0â€“18 m AGL on steep slopes).
 - All values are *estimates*. WindNinja is a model too, and no flight has confirmed them.
 
+## Windward approach, 2026-12-30
+
+In Realistic mode the wind samples the rise 100 and 200 m ahead as well as the approach slope. The blend grows between 15 and 55 m above the local crest sample and between 2.5 and 4.5 m/s. Close to a convex lip the compression term gains up to ten percentage points, decaying over 30 m. Deep lee flow retains the original sink. This is a shared terrain model. No turnpoint adds lift.
+
+The EN-B pass in `site_air` starts airborne 45 m south of launch in a living June day, 195° at 5 m/s. It gains 13.2 m in 28 s without a fold. The eight wind samples at 45 m AGL test the shoulder, rock band and summit separately. They do not prove a continuous ridge-only ascent. At 6 m/s the 90th percentile at 60 m AGL is 1.24 m/s at Romanière and 2.04 at Annecy, against 1.03 and 1.75 in the solved grids.
+
+In the steady 180° 2.5 m/s route test, the autopilot finished the Opies circuit in 2,958 s with three climbs. The beacons approximate a pilot description within the local terrain. All measurements here use win-release on the Ryzen 9 9950X and are simulator estimates.
+
 ## Reproduce
 
 ```powershell
 ./scripts/build.ps1 -Preset win-release
 . ./scripts/env.ps1; . ./scripts/dev-env.ps1
 ctest --preset win-release -R site_air --verbose
+uv run python -m tools.routes.propose --site romaniere-barres-rouges --tracks build/no-tracks
+./build/win-release/libwindsim/tests/windsim_test_route_flights.exe romaniere-barres-rouges realistic
 ./build/win-release/libwindsim/tests/windsim_test_route_flights.exe annecy-planfait realistic
 ```

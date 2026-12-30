@@ -297,6 +297,7 @@ void apply_air_intensity(AirIntensity intensity, SyntheticSoaringParams& p) noex
 void apply_realistic_slope_lift(SyntheticSoaringParams& p) noexcept {
     p.slope_upwind_m = 100.0;
     p.slope_downwind_m = 20.0;
+    p.upstream_deflection = true;
     p.slope_gain = 1.0;  // The air follows the ground
     p.slope_min = -0.35;
     p.slope_max = 0.6;
@@ -926,11 +927,29 @@ SyntheticSoaringWind::EvaluatedField SyntheticSoaringWind::evaluate(Vec3 p, SimT
                 (k.surface_layer_enabled && slope > 0.0)
                     ? slope + std::max(0.0, approach - slope) * std::exp(-above / 40.0)
                     : slope;
-            exposure = smoothstep(0.04, 0.20, effective_slope);
+            // The flow turns before the foot of a face. Average the rise ahead at two
+            // scales, taking the stronger signal without adding the same slope twice.
+            // Keep the local slope near the ground and the deep lee (ADR-0034).
+            double lifting_slope = effective_slope;
+            if (k.upstream_deflection && here_smooth.in_bounds && effective_slope > -0.10 &&
+                speed > 2.5 && above > 15.0) {
+                double ahead = 0.0;
+                for (double distance : {100.0, 200.0}) {
+                    const auto face = ground(distance);
+                    if (face.in_bounds) {
+                        ahead = std::max(ahead, (face.height_m - here_smooth.height_m) / distance);
+                    }
+                }
+                const double attached = smoothstep(-0.10, 0.05, effective_slope);
+                lifting_slope += attached * (0.85 * ahead - effective_slope) *
+                                 (0.40 + 0.60 * smoothstep(0.23, 0.36, ahead)) *
+                                 smoothstep(15.0, 55.0, above) * smoothstep(2.5, 4.5, speed);
+            }
+            exposure = smoothstep(0.04, 0.20, lifting_slope);
             // Undulations of a landing field are no slope lift.
-            const double lift_slope = (k.surface_layer_enabled && effective_slope > 0.0)
-                                          ? effective_slope * exposure
-                                          : effective_slope;
+            const double lift_slope = (k.surface_layer_enabled && lifting_slope > 0.0)
+                                          ? lifting_slope * exposure
+                                          : lifting_slope;
             ridge = speed * std::clamp(k.slope_gain * lift_slope, k.slope_min, k.slope_max) *
                     std::exp(-above / k.slope_decay_height_m);
             if (k.surface_layer_enabled && here_smooth.in_bounds && effective_slope > 0.0) {
@@ -944,7 +963,8 @@ SyntheticSoaringWind::EvaluatedField SyntheticSoaringWind::evaluate(Vec3 p, SimT
                         smoothstep(0.08, 0.40, convexity) * smoothstep(0.12, 0.35, approach);
                 }
                 const double crest_boost =
-                    0.45 * crest_prominence * std::exp(-above / 70.0) +
+                    (0.45 + (k.upstream_deflection ? 0.10 * std::exp(-above / 30.0) : 0.0)) *
+                        crest_prominence * std::exp(-above / 70.0) +
                     0.16 * smoothstep(0.22, 0.50, effective_slope) * std::exp(-above / 40.0);
                 ridge = std::min(ridge * (1.0 + crest_boost), 0.92 * speed);
             }
