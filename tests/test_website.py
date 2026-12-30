@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tools.release import installer
+
 SITE = Path(__file__).resolve().parents[1] / "website"
 PAGE = (SITE / "index.html").read_text(encoding="utf-8")
 
@@ -25,3 +27,7 @@ def test_the_page_warns_that_it_is_only_a_simulator() -> None:
     assert "Ne vous y fiez jamais" in PAGE
     assert "Never rely on it" in PAGE
     assert "DISCLAIMER.md" in PAGE
+
+
+def test_the_download_buttons_open_the_current_version() -> None:
+    assert set(re.findall(r"releases/tag/([^\"]+)", PAGE)) == {f"v{installer.VERSION}"}

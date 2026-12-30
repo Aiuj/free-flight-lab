@@ -377,7 +377,6 @@ The handling guide now lists four routes. In the local development package, open
 
 ## Follow-ups
 
-- README and website still describe the published release (2 GB, four sites). Change them when the base installer is published.
 - The base package holds the NNE denoiser of Unreal (about 90 MB of models), which the game does not seem to use. Check, then turn the plugin off.
 
 - VR through SteamVR: the frame rate is not known yet. In the short trial of P4-B18 the headset was in standby, without focus, and the frames took 158 ms.
@@ -422,3 +421,9 @@ Cause, from the logs of Steam and Windows on this PC: Steam reads `shortcuts.vdf
 - Unreal 63 of 63, 179 Python tests. The packaged game ran for 35 s on SteamVR 2.19.7 (189 frames) without an OpenXR error, with the headset in standby.
 - `build\installer-b20`, 0.61 GB, SHA-256 `3ca7c6e4934f91f7b43f3b85866214f79559669a0cc719af8fc31f04fb5db8b5`. The site catalog is the same, so the published archives still fit.
 - Not checked by an agent: picture, comfort and frame rate in the headset, start from the Steam library (human step 33).
+
+## Release 0.2.0-alpha, prepared (2026-12-30)
+
+- The owner tried `installer-b20` and said that it works. The log of that session: SteamVR 2.19.7, headset worn, 12.9 ms a frame on the RTX 5080 (worst 251 ms while loading), Moustiers downloaded and opened.
+- The owner wants 0.1.0-alpha removed when 0.2.0-alpha is out. Nothing on GitHub protects it. Only the website named it directly, and it now names the new version. The old installer stays in `build\installer`, its texts in `build\release-0.1.0-backup` (neither in Git).
+- Order: merge into `main` and push, publish `v0.2.0-alpha` with the installer, check the download, publish the website, then delete the release and the tag `v0.1.0-alpha`. The release `sites-ec9e0bc9c599e5ee` must stay: the game downloads from it.

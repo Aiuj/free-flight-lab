@@ -109,7 +109,7 @@ Without the start map, the menu keeps a plain background. Better trees and rocks
 
 ```powershell
 winget install --id JRSoftware.InnoSetup -e --version 6.7.3
-.\scripts\unreal.ps1 installer -Version 0.1.0-alpha   # build\installer
+.\scripts\unreal.ps1 installer -Version 0.2.0-alpha   # build\installer
 ```
 
 `build\installer` then holds the setup program and a folder `sites-<key>` with one archive for each other site. Publish the files of that folder in a GitHub release with this name **before** the installer, and never replace one: the game downloads them from there and checks their digest. An archive that is already online does not change and needs no upload.

@@ -20,7 +20,7 @@ from tools.link_card import build as link_card
 from tools.release import packs, stage
 
 SCRIPT = Path(__file__).resolve().parent / "installer.iss"
-VERSION = "0.1.0-alpha"
+VERSION = "0.2.0-alpha"
 CARD = "link-card"  # Images of the entry in the Meta Horizon Link library
 STEAM_GRID = "steam-grid"  # Custom cover/hero/logo images for the Steam library
 VERSION_PATTERN = re.compile(r"(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.]+)?")

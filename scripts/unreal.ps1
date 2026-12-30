@@ -22,7 +22,7 @@
     build\standalone\Windows holds the game and La Romaniere, build\standalone\packs\<id> each other
     site of tools\release\site_packs.json (ADR-0036).
 .PARAMETER Version
-    With `installer`: the version shown by Windows and in the file name, such as 0.1.0-alpha.
+    With `installer`: the version shown by Windows and in the file name, such as 0.2.0-alpha.
     `installer` makes build\installer from the package of `package -Standalone` (Inno Setup 6):
     the setup program, one archive for each site pack and site-packs.json;
     -ArchiveDir names that package folder when it is not build\standalone.
@@ -43,7 +43,7 @@ param(
 
     [switch]$Standalone,
 
-    [string]$Version = '0.1.0-alpha',
+    [string]$Version = '0.2.0-alpha',
 
     [ValidatePattern('^[a-z0-9][a-z0-9-]*$')]
     [string]$Site = 'romaniere-barres-rouges',

@@ -8,7 +8,7 @@ The game is in French and in English. On the first start it follows the language
 
 ## 1. Get the game
 
-Download the alpha from the [releases page](https://github.com/Aiuj/free-flight-lab/releases). It is a trial version with La Romanière, Annecy and Moustiers – Verdon.
+Download the alpha from the [releases page](https://github.com/Aiuj/free-flight-lab/releases). It is a trial version with La Romanière. The game downloads Annecy and Moustiers – Verdon when you choose them.
 
 To build it yourself, follow [Building from source](setup/building-from-source.md).
 
@@ -18,7 +18,7 @@ To build it yourself, follow [Building from source](setup/building-from-source.m
 |---|---|---|
 | System | Windows 10 or 11, 64-bit | Same |
 | Graphics card | DirectX 12. Aimed at an RTX 4070, only measured on an RTX 5080 | Same. VR needs more power |
-| Disk | About 2.5 GB | Same |
+| Disk | About 1 GB, and 0.5 GB for each other site | Same |
 | Controls | Keyboard, or an Xbox-type gamepad | Two OpenXR motion controllers (Touch, Valve Index, Vive, WMR) |
 | Headset | None | Any OpenXR PCVR headset (SteamVR or Meta Horizon Link; tested on Meta Quest 3) |
 | Network | Only to download a site, once | Only to download a site, once. Air Link / Steam Link use your Wi-Fi |
