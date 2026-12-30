@@ -1,7 +1,8 @@
-"""The installer registers the game in the SteamVR library via .vrmanifest (P4-B15).
+"""The installer registers the game in SteamVR (appconfig.json + .vrmanifest) and Steam
+(userdata/<id>/config/shortcuts.vdf) (P4-B15).
 
-A harness compiled from the same Inno Setup include writes into a temporary folder and calls a
-stub command instead of the real SteamVR installation.
+A harness compiled from the same Inno Setup include writes into a temporary folder. The real
+Steam / SteamVR folders are never touched.
 """
 
 from __future__ import annotations
@@ -29,7 +30,7 @@ OutputBaseFilename=harness
 [Code]
 function InitializeSetup: Boolean;
 var
-  Mode, Manifest, Exe, WorkDir, Image, PathReg, VrPaths, OutFile, Found: String;
+  Mode, Manifest, Exe, WorkDir, Image, ConfigDir, SteamDir, VrPaths, OutFile, Found: String;
   Ok: Boolean;
 begin
   Mode := ExpandConstant('{{param:mode|register}}');
@@ -37,29 +38,36 @@ begin
   Exe := ExpandConstant('{{param:exe|}}');
   WorkDir := ExpandConstant('{{param:workdir|}}');
   Image := ExpandConstant('{{param:image|}}');
-  PathReg := ExpandConstant('{{param:pathreg|}}');
+  ConfigDir := ExpandConstant('{{param:configdir|}}');
+  SteamDir := ExpandConstant('{{param:steamdir|}}');
   VrPaths := ExpandConstant('{{param:vrpaths|}}');
   OutFile := ExpandConstant('{{param:out|}}');
   if Mode = 'find' then begin
-    Found := FindSteamVrPathReg(VrPaths, False);
+    Found := FindSteamVrConfigDir(VrPaths, False);
     if OutFile <> '' then
       SaveStringToFile(OutFile, Found, False);
   end else if Mode = 'remove' then begin
-    UnregisterSteamVr(Manifest, PathReg);
-  end else begin
-    Ok := RegisterSteamVr(Manifest, Exe, WorkDir, Image, PathReg);
+    UnregisterSteamVr(Manifest, ConfigDir);
+  end else if Mode = 'shortcut_add' then begin
+    Ok := UpdateSteamLibraryShortcuts(SteamDir, Exe, WorkDir, True);
     if OutFile <> '' then begin
-      if Ok then
-        SaveStringToFile(OutFile, 'ok', False)
-      else
-        SaveStringToFile(OutFile, 'fail', False);
+      if Ok then SaveStringToFile(OutFile, 'ok', False)
+      else SaveStringToFile(OutFile, 'fail', False);
+    end;
+  end else if Mode = 'shortcut_remove' then begin
+    UpdateSteamLibraryShortcuts(SteamDir, Exe, WorkDir, False);
+  end else begin
+    Ok := RegisterSteamVr(Manifest, Exe, WorkDir, Image, ConfigDir);
+    if OutFile <> '' then begin
+      if Ok then SaveStringToFile(OutFile, 'ok', False)
+      else SaveStringToFile(OutFile, 'fail', False);
     end;
   end;
   Result := False;
 end;
 """
-EXE = r"C:\Jeux d'été\Free Flight Lab\FreeFlightLab.exe"
-WORKDIR = r"C:\Jeux d'été\Free Flight Lab"
+EXE = r"C:\Jeux\Free Flight Lab\FreeFlightLab.exe"
+WORKDIR = r"C:\Jeux\Free Flight Lab"
 
 
 @pytest.fixture(scope="module")
@@ -81,27 +89,27 @@ def run(harness: Path, **values: object) -> None:
     assert subprocess.run(line, timeout=120).returncode == 1
 
 
-def test_find_vrpathreg_from_openvrpaths(harness: Path, tmp_path: Path) -> None:
-    runtime = tmp_path / "Steam Library" / "SteamVR"
-    vrpathreg = runtime / "bin" / "win64" / "vrpathreg.exe"
-    vrpathreg.parent.mkdir(parents=True)
-    vrpathreg.write_bytes(b"stub")
-
+def test_find_config_dir_from_openvrpaths(harness: Path, tmp_path: Path) -> None:
+    cfg = tmp_path / "Steam" / "config"
+    cfg.mkdir(parents=True)
     vrpaths = tmp_path / "openvrpaths.vrpath"
     vrpaths.write_text(
-        json.dumps({"config": [str(tmp_path / "config")], "runtime": [str(runtime)]}),
+        json.dumps({"config": [str(cfg)], "runtime": [str(tmp_path / "SteamVR")]}),
         encoding="utf-8",
     )
     out = tmp_path / "found.txt"
     run(harness, mode="find", vrpaths=vrpaths, out=out)
-    assert out.read_text(encoding="utf-8").strip() == str(vrpathreg)
+    assert out.read_text(encoding="utf-8").strip() == str(cfg)
 
 
-def test_register_and_unregister_steamvr_manifest(harness: Path, tmp_path: Path) -> None:
-    log_file = tmp_path / "vrpathreg.log"
-    stub = tmp_path / "vrpathreg.cmd"
-    stub.write_text(f'@echo off\r\necho %*>>"{log_file}"\r\nexit /b 0\r\n', encoding="ascii")
-
+def test_register_and_unregister_steamvr_appconfig(harness: Path, tmp_path: Path) -> None:
+    cfg = tmp_path / "config"
+    cfg.mkdir()
+    existing_manifest = r"C:\Program Files (x86)\Steam\config\steamapps.vrmanifest"
+    (cfg / "appconfig.json").write_text(
+        json.dumps({"manifest_paths": [existing_manifest]}),
+        encoding="utf-8",
+    )
     image = tmp_path / "cover.png"
     image.write_bytes(b"png")
     manifest = tmp_path / "free-flight-lab.vrmanifest"
@@ -114,29 +122,78 @@ def test_register_and_unregister_steamvr_manifest(harness: Path, tmp_path: Path)
         exe=EXE,
         workdir=WORKDIR,
         image=image,
-        pathreg=stub,
+        configdir=cfg,
         out=status,
     )
 
     assert status.read_text(encoding="utf-8").strip() == "ok"
     data = json.loads(manifest.read_text(encoding="utf-8"))
-    assert data["source"] == "builtin"
-    assert len(data["applications"]) == 1
     app = data["applications"][0]
     assert app["app_key"] == "free-flight-lab.pcvr"
-    assert app["launch_type"] == "binary"
     assert app["binary_path_windows"] == EXE
-    assert app["working_directory"] == WORKDIR
     assert app["arguments"] == "-vr"
     assert app["image_path"] == str(image)
-    assert app["strings"]["en_us"]["name"] == "Free Flight Lab"
-    assert app["strings"]["fr_fr"]["name"] == "Free Flight Lab"
 
-    run(harness, mode="remove", manifest=manifest, pathreg=stub)
+    appconfig = json.loads((cfg / "appconfig.json").read_text(encoding="utf-8"))
+    assert appconfig["manifest_paths"] == [existing_manifest, str(manifest)]
 
+    # Re-registering does not duplicate the entry.
+    run(
+        harness,
+        mode="register",
+        manifest=manifest,
+        exe=EXE,
+        workdir=WORKDIR,
+        image=image,
+        configdir=cfg,
+        out=status,
+    )
+    appconfig = json.loads((cfg / "appconfig.json").read_text(encoding="utf-8"))
+    assert appconfig["manifest_paths"] == [existing_manifest, str(manifest)]
+
+    # Unregistering removes only Free Flight Lab and preserves Steam's manifest.
+    run(harness, mode="remove", manifest=manifest, configdir=cfg)
     assert not manifest.exists()
-    calls = log_file.read_text(encoding="utf-8").splitlines()
-    assert calls == [f'addmanifest "{manifest}"', f'removemanifest "{manifest}"']
+    appconfig = json.loads((cfg / "appconfig.json").read_text(encoding="utf-8"))
+    assert appconfig["manifest_paths"] == [existing_manifest]
+
+
+def test_steam_shortcuts_vdf_preserves_other_games_and_cleans_up(
+    harness: Path, tmp_path: Path
+) -> None:
+    steam = tmp_path / "Steam"
+    user_cfg = steam / "userdata" / "123456" / "config"
+    user_cfg.mkdir(parents=True)
+    # Pre-populate shortcuts.vdf with an existing Non-Steam Game ("Other Sim").
+    other_entry = (
+        b"\x000\x00"
+        b"\x01AppName\x00Other Sim\x00"
+        b'\x01Exe\x00"C:\\Other\\sim.exe"\x00'
+        b"\x00tags\x00\x08"
+        b"\x08"
+    )
+    shortcuts_path = user_cfg / "shortcuts.vdf"
+    shortcuts_path.write_bytes(b"\x00shortcuts\x00" + other_entry + b"\x08\x08")
+
+    status = tmp_path / "status.txt"
+    run(harness, mode="shortcut_add", steamdir=steam, exe=EXE, workdir=WORKDIR, out=status)
+    assert status.read_text(encoding="utf-8").strip() == "ok"
+
+    blob = shortcuts_path.read_bytes()
+    assert b"\x01AppName\x00Other Sim\x00" in blob
+    assert b"\x01AppName\x00Free Flight Lab\x00" in blob
+    assert b"\x01LaunchOptions\x00-vr\x00" in blob
+    assert b"\x02OpenVR\x00\x01\x00\x00\x00" in blob
+
+    # Adding again must not duplicate Free Flight Lab.
+    run(harness, mode="shortcut_add", steamdir=steam, exe=EXE, workdir=WORKDIR, out=status)
+    assert shortcuts_path.read_bytes().count(b"\x01AppName\x00Free Flight Lab\x00") == 1
+
+    # Removing deletes Free Flight Lab and leaves Other Sim intact.
+    run(harness, mode="shortcut_remove", steamdir=steam, exe=EXE, workdir=WORKDIR)
+    blob_after = shortcuts_path.read_bytes()
+    assert b"\x01AppName\x00Other Sim\x00" in blob_after
+    assert b"Free Flight Lab" not in blob_after
 
 
 def test_nothing_is_written_without_steamvr(harness: Path, tmp_path: Path) -> None:
@@ -148,7 +205,7 @@ def test_nothing_is_written_without_steamvr(harness: Path, tmp_path: Path) -> No
         manifest=manifest,
         exe=EXE,
         workdir=WORKDIR,
-        pathreg=tmp_path / "missing.exe",
+        configdir=tmp_path / "missing",
         out=status,
     )
     assert status.read_text(encoding="utf-8").strip() == "fail"

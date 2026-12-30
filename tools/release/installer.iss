@@ -50,10 +50,10 @@ en.ModeVR=In a VR headset (SteamVR or Meta Quest), and add the game to the VR li
 fr.ModeVR=En casque VR (SteamVR ou Meta Quest), et ajouter le jeu à la bibliothèque VR
 en.LinkDone=Free Flight Lab was added to the Meta Horizon Link library. Quit Meta Horizon Link and open it again to see it.
 fr.LinkDone=Free Flight Lab a été ajouté à la bibliothèque Meta Horizon Link. Quittez Meta Horizon Link puis rouvrez-le pour l'y voir.
-en.SteamVrDone=Free Flight Lab was added to the SteamVR library. Start SteamVR to launch it on any OpenXR headset.
-fr.SteamVrDone=Free Flight Lab a été ajouté à la bibliothèque SteamVR. Lancez SteamVR pour y jouer sur tout casque OpenXR.
-en.BothVrDone=Free Flight Lab was added to the SteamVR and Meta Horizon Link libraries. Quit Meta Horizon Link and open it again to see it there.
-fr.BothVrDone=Free Flight Lab a été ajouté aux bibliothèques SteamVR et Meta Horizon Link. Quittez Meta Horizon Link puis rouvrez-le pour l'y voir.
+en.SteamVrDone=Free Flight Lab was added to Steam / SteamVR. Quit Steam and open it again to see it in your library.
+fr.SteamVrDone=Free Flight Lab a été ajouté à Steam / SteamVR. Quittez Steam puis rouvrez-le pour le voir dans votre bibliothèque.
+en.BothVrDone=Free Flight Lab was added to Steam / SteamVR and Meta Horizon Link. Quit Steam and Meta Horizon Link, then open them again to see it.
+fr.BothVrDone=Free Flight Lab a été ajouté à Steam / SteamVR et à Meta Horizon Link. Quittez Steam et Meta Horizon Link puis rouvrez-les pour le voir.
 en.LinkFailed=Neither SteamVR nor Meta Horizon Link was found. Install your VR runtime, then run this installer again. The VR shortcut works without it for any OpenXR headset.
 fr.LinkFailed=Ni SteamVR ni Meta Horizon Link n'ont été trouvés. Installez votre environnement VR, puis relancez cet installateur. Le raccourci VR fonctionne sans cela pour tout casque OpenXR.
 en.ReadMe=Read me (French)
@@ -160,21 +160,26 @@ end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 var
-  LinkOk, SteamOk: Boolean;
-  PathReg: String;
+  LinkOk, SteamVrOk, SteamShortcutOk, SteamOk: Boolean;
+  VrConfigDir, SteamDir: String;
 begin
   if CurStep <> ssPostInstall then
     exit;
   UnregisterMetaLink(MetaCoreData, OldGameProgram);
-  PathReg := FindSteamVrPathReg(DefaultOpenVrPathsFile, True);
+  VrConfigDir := FindSteamVrConfigDir(DefaultOpenVrPathsFile, True);
+  SteamDir := FindSteamInstallDir;
   if not IsVR then begin
     UnregisterMetaLink(MetaCoreData, GameProgram);
-    UnregisterSteamVr(SteamVrManifestPath, PathReg);
+    UnregisterSteamVr(SteamVrManifestPath, VrConfigDir);
+    UpdateSteamLibraryShortcuts(SteamDir, ExpandConstant('{app}\FreeFlightLab.exe'), ExpandConstant('{app}'), False);
   end else begin
     LinkOk := RegisterMetaLink(MetaCoreData, GameProgram, ExpandConstant('{app}\meta-link'));
-    SteamOk := RegisterSteamVr(SteamVrManifestPath, ExpandConstant('{app}\FreeFlightLab.exe'),
+    SteamVrOk := RegisterSteamVr(SteamVrManifestPath, ExpandConstant('{app}\FreeFlightLab.exe'),
       ExpandConstant('{app}'), ExpandConstant('{app}\meta-link\cover_landscape_image_large.png'),
-      PathReg);
+      VrConfigDir);
+    SteamShortcutOk := UpdateSteamLibraryShortcuts(SteamDir, ExpandConstant('{app}\FreeFlightLab.exe'),
+      ExpandConstant('{app}'), True);
+    SteamOk := SteamVrOk or SteamShortcutOk;
     if LinkOk and SteamOk then
       SuppressibleMsgBox(CustomMessage('BothVrDone'), mbInformation, MB_OK, IDOK)
     else if SteamOk then
@@ -190,7 +195,8 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then begin
     UnregisterMetaLink(MetaCoreData, GameProgram);
-    UnregisterSteamVr(SteamVrManifestPath, FindSteamVrPathReg(DefaultOpenVrPathsFile, True));
+    UnregisterSteamVr(SteamVrManifestPath, FindSteamVrConfigDir(DefaultOpenVrPathsFile, True));
+    UpdateSteamLibraryShortcuts(FindSteamInstallDir, ExpandConstant('{app}\FreeFlightLab.exe'), ExpandConstant('{app}'), False);
   end;
 end;
 
