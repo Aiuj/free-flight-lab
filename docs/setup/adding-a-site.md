@@ -112,3 +112,7 @@ Without tracks the thermals come from sun, slope and land cover. They are *estim
 Put a thermal place on the face below a launch, not on its crest. On the crest a wing that circles low hits the ground.
 
 To fly the site, copy the nine `scenarios/annecy-planfait-*.json` files under the new id and set their start, landing and wind.
+
+### 7. Give it to players
+
+Add the site to [site_packs.json](../../tools/release/site_packs.json) with the next free chunk number. Never use a number again. `package -Standalone` then makes its pack ([ADR-0036](../decisions/0036-site-packs.md)). The level must not use an asset of another site: shared assets stay outside `/Game/Generated/Sites`.

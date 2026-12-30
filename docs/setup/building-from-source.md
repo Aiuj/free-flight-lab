@@ -103,7 +103,7 @@ Without the start map, the menu keeps a plain background. Better trees and rocks
 .\scripts\unreal.ps1 package -Standalone  # build\standalone, for a PC without the repository
 ```
 
-`-Standalone` needs La Romanière, `annecy-planfait`, `moustiers-verdon` and `aiguines-verdon`. It adds the site data, the generic wing, the tester texts and the VR launcher, and refuses a package with a missing file or private data.
+`-Standalone` needs La Romanière and every site of [site_packs.json](../../tools/release/site_packs.json). `build\standalone\Windows` holds the game with La Romanière, and `build\standalone\packs\<id>` what each other site adds ([ADR-0036](../decisions/0036-site-packs.md)). To try a site there, copy the content of its pack folder over the game. It adds the site data, the generic wing, the tester texts and the VR launcher, and refuses a package with a missing file or private data.
 
 **The Windows installer** wraps that package. It needs Inno Setup 6, which installs for your account only:
 
@@ -111,6 +111,8 @@ Without the start map, the menu keeps a plain background. Better trees and rocks
 winget install --id JRSoftware.InnoSetup -e --version 6.7.3
 .\scripts\unreal.ps1 installer -Version 0.1.0-alpha   # build\installer
 ```
+
+`build\installer` then holds the setup program, one archive for each site pack and `site-packs.json`, which lists them with their sizes and digests.
 
 It refuses a package that is incomplete or changed since its check, and leaves out the `Saved` folders of a package that was played. The installer is not signed. `WINDSIM_ISCC` names `ISCC.exe` if it is somewhere else.
 

@@ -36,7 +36,21 @@ The game comes as an installer, `FreeFlightLab-<version>-win64-setup.exe`.
 3. Choose how you want to play. **On the PC screen**: the shortcuts start the game on the screen, and a second one, **Free Flight Lab (VR headset)**, starts it in VR. **In a VR headset**: the shortcuts start it in VR, a second one, **Free Flight Lab (screen)**, starts it on the screen, and the game is added to the **SteamVR** library (`.vrmanifest`) and/or the **Meta Horizon Link** library when installed. Run the installer again to change.
 4. Start the game from the Start menu: **Free Flight Lab**.
 
-To remove it, open **Settings → Apps** in Windows. Your settings and flights stay in `%LOCALAPPDATA%\Programs\FreeFlightLab\WindSimUE\Saved`: delete that folder if you do not want them. To update, run the newer installer over the old one.
+### Add flying sites
+
+The installer holds La Romanière. Each other site is a pack, `FreeFlightLab-<version>-site-<name>.zip`, on the same page as the installer. Take the packs of the same version as your game.
+
+1. Close the game.
+2. Right-click the pack, choose **Extract All**, and give the folder of the game: `%LOCALAPPDATA%\Programs\FreeFlightLab`. If Windows asks, let it merge the folders.
+3. Start the game. The site has a pin on the map.
+
+Moustiers and Aiguines are one place on the map, in two packs. Take both to have full detail at each launch.
+
+To remove a site, close the game and delete its folder in `sites` and in `WindSimUE\Content\Paks\sites`.
+
+### Update or remove the game
+
+To remove it, open **Settings → Apps** in Windows. Your settings and flights stay in `%LOCALAPPDATA%\Programs\FreeFlightLab\WindSimUE\Saved`: delete that folder if you do not want them. To update, run the newer installer over the old one. It keeps the sites that still work with the new version, and names those to download again.
 
 Below, paths such as `WindSimUE\Saved` start in the folder of the game, `%LOCALAPPDATA%\Programs\FreeFlightLab`.
 
@@ -132,7 +146,7 @@ The game shows them: *Show controllers and keyboard*, in every menu. The Quest 3
 | Annecy (Planfait, Forclaz, Semnoz, Entrevernes) | 4 | Yes |
 | Moustiers – Verdon (Montdenier, Courchon, Aiguines: Les Vernis and Le Puits). Uniform wind, not computed over the relief | 4 | Yes |
 
-The panel beside the map sets the wind, hour, month and thermals. *All settings, on the spot* opens the page of the site, which adds the sky, the rotor alert and the fine settings of the air. There, *Slope lift* is *Easy* at first, to stay up without trouble. *Realistic* uses WindNinja as a reference. Lift develops in front of steep faces and is generally weaker than in *Easy*. A compass shows whether the wind suits the launch: green is good, orange is difficult, red is no. *Route* adds a route with beacons, against the clock. Magenta arrows lead to the next beacon and violet ones to those after it. A sign gives its name and distance. Turn *Guided flight* off to see them. *Guided flight* turns itself off after your first complete one. At La Romani�re, choose *Le tour des Opies* for a 5.3 km circuit. Turn right from launch to reach the rock band, climb north to the Opies, fly west along the ridge, then head out over the plain and return along the relief. The route can require thermals.
+The panel beside the map sets the wind, hour, month and thermals. *All settings, on the spot* opens the page of the site, which adds the sky, the rotor alert and the fine settings of the air. There, *Slope lift* is *Easy* at first, to stay up without trouble. *Realistic* uses WindNinja as a reference. Lift develops in front of steep faces and is generally weaker than in *Easy*. A compass shows whether the wind suits the launch: green is good, orange is difficult, red is no. *Route* adds a route with beacons, against the clock. Magenta arrows lead to the next beacon and violet ones to those after it. A sign gives its name and distance. Turn *Guided flight* off to see them. *Guided flight* turns itself off after your first complete one. At La Romanière, choose *Le tour des Opies* for a 5.3 km circuit. Turn right from launch to reach the rock band, climb north to the Opies, fly west along the ridge, then head out over the plain and return along the relief. The route can require thermals.
 
 *Rotor alert* warns of rotors behind the relief. A real pilot sees none of these aids.
 
@@ -169,6 +183,7 @@ Your choices are kept in `WindSimUE\Saved\WindSim\settings.json`. **R** on a men
 | The wing does not rise or falls back | Look at the compass on the page of the site: the wind must come from the front |
 | The game is in the wrong language | In the main menu, change *Langue / Language* |
 | The game starts straight on the launch | In the main menu, set *At start-up* to *Map and menu* |
+| A site is not on the map | Check that its folder is in `sites`, in the folder of the game, and not one level deeper. Then check that the pack and the game have the same version |
 | Windows reports a missing file | Run the installer again |
 | The game crashes | Send `WindSimUE\Saved\Logs\WindSimUE.log` and the folder `WindSimUE\Saved\Crashes`. They can contain the name of your Windows account and PC |
 

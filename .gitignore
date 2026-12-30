@@ -1,6 +1,7 @@
 # Build outputs
 /build/
 unreal/WindSimUE/Build/Windows/FileOpenOrder/
+unreal/WindSimUE/Build/Windows/ChunkLayerInfo/
 out/
 cmake-build-*/
 CMakeUserPresets.json
