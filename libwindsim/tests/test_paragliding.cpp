@@ -450,6 +450,125 @@ void test_ground_launch_inflation_abort_and_replay() {
           "Repeated ground-launch to landing run produces bit-identical final hash");
 }
 
+void test_forward_and_reverse_launch() {
+    using namespace windsim;
+    using namespace windsim::paragliding;
+
+    // 1. Forward launch in light/calm wind: running alone (without holding A-risers) raises the
+    // wing overhead in zero wind and achieves liftoff in a light breeze (< 3.5 m/s).
+    {
+        World world = make_still_world(250.0);
+        Scenario sc = make_base_scenario("rk4");
+        sc.start_mode = "ground_launch";
+        sc.initial_position = {0.0, 0.0, 250.0};
+        sc.initial_attitude = quat_from_heading_pitch_roll_enu(0.0, 0.0, 0.0);  // North
+        Session session(std::make_unique<ParagliderSport>(), world, sc, true, 500);
+
+        const auto run_bytes =
+            ParaglidingCommand::from_normalized(0.10, 0.10, 0.0, 0.0, 0.0, 1.0, 0.0).to_bytes();
+        const CommandView run_cmd{"paragliding", kCommandSchemaVersion, run_bytes.data(),
+                                  run_bytes.size()};
+
+        bool saw_inflating = false;
+        bool saw_overhead = false;
+        for (int i = 0; i < 60; ++i) {
+            session.step(100, run_cmd);
+            const auto p = ParaglidingSnapshotPayload::from_bytes(
+                session.snapshot().payload.data(), session.snapshot().payload.size());
+            if (p.flight_phase == FlightPhase::Inflating) {
+                saw_inflating = true;
+            } else if (p.flight_phase == FlightPhase::GroundHandling) {
+                saw_overhead = true;
+                break;
+            }
+        }
+        check(saw_inflating && saw_overhead,
+              "Forward launch in zero wind inflates canopy overhead by running alone");
+    }
+    {
+        World world;
+        world.set_terrain(std::make_shared<FlatTerrain>(250.0));
+        world.set_wind(std::make_shared<UniformWind>(wind_from_deg_to_velocity(0.0, 2.5)));
+        Scenario sc = make_base_scenario("rk4");
+        sc.start_mode = "ground_launch";
+        sc.initial_position = {0.0, 0.0, 250.0};
+        sc.initial_attitude = quat_from_heading_pitch_roll_enu(0.0, 0.0, 0.0);  // North (into wind)
+        Session session(std::make_unique<ParagliderSport>(), world, sc, true, 500);
+
+        const auto run_bytes =
+            ParaglidingCommand::from_normalized(0.10, 0.10, 0.0, 0.0, 0.0, 1.0, 0.0).to_bytes();
+        const CommandView run_cmd{"paragliding", kCommandSchemaVersion, run_bytes.data(),
+                                  run_bytes.size()};
+        bool saw_airborne = false;
+        for (int i = 0; i < 60; ++i) {
+            session.step(100, run_cmd);
+            const auto p = ParaglidingSnapshotPayload::from_bytes(
+                session.snapshot().payload.data(), session.snapshot().payload.size());
+            if (p.flight_phase == FlightPhase::Airborne) {
+                saw_airborne = true;
+                break;
+            }
+        }
+        check(saw_airborne, "Forward launch in light 2.5 m/s breeze lifts off by running alone");
+    }
+
+    // 2. Reverse launch in 5 m/s breeze: facing the wing (back to the wind), A-risers raise the
+    // canopy overhead without lifting off backwards; turning around 180 deg and running lifts off.
+    {
+        World world;
+        world.set_terrain(std::make_shared<FlatTerrain>(250.0));
+        world.set_wind(std::make_shared<UniformWind>(wind_from_deg_to_velocity(180.0, 5.0)));
+        Scenario sc = make_base_scenario("rk4");
+        sc.start_mode = "ground_launch";
+        sc.initial_position = {0.0, 0.0, 250.0};
+        // Wind blows from South (180) to North (+y). Facing North puts wind on the pilot's back.
+        sc.initial_attitude = quat_from_heading_pitch_roll_enu(0.0, 0.0, 0.0);
+        Session session(std::make_unique<ParagliderSport>(), world, sc, true, 500);
+
+        const auto pull_bytes =
+            ParaglidingCommand::from_normalized(0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0).to_bytes();
+        const CommandView pull_cmd{"paragliding", kCommandSchemaVersion, pull_bytes.data(),
+                                   pull_bytes.size()};
+        session.step(2500, pull_cmd);
+        const auto p_ovh = ParaglidingSnapshotPayload::from_bytes(
+            session.snapshot().payload.data(), session.snapshot().payload.size());
+        check(p_ovh.flight_phase == FlightPhase::GroundHandling &&
+                  near(p_ovh.inflation_progress, 1.0, 1e-6),
+              "Reverse launch facing the wing raises canopy overhead in breeze");
+
+        // Trying to run while still facing backwards must not lift off backwards.
+        const auto back_bytes =
+            ParaglidingCommand::from_normalized(0.10, 0.10, 0.0, 0.0, 0.0, 1.0, 0.0).to_bytes();
+        session.step(500, CommandView{"paragliding", kCommandSchemaVersion, back_bytes.data(),
+                                      back_bytes.size()});
+        const auto p_still_back = ParaglidingSnapshotPayload::from_bytes(
+            session.snapshot().payload.data(), session.snapshot().payload.size());
+        check(p_still_back.flight_phase != FlightPhase::Airborne,
+              "Reverse launch does not lift off backwards before turning around");
+
+        // Turn around 180 deg to face into the wind (South), then run to lift off.
+        const auto turn_bytes =
+            ParaglidingCommand::from_normalized(0.15, 0.15, 0.0, 0.0, 0.0, 0.0, 1.0).to_bytes();
+        session.step(2800, CommandView{"paragliding", kCommandSchemaVersion, turn_bytes.data(),
+                                       turn_bytes.size()});
+
+        const auto go_bytes =
+            ParaglidingCommand::from_normalized(0.10, 0.10, 0.0, 0.0, 0.0, 1.0, 0.0).to_bytes();
+        bool saw_airborne = false;
+        for (int i = 0; i < 30; ++i) {
+            session.step(100, CommandView{"paragliding", kCommandSchemaVersion, go_bytes.data(),
+                                          go_bytes.size()});
+            const auto p_step = ParaglidingSnapshotPayload::from_bytes(
+                session.snapshot().payload.data(), session.snapshot().payload.size());
+            if (p_step.flight_phase == FlightPhase::Airborne) {
+                saw_airborne = true;
+                break;
+            }
+        }
+        check(saw_airborne, "Reverse launch lifts off after turning around and running");
+    }
+}
+
 void test_light_wing_sheet_load_and_flight() {
     using namespace windsim;
     using namespace windsim::paragliding;
@@ -1369,6 +1488,7 @@ int main() {
     test_touchdown_and_replay();
     test_brake_release_and_turn_recovery();
     test_ground_launch_inflation_abort_and_replay();
+    test_forward_and_reverse_launch();
     test_light_wing_sheet_load_and_flight();
     test_lee_rotor_surges_and_asymmetric_collapse();
     test_small_crest_folds_one_side_in_wind_only();

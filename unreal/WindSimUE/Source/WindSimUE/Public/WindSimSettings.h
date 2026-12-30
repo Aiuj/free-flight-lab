@@ -28,7 +28,7 @@ struct WINDSIMUE_API FWindSimSavedSettings
     bool bFemalePilot = false;
     int32 VrBrakeMode = static_cast<int32>(FWindSimComfortSettings().VrBrakeMode);
     bool bSeated = true;
-    bool bHeadsetLean = false; // Leaning the body shifts the weight
+    bool bHeadsetLean = true; // Leaning the body shifts the weight
     FWindSimAerologySettings Aerology;
     float LaunchWindFromDeg = -1.0f; // Of the launch when saved. Negative in files older than P4-A14
 

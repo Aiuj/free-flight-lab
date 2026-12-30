@@ -3988,7 +3988,7 @@ void AWindSimFlightPawn::ActionResetIntroDefaults()
     ActionSetPilotGender(EWindSimPilotGender::Male);
     ApplyAerologySettings(FWindSimAerologySettings::ForSite(GetSelectedSite(), GetSelectedLaunch()));
     if (IsSelectedSiteLoaded()) ActionSelectRoute(INDEX_NONE);
-    ComfortSettings.bHeadsetLeanEnabled = false;
+    ComfortSettings.bHeadsetLeanEnabled = true;
     if (bSitePage) ShowChosenLaunch();
     SaveSettings();
     bVrMenuDirty = true;

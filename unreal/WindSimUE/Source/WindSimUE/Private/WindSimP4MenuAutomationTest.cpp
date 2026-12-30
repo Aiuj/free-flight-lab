@@ -220,14 +220,14 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWindSimLeanSettingTest, "WindSim.P4.HeadsetLea
 bool FWindSimLeanSettingTest::RunTest(const FString& Parameters)
 {
     (void)Parameters;
-    TestFalse(TEXT("Off by default (ADR-0010)"), FWindSimSavedSettings().bHeadsetLean);
+    TestTrue(TEXT("On by default (body position steers the harness)"), FWindSimSavedSettings().bHeadsetLean);
     const FString Path = FPaths::ProjectSavedDir() / TEXT("Tests/lean-settings.json");
     FWindSimSavedSettings Written;
-    Written.bHeadsetLean = true;
+    Written.bHeadsetLean = false;
     TestTrue(TEXT("Write"), Written.Save(Path));
     FWindSimSavedSettings Read;
     TestTrue(TEXT("Read"), FWindSimSavedSettings::Load(Path, Read));
-    TestTrue(TEXT("Kept"), Read.bHeadsetLean);
+    TestFalse(TEXT("Kept"), Read.bHeadsetLean);
     IFileManager::Get().Delete(*Path);
     return true;
 }

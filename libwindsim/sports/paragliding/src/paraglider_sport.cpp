@@ -896,10 +896,11 @@ void ParagliderSport::step_ground(Tick tick, SimTime t, const WorldQuery& world,
     // Target ground run speed along heading
     double target_speed_ms = 0.0;
     if (flight_phase_ == FlightPhase::GroundReady) {
-        target_speed_ms = (state_.run_throttle >= 0.0) ? (2.0 * state_.run_throttle)
+        // Allow a decisive forward run even before inflation starts (forward launch in light wind).
+        target_speed_ms = (state_.run_throttle >= 0.0) ? (3.8 * state_.run_throttle)
                                                        : (1.0 * state_.run_throttle);
     } else if (flight_phase_ == FlightPhase::Inflating) {
-        target_speed_ms = (state_.run_throttle >= 0.0) ? (3.5 * state_.run_throttle)
+        target_speed_ms = (state_.run_throttle >= 0.0) ? (4.5 * state_.run_throttle)
                                                        : (1.5 * state_.run_throttle);
     } else {
         // GroundHandling launch run: faster forward acceleration assisted by downslope,
@@ -941,7 +942,11 @@ void ParagliderSport::step_ground(Tick tick, SimTime t, const WorldQuery& world,
     const double ambient_headwind = -(wind_enu.x * h_hat.x + wind_enu.y * h_hat.y);
     const double headwind_rel = ambient_headwind + ground_speed_ms_;
     const double crosswind_rel = -(wind_enu.x * r_hat.x + wind_enu.y * r_hat.y);
-    const double v_inf = std::max(0.0, headwind_rel);
+    // Forward launch faces the takeoff/wind; reverse launch faces the canopy with wind on the
+    // pilot's back blowing into the open leading edge.
+    const bool facing_reverse = (ambient_headwind < -1.0);
+    const double reverse_wind = std::max(0.0, -ambient_headwind - ground_speed_ms_);
+    const double v_inf = facing_reverse ? reverse_wind : std::max(0.0, headwind_rel);
     const double v_air_eff = std::hypot(v_inf, crosswind_rel);
 
     // Update diagnostics for telemetry
@@ -970,7 +975,8 @@ void ParagliderSport::step_ground(Tick tick, SimTime t, const WorldQuery& world,
         canopy_pitch_rad_ = -kHalfPi;
         canopy_roll_rad_ = 0.0;
 
-        if (state_.riser_a > 0.15 || (state_.run_throttle > 0.5 && headwind_rel > 3.5)) {
+        if (state_.riser_a > 0.15 || (!facing_reverse && state_.run_throttle > 0.5 &&
+                                      (headwind_rel > 2.5 || ground_speed_ms_ > 2.3))) {
             flight_phase_ = FlightPhase::Inflating;
             emit_event("inflation_started", "Canopy inflation started", v_inf);
         }
@@ -979,10 +985,12 @@ void ParagliderSport::step_ground(Tick tick, SimTime t, const WorldQuery& world,
 
     if (flight_phase_ == FlightPhase::Inflating) {
         const double drive = state_.riser_a * clamp(v_inf / 3.5, 0.0, 2.0) * 0.55;
-        const double run_assist =
-            (state_.run_throttle > 0.5 && v_inf > 3.0) ? (0.25 * state_.run_throttle) : 0.0;
+        const double run_assist = (!facing_reverse && state_.run_throttle > 0.5 && v_inf > 1.8)
+                                      ? (0.40 * state_.run_throttle * clamp(v_inf / 3.2, 0.6, 1.5))
+                                      : 0.0;
         const double brake_check = 0.45 * brake_avg;
-        const double settle = (1.0 - state_.riser_a) * 0.35;
+        const double settle =
+            (1.0 - std::max(state_.riser_a, run_assist > 0.0 ? 0.85 : 0.0)) * 0.35;
         const double d_inf = drive + run_assist - brake_check - settle;
         inflation_progress_ = clamp(inflation_progress_ + d_inf * dt_s_, 0.0, 1.0);
         canopy_pitch_rad_ = -kHalfPi * (1.0 - inflation_progress_);
@@ -996,7 +1004,7 @@ void ParagliderSport::step_ground(Tick tick, SimTime t, const WorldQuery& world,
             canopy_pitch_rad_ = 0.0;
             flight_phase_ = FlightPhase::GroundHandling;
             emit_event("canopy_overhead", "Canopy stabilized overhead", v_air_eff);
-        } else if (inflation_progress_ <= 0.01 && state_.riser_a < 0.05) {
+        } else if (inflation_progress_ <= 0.01 && state_.riser_a < 0.05 && d_inf < 0.0) {
             inflation_progress_ = 0.0;
             canopy_pitch_rad_ = -kHalfPi;
             canopy_roll_rad_ = 0.0;
@@ -1033,8 +1041,9 @@ void ParagliderSport::step_ground(Tick tick, SimTime t, const WorldQuery& world,
     const bool pilot_committing = (state_.run_throttle > 0.20) || (v_air_eff >= 8.0) ||
                                   (downslope_sin > 0.12 && ground_speed_ms_ > 1.5);
 
-    if (std::abs(canopy_roll_rad_) < 0.45 && brake_avg < 0.65 && lift_n >= 0.80 * weight_n &&
-        pilot_committing) {
+    // Do not lift off backwards while still facing the wing in a reverse launch.
+    if (!facing_reverse && std::abs(canopy_roll_rad_) < 0.45 && brake_avg < 0.65 &&
+        lift_n >= 0.80 * weight_n && pilot_committing) {
         flight_phase_ = FlightPhase::Airborne;
         ground_contact_ = false;
         canopy_pitch_rad_ = 0.0;

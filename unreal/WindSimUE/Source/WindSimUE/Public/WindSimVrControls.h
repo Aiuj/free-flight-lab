@@ -55,7 +55,7 @@ struct FWindSimComfortSettings
     bool bDynamicVignetteEnabled = false;
     bool bStabilizedHorizonEnabled = false;
     bool bSeatedModeEnabled = true;
-    bool bHeadsetLeanEnabled = false;
+    bool bHeadsetLeanEnabled = true;
     EWindSimVrBrakeMode VrBrakeMode = EWindSimVrBrakeMode::Both;
     EWindSimComfortTunnelMode TunnelMode = EWindSimComfortTunnelMode::Medium;
     float MaxVignetteIntensity = 0.85f;
