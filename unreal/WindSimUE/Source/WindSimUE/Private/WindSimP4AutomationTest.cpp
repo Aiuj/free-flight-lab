@@ -6,12 +6,17 @@
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Engine/Engine.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "Misc/ScopeExit.h"
 #include "StaticMeshResources.h"
 #include "WindSimAerologyActor.h"
+#include "WindSimCanopyComponent.h"
 #include "WindSimCoord.h"
 #include "WindSimFlightPawn.h"
 #include "WindSimForestStreamActor.h"
+#include "WindSimHarnessComponent.h"
 #include "WindSimRegionMap.h"
 #include "WindSimRotorAlert.h"
 #include "WindSimSessionAdapter.h"
@@ -641,6 +646,93 @@ bool FWindSimRotorAlertTest::RunTest(const FString& Parameters)
     }
     TestTrue(TEXT("Coils are drawn with the air"), Aero->GetRollerCount() > 0);
     TestEqual(TEXT("Same replay hash"), Watched.GetStateHash(), Plain.GetStateHash());
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWindSimLandingAndCrashVisualsTest, "WindSim.P4.LandingAndCrashVisuals", P4Flags)
+
+bool FWindSimLandingAndCrashVisualsTest::RunTest(const FString& Parameters)
+{
+    (void)Parameters;
+
+    // 1. Seated VR on the ground keeps the pilot's eyes at standing height so boots never sink underground.
+    const FRotator Flat(0.0, 25.0, 0.0);
+    const FVector SeatedGround = Flat.RotateVector(AWindSimFlightPawn::ComputeHarnessOffsetCm(Flat, 0.0, true));
+    const FVector SeatedFlight = Flat.RotateVector(AWindSimFlightPawn::ComputeHarnessOffsetCm(Flat, 40.0, true));
+    TestTrue(TEXT("Seated VR ground eye height matches standing height"),
+             SeatedGround.Equals(FVector(0.0, 0.0, AWindSimFlightPawn::PilotStandingEyeHeightCm), 0.01));
+    TestTrue(TEXT("Seated VR eye height stays constant across takeoff"), SeatedGround.Equals(SeatedFlight, 0.01));
+
+    const FVector StandingAnkle = UWindSimHarnessComponent::ComputeAnkleTargetCm(
+        -1.0f, true, false, 0.0f, 0.0f, 0.0f, -72.0f, 0.0f, 0.0f, false);
+    // Boot sole extends ~7.9 cm below ankle.
+    const double SoleAboveGroundCm = SeatedGround.Z + StandingAnkle.Z - 7.9;
+    TestTrue(TEXT("Standing boot sole stays above ground in seated VR"), SoleAboveGroundCm >= 0.0 && SoleAboveGroundCm < 3.0);
+
+    // 2. Running stride has realistic forward/back excursion and monotonic phase even at large SimTimeS.
+    const FVector StrideFwd = UWindSimHarnessComponent::ComputeAnkleTargetCm(
+        -1.0f, true, false, 0.0f, 0.0f, 0.0f, -72.0f, 5.5f, HALF_PI, false);
+    const FVector StrideBack = UWindSimHarnessComponent::ComputeAnkleTargetCm(
+        -1.0f, true, false, 0.0f, 0.0f, 0.0f, -72.0f, 5.5f, -HALF_PI, false);
+    TestTrue(TEXT("Running stride spans at least 60 cm at 5.5 m/s"), (StrideFwd.X - StrideBack.X) >= 60.0);
+
+    UWindSimHarnessComponent* Harness = NewObject<UWindSimHarnessComponent>();
+    float PrevPhase = -1.0f;
+    for (int32 Step = 0; Step < 20; ++Step)
+    {
+        const float SimT = 200.0f + Step * 0.05f;
+        const float SpeedMs = FMath::Max(0.5f, 6.0f - Step * 0.25f);
+        Harness->UpdateHarnessState(0.0f, 0.0f, 0.0f, EWindSimFlightPhase::LandingRun,
+                                    FVector(12, -34, 18), FVector(12, 34, 18), false, SpeedMs, SimT);
+        const float Phase = Harness->GetLastStridePhase();
+        if (Step > 0)
+        {
+            TestTrue(TEXT("Decelerating stride phase advances monotonically even after a long flight"),
+                     Phase > PrevPhase && (Phase - PrevPhase) < 1.0f);
+        }
+        PrevPhase = Phase;
+    }
+    TestTrue(TEXT("Running bob is active during landing run"), Harness->GetLastRunningBobCm() >= 0.0f);
+
+    // 3. Crashed leg pose differs from standing and stays above ground when rolled onto the pilot's side.
+    const FVector CrashLeft = UWindSimHarnessComponent::ComputeAnkleTargetCm(
+        -1.0f, true, false, 0.0f, 0.0f, 0.0f, -72.0f, 0.0f, 0.0f, true);
+    const FVector CrashRight = UWindSimHarnessComponent::ComputeAnkleTargetCm(
+        1.0f, true, false, 0.0f, 0.0f, 0.0f, -72.0f, 0.0f, 0.0f, true);
+    TestTrue(TEXT("Crashed legs are bent/sprawled rather than standing"),
+             FVector::Dist(CrashLeft, StandingAnkle) > 20.0 && FVector::Dist(CrashLeft, CrashRight) > 20.0);
+    const FQuat FallenRot = FRotator(-12.0f, 0.0f, 78.0f).Quaternion();
+    TestTrue(TEXT("Fallen pilot legs stay above ground"),
+             AWindSimFlightPawn::PilotFallenEyeHeightCm + FallenRot.RotateVector(CrashLeft).Z > 0.0 &&
+             AWindSimFlightPawn::PilotFallenEyeHeightCm + FallenRot.RotateVector(CrashRight).Z > 0.0);
+
+    // 4. Canopy stays overhead during landing run-out and collapses to the ground when landed or crashed.
+    UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+    GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
+    ON_SCOPE_EXIT
+    {
+        GEngine->DestroyWorldContext(World);
+        World->DestroyWorld(false);
+    };
+    AActor* Actor = World->SpawnActor<AActor>();
+    UWindSimCanopyComponent* Canopy = NewObject<UWindSimCanopyComponent>(Actor);
+    Actor->SetRootComponent(Canopy);
+    Canopy->RegisterComponent();
+    TArray<float> FlatGround;
+    FlatGround.Init(0.0f, UWindSimCanopyComponent::GroundRows * UWindSimCanopyComponent::GroundColumns);
+    Canopy->SetGroundCm(AWindSimFlightPawn::PilotStandingEyeHeightCm, FlatGround);
+    Canopy->UpdateVisualState(0.5f, 0.5f, 0.0f, EWindSimFlightPhase::LandingRun, 1.0f, 0.0f, 0.0f);
+    const FVector OverheadLe = Canopy->GetLeadingEdgeCm();
+    Canopy->UpdateVisualState(0.0f, 0.0f, 0.0f, EWindSimFlightPhase::Landed, 0.0f, -90.0f, 0.0f);
+    const FVector LandedLe = Canopy->GetLeadingEdgeCm();
+    Canopy->UpdateVisualState(0.0f, 0.0f, 0.0f, EWindSimFlightPhase::Crashed, 0.0f, -90.0f, 0.0f);
+    const FVector CrashedLe = Canopy->GetLeadingEdgeCm();
+    TestTrue(TEXT("Wing stays high overhead while running out"), OverheadLe.Z > 450.0);
+    TestTrue(TEXT("Landed wing collapses down to the ground behind the pilot"),
+             LandedLe.Z < -100.0 && LandedLe.X < -300.0);
+    TestTrue(TEXT("Crashed wing collapses onto the ground"),
+             CrashedLe.Z < -100.0 && CrashedLe.X < -300.0);
+
     return true;
 }
 

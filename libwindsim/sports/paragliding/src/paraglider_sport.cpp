@@ -98,7 +98,8 @@ constexpr double kCrashSlopeNz = 0.68;     // Ground steeper than about 47 degre
 constexpr double kRunDecelMs2 = 1.7;       // Running the speed out under a flying wing
 constexpr double kRunDecelBrakeMs2 = 3.0;  // Extra with full brakes
 constexpr double kSlideDecelMs2 = 7.0;     // Body sliding on the ground
-constexpr double kWingDownS = 2.4;         // Overhead to the ground behind the pilot
+constexpr double kWingDownS = 2.8;         // Overhead to the ground behind the pilot (estimate)
+constexpr double kWingHoldMinS = 0.75;     // Keep wing overhead during initial touchdown flare
 constexpr double kCrashWingDownS = 1.5;
 constexpr double kCrashSettleS = 3.0;
 constexpr double kReserveCda = 56.0;       // Drag area of the reserve (m^2)
@@ -1314,13 +1315,18 @@ void ParagliderSport::step_landing(Tick tick, SimTime t, const WorldQuery& world
     state_.attitude = quat_from_heading_pitch_roll_enu(ground_heading_rad_, landing_pitch_rad_,
                                                        landing_roll_rad_);
 
-    // The wing stays up while the pilot runs, then goes down behind. Deep brakes bring it down.
+    // The wing stays overhead while the pilot runs out the landing (even through the initial
+    // touchdown flare), then stalls back and collapses onto the ground once speed drops or deep
+    // brakes are held past the flare.
     if (crashed) {
         inflation_progress_ = std::max(0.0, inflation_progress_ - dt_s_ / kCrashWingDownS);
-    } else if (inflation_progress_ < 1.0 || ground_speed_ms_ < 1.2 || brake_avg > 0.8) {
+    } else if (inflation_progress_ < 1.0 || ground_speed_ms_ < 1.2 ||
+               (brake_avg > 0.85 && landing_time_s_ > kWingHoldMinS)) {
         inflation_progress_ = std::max(0.0, inflation_progress_ - dt_s_ / kWingDownS);
     }
-    canopy_pitch_rad_ = -kHalfPi * (1.0 - inflation_progress_);
+    const double wing_down = 1.0 - inflation_progress_;
+    // Ease-in pitch so the wing pauses overhead as it loses airspeed, then accelerates down.
+    canopy_pitch_rad_ = -kHalfPi * wing_down * wing_down;
     state_.reserve = std::max(0.0, state_.reserve - dt_s_ / 2.0);
 
     const Vec3 wind_enu = world.wind(state_.position + Vec3{0.0, 0.0, 2.0}, t);

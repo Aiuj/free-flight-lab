@@ -54,6 +54,15 @@ public:
 
     void SetHarnessVisible(bool bInVisible);
 
+    /** Boot ankle target in harness frame (cm), shared by built-in and skeletal pilots (unit-testable). */
+    static FVector ComputeAnkleTargetCm(float SideF, bool bIsPod, bool bFemale, float SeatedBlend, float SpeedBar,
+                                        float ShiftY, float SeatZ, float GroundspeedMs, float StridePhase,
+                                        bool bCrashed = false);
+
+    /** Current integrated running stride phase (rad) and vertical bob (cm, desktop visual only). */
+    float GetLastStridePhase() const { return AccumulatedStridePhase; }
+    float GetLastRunningBobCm() const { return LastRunningBobCm; }
+
     /** Returns the cockpit vario screen center in HarnessPivot local space (cm) for inspection/tests. */
     FVector GetCockpitVarioLocalCenterCm() const { return LastCockpitScreenCenterCm; }
 
@@ -73,7 +82,7 @@ private:
     void BuildHarnessShape(float SeatedBlend, float SpeedBar);
     void RebuildPilotBodyGeometry(float SeatedBlend, float SpeedBar, float WeightShift,
                                   const FVector& LeftHandPos, const FVector& RightHandPos,
-                                  float GroundspeedMs, float SimTimeS);
+                                  float GroundspeedMs, float StridePhase, bool bCrashed);
     void RebuildExternalHeadGeometry(float WeightShift);
 
     UPROPERTY(Transient)
@@ -129,6 +138,10 @@ private:
     FVector LastLeftHand = FVector::ZeroVector;
     FVector LastRightHand = FVector::ZeroVector;
     float LastStridePhase = -100.0f;
+    float AccumulatedStridePhase = 0.0f;
+    float LastSimTimeS = -1.0f;
+    float LastRunningBobCm = 0.0f;
+    EWindSimFlightPhase LastPhase = EWindSimFlightPhase::Airborne;
     bool bLastExternalHead = false;
     bool bBuilt = false;
     FVector LastCockpitScreenCenterCm = FVector(44.0f, 0.0f, -38.0f);

@@ -52,6 +52,7 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 | P4-B18 | The game must appear in Steam after the install, even when Steam is open (owner report) | A→O | review | Claude, 2026-12-30 | Branch `p4/B16-site-packs`. The installer offers to close and reopen Steam. Human step 33 |
 | P4-B19 | Bypass OpenXR Toolkit for the game | A→O | review | Codex, 2026-12-30 | `p4/B19-openxr-toolkit`, d86ace7. CI passed, Unreal slot released. Human step 34 |
 | P4-B20 | More realistic take-off and handling on the ground (owner request) | A→O | review | Claude, 2026-12-30 | Branch `p4/B20-launch-and-handling`. [ADR-0037](../../decisions/0037-take-off-as-a-swinging-wing.md). All values *estimates*. Unreal slot released. Human step 35 |
+| P4-B21 | Realistic landing run, leg ground height, canopy collapse, and crash drone view (owner request) | A→O | review | Antigravity, 2026-12-31 | Branch `p4/B21-landing-and-crash`. All values *estimates*. Unreal slot released. Human check below |
 
 ## Next step
 
@@ -457,3 +458,10 @@ All on `22fbc68`:
 - This installer has the same version number as the one of `installer-b20`: tell them apart by the SHA-256.
 - On 2026-12-30 the owner asked to merge the branch into `main`, push it and put this installer in the release v0.2.0-alpha in place of the one of `installer-b20`, before review by another agent and before human step 35. The tag `v0.2.0-alpha` stays on `e4bb814`, while this installer is built from `22fbc68`.
 - Not checked by an agent: the installer was not run, because it would replace the game installed on this PC. Handling, comfort and picture in the headset (human step 35).
+
+## Checks for P4-B21 (2026-12-31, Ryzen 9 9950X, RTX 5080)
+
+- `scripts/ci.ps1`: passed on all four CMake presets (`win-debug`, `win-release` 21/21, `win-dev` 18/18, `win-release-core` 8/8), clang-format, ruff, dependency rule, and 180 Python tests.
+- `scripts/unreal.ps1 build` and `scripts/unreal.ps1 test`: passed (66/66, including new `WindSim.P4.LandingAndCrashVisuals`). Note: the first rerun saw a transient failure in unrelated `WindSim.P4.SiteDownload` (damaged archive check, same flake noted in P4-B19); rerun passed without edits.
+- Unreal slot released.
+- Not checked by an agent (human step 36): visual feel, comfort, and leg/wing/drone presentation during landing and crash on desktop and in the Meta Quest 3 headset (verify standing boots sit flush on the ground in seated VR, visible running strides during landing run-out, wing staying overhead then collapsing behind the pilot, and automatic crash drone view framing the fallen pilot and crumpled wing).

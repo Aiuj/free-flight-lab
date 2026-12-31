@@ -1430,6 +1430,12 @@ void AWindSimFlightPawn::Tick(float DeltaSeconds)
                 LeftHandTarget = FMath::Lerp(LeftHandTarget, FVector(34.0, -20.0, -30.0), CrashFall);
                 RightHandTarget = FMath::Lerp(RightHandTarget, FVector(22.0, 30.0, -52.0), CrashFall);
             }
+            else if (T.FlightPhase == EWindSimFlightPhase::Landed && !VrPose.bHmdActive)
+            {
+                // Wing is down on the ground: relax the hands to chest/waist height.
+                LeftHandTarget = FVector(16.0, -24.0, -34.0);
+                RightHandTarget = FVector(16.0, 24.0, -34.0);
+            }
             HarnessComponent->UpdateHarnessState(
                 static_cast<float>(T.AltitudeAglM),
                 T.AppliedSpeedBar,
@@ -2209,7 +2215,8 @@ void AWindSimFlightPawn::UpdateFlightEnd(const FWindSimTelemetry& T, float Delta
         return;
     }
     FlightEndedS += DeltaSeconds;
-    if (FlightEndedS >= EndMenuDelayS)
+    const float MenuDelayS = HasCrashed() ? CrashEndMenuDelayS : EndMenuDelayS;
+    if (FlightEndedS >= MenuDelayS)
     {
         bEndMenuShown = true;
         ActionToggleMenu();
@@ -2338,10 +2345,10 @@ void AWindSimFlightPawn::UpdateBrakeHaptics(const FWindSimTelemetry& Telemetry, 
 FVector AWindSimFlightPawn::ComputeHarnessOffsetCm(
     const FRotator& PawnWorldRotation, double AltitudeAglM, bool bSeatedVrMode, float Fallen)
 {
-    // In seated VR mode, keep eye height constant across takeoff so the camera never
-    // unexpectedly drops 40 cm right as the pilot lifts off (prevents vertical vection).
+    // In seated VR mode, keep eye height constant across takeoff at standing height so the camera
+    // never drops 40 cm at lift-off (no vertical vection) AND the pilot's legs never sink into the ground.
     const float UprightCm = bSeatedVrMode
-        ? PilotSeatedEyeHeightCm
+        ? PilotStandingEyeHeightCm
         : FMath::Lerp(PilotStandingEyeHeightCm, PilotSeatedEyeHeightCm,
                       FMath::SmoothStep(1.0f, 8.0f, static_cast<float>(AltitudeAglM)));
     const float EyeCm = FMath::Lerp(UprightCm, PilotFallenEyeHeightCm, FMath::SmoothStep(0.0f, 1.0f, Fallen));
@@ -2431,14 +2438,48 @@ void AWindSimFlightPawn::UpdateComfortVisuals(const FWindSimTelemetry& Telemetry
         // The eye offset is expressed in world up so that rolling into a turn
         // does not swing the head sideways around the contact point.
         const bool bSeatedVr = bHmdActive && ComfortSettings.bSeatedModeEnabled;
-        // After a crash the pilot goes down. Slower in the headset; the view itself never tilts.
+        // After a crash the pilot goes down, then a drone view frames the fallen pilot and collapsed wing.
         if (Telemetry.FlightPhase != EWindSimFlightPhase::Crashed)
         {
             CrashFall = 0.0f;
+            CrashElapsedS = 0.0f;
+            if (bCrashDroneCamera)
+            {
+                bCrashDroneCamera = false;
+                if (!bSiteCamera && bExternalCamera != bSavedExternalBeforeCrash)
+                {
+                    bExternalCamera = bSavedExternalBeforeCrash;
+                    ChaseHeading.Reset();
+                    ExternalOrbitYawDeg = 0.0f;
+                    ExternalOrbitPitchDeg = ChaseDefaultPitchDeg;
+                }
+            }
         }
         else if (!IsSimulationPausedForUi())
         {
-            CrashFall = FMath::Min(1.0f, CrashFall + DeltaSeconds / (bHmdActive ? 1.6f : 0.7f));
+            CrashFall = FMath::Min(1.0f, CrashFall + DeltaSeconds / (bHmdActive ? 1.5f : 0.7f));
+            CrashElapsedS += DeltaSeconds;
+            const float DroneDelayS = bHmdActive ? CrashDroneDelayVrS : CrashDroneDelayDesktopS;
+            if (!bCrashDroneCamera && CrashElapsedS >= DroneDelayS && !bHoldReviewInput &&
+                Telemetry.SportMode == EWindSimSportMode::Paragliding)
+            {
+                bCrashDroneCamera = true;
+                bSavedExternalBeforeCrash = bExternalCamera;
+                if (!bExternalCamera)
+                {
+                    bExternalCamera = true;
+                    ChaseHeading.Reset();
+                    ExternalOrbitYawDeg = 38.0f;
+                    ExternalOrbitPitchDeg = CrashDronePitchDeg;
+                    bVrMenuDirty = true;
+                    bVrMenuPlacementPending = true;
+                }
+            }
+            if (bCrashDroneCamera && !bHmdActive)
+            {
+                // Gentle drone orbit on desktop; VR stays steady with a level horizon for comfort.
+                ExternalOrbitYawDeg = FMath::UnwindDegrees(ExternalOrbitYawDeg + CrashDroneOrbitRateDegS * DeltaSeconds);
+            }
         }
         HarnessPivot->SetRelativeLocationAndRotation(
             ComputeHarnessOffsetCm(GetActorRotation(), Telemetry.AltitudeAglM, bSeatedVr, CrashFall), StabilizeOffset);
@@ -2450,15 +2491,18 @@ void AWindSimFlightPawn::UpdateComfortVisuals(const FWindSimTelemetry& Telemetry
         HarnessComponent->SetRelativeRotation(CraftInRig * FRotator(-12.0f * Fallen, 0.0f, 78.0f * Fallen).Quaternion());
 
         const bool bIsDrift = (Telemetry.SportMode == EWindSimSportMode::DriftPoint);
+        const bool bChaseNow = bExternalCamera && Telemetry.bValid && !bIsDrift;
         PilotRigOffsetCm = bHmdActive ? -VrCalibration.NeutralHmdPosCm : FVector::ZeroVector;
-        if (bChase)
+        if (bChaseNow)
         {
             UpdateChaseCamera(Telemetry, DeltaSeconds, bHmdActive);
         }
         else
         {
+            const float RunBobCm = (!bHmdActive && HarnessComponent != nullptr)
+                ? HarnessComponent->GetLastRunningBobCm() : 0.0f;
             CameraGimbal->SetRelativeLocationAndRotation(
-                PilotRigOffsetCm,
+                PilotRigOffsetCm + FVector(0.0f, 0.0f, RunBobCm),
                 bHmdActive ? FRotator::ZeroRotator : FRotator(LookPitchDeg, LookYawDeg, 0));
             if (PilotCamera != nullptr)
             {
@@ -2482,11 +2526,15 @@ void AWindSimFlightPawn::UpdateChaseCamera(const FWindSimTelemetry& Telemetry, f
     const float Dt = IsSimulationPausedForUi() ? 0.0f : DeltaSeconds;
     const bool bPlaced = ChaseHeading.Update(GetActorQuat(), GetActorLocation(), Dt);
 
-    // Midway between pilot and wing. Moving exactly with the glider keeps it steady in view;
-    // only the heading trails behind.
-    const FVector Focus = HarnessPivot->GetComponentLocation() + FVector(0.0, 0.0, ReviewFocusUpCm);
+    // Midway between pilot and wing in flight, or focused low on the fallen pilot and collapsed wing on a crash.
+    const bool bCrashShot = bCrashDroneCamera && Telemetry.FlightPhase == EWindSimFlightPhase::Crashed;
+    const FVector CrashBack = FRotator(0.0f, ChaseHeading.YawDeg, 0.0f).Vector() * (-110.0f);
+    const FVector Focus = bCrashShot
+        ? (HarnessPivot->GetComponentLocation() + CrashBack + FVector(0.0, 0.0, 55.0))
+        : (HarnessPivot->GetComponentLocation() + FVector(0.0, 0.0, ReviewFocusUpCm));
+    const float DistCm = bCrashShot ? CrashDroneDistanceCm : ReviewChaseDistanceCm;
     const FRotator Orbit(ExternalOrbitPitchDeg, ChaseHeading.YawDeg + ExternalOrbitYawDeg, 0.0f);
-    FVector Eye = Focus - Orbit.Vector() * ReviewChaseDistanceCm;
+    FVector Eye = Focus - Orbit.Vector() * DistCm;
 
     // Launch is on a slope, so the ground behind the pilot is higher: climb over it.
     const auto RaiseAbove = [this](const FVector& Point, double ClearanceCm)
@@ -3787,6 +3835,7 @@ void AWindSimFlightPawn::ActionCycleHarness()
 
 void AWindSimFlightPawn::ActionToggleCameraView()
 {
+    bCrashDroneCamera = false;
     bExternalCamera = !bExternalCamera;
     ChaseHeading.Reset(); // start right behind the glider
     ExternalOrbitYawDeg = 0.0f;

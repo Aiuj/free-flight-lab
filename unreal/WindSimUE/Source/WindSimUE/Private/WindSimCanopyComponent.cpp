@@ -873,7 +873,7 @@ void UWindSimCanopyComponent::RebuildCanopyGeometry(float LeftBrake, float Right
     const bool bCrashed = Phase == EWindSimFlightPhase::Crashed;
     const float Down = (bCrashed || Phase == EWindSimFlightPhase::LandingRun) ? 1.0f - InflationProgress
         : (Phase == EWindSimFlightPhase::Landed) ? 1.0f : 0.0f;
-    const float Lay = FMath::SmoothStep(0.55f, 1.0f, Down);
+    const float Lay = FMath::SmoothStep(0.45f, 1.0f, Down);
     const float LaidRiseCm = FMath::Clamp(GroundRiseAt(-0.95f * CanopyHeightCm, 0.0f), -300.0f, 300.0f);
     switch (Phase)
     {
@@ -903,13 +903,18 @@ void UWindSimCanopyComponent::RebuildCanopyGeometry(float LeftBrake, float Right
         case EWindSimFlightPhase::Landed:
         case EWindSimFlightPhase::Crashed:
         {
-            // Stays filled while it is overhead, empties on the way down.
-            EffectiveInflation = 1.0f - 0.92f * FMath::SmoothStep(0.15f, 1.0f, Down);
+            // Stays filled overhead while the pilot runs out the landing, then empties and slumps onto the ground.
+            const float BrakeAvg = 0.5f * (LeftBrake + RightBrake);
+            const float OverheadTiltDeg = (Phase == EWindSimFlightPhase::LandingRun && Down < 0.05f)
+                ? (4.0f + BrakeAvg * 10.0f)
+                : 0.0f;
+            EffectiveInflation = 1.0f - 0.95f * FMath::SmoothStep(0.10f, 1.0f, Down);
             const float LineCm = (CanopyHeightCm - 24.0f) * 0.95f;
             const float BelowPivot = GroundBelowEyeCm + 24.0f - LaidRiseCm - 12.0f;
             const float LaidTiltDeg = 90.0f + FMath::RadiansToDegrees(
                 FMath::Asin(FMath::Clamp(BelowPivot / LineCm, -0.7f, 0.7f)));
-            BackTiltDeg = LaidTiltDeg * FMath::SmoothStep(0.0f, 1.0f, Down);
+            const float FallCurve = FMath::Lerp(Down * Down, FMath::SmoothStep(0.0f, 1.0f, Down), 0.35f);
+            BackTiltDeg = FMath::Lerp(OverheadTiltDeg, LaidTiltDeg, FallCurve);
             break;
         }
     }
@@ -917,7 +922,7 @@ void UWindSimCanopyComponent::RebuildCanopyGeometry(float LeftBrake, float Right
     if (bStanding) GroundTiltDeg = BackTiltDeg;
 
     const float SmoothInfl = FMath::SmoothStep(0.0f, 1.0f, EffectiveInflation);
-    const float SpanScale = FMath::Lerp(FMath::Lerp(0.58f, 1.0f, SmoothInfl), bCrashed ? 0.62f : 0.86f, Lay);
+    const float SpanScale = FMath::Lerp(FMath::Lerp(0.58f, 1.0f, SmoothInfl), bCrashed ? 0.55f : 0.74f, Lay);
     const float LineLengthScale = FMath::Lerp(FMath::Lerp(0.88f, 1.0f, SmoothInfl), 0.95f, Lay);
     // Turns the hanging section the rest of the way onto its back.
     const float LayChordRad = Lay * FMath::DegreesToRadians(180.0f - BackTiltDeg);
@@ -1097,8 +1102,8 @@ void UWindSimCanopyComponent::RebuildCanopyGeometry(float LeftBrake, float Right
                 if (Lay > 0.0f)
                 {
                     // Heaps of loose cloth, higher after a crash. The section is upside down: up is negative.
-                    const float Heap = 0.5f + 0.5f * FMath::Sin(U * PI * (bCrashed ? 9.0f : 15.0f) + 1.7f * FMath::Sin(Ct * 5.0f + U * 11.0f));
-                    LocalNormalDisp -= Lay * (bCrashed ? 46.0f : 13.0f) * Heap;
+                    const float Heap = 0.5f + 0.5f * FMath::Sin(U * PI * (bCrashed ? 9.0f : 13.0f) + 1.7f * FMath::Sin(Ct * 5.0f + U * 11.0f));
+                    LocalNormalDisp -= Lay * (bCrashed ? 52.0f : 24.0f) * Heap;
                     SectionX = RawX * CosLay - LocalNormalDisp * SinLay;
                     LocalNormalDisp = RawX * SinLay + LocalNormalDisp * CosLay;
                 }

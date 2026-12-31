@@ -19,28 +19,6 @@ namespace
 {
     using WindSimPilotRig::SolveTwoBoneIK;
 
-    /** Boot targets shared by the built-in and the skeletal pilot, in cm in the harness frame. */
-    FVector ComputeAnkleTarget(float SideF, bool bIsPod, bool bFemale, float SeatedBlend, float SpeedBar,
-                               float ShiftY, float SeatZ, float GroundspeedMs, float SimTimeS)
-    {
-        const bool bRunning = (SeatedBlend < 0.15f) && (GroundspeedMs > 0.4f);
-        const float StrideFreq = FMath::Clamp(GroundspeedMs * 2.2f, 2.5f, 9.5f);
-        const float StrideAmp = bRunning ? FMath::Clamp(GroundspeedMs * 3.5f, 4.0f, 16.0f) : 0.0f;
-
-        // Standing / running foot target (on launch ground, Z ~ -162 cm below eye)
-        const float Phase = SimTimeS * StrideFreq + (SideF > 0.0f ? PI : 0.0f);
-        const float StrideX = FMath::Sin(Phase) * StrideAmp;
-        const float StrideLiftZ = FMath::Max(0.0f, FMath::Cos(Phase)) * (StrideAmp * 0.45f);
-        const FVector StandingFoot(6.0f + StrideX, ShiftY + SideF * (bFemale ? 12.2f : 13.5f), -158.0f + StrideLiftZ);
-
-        // Open harness: seated, boots move forward onto the speed bar. Pod: legs stretched in the cocoon.
-        const FVector SeatedFoot = bIsPod
-            ? FVector(86.0f + SpeedBar * 6.0f, ShiftY + SideF * 9.0f, SeatZ + 11.0f)
-            : FVector(54.0f + SpeedBar * 24.0f, ShiftY + SideF * (bFemale ? 13.0f : 14.5f),
-                      SeatZ - 24.0f + SpeedBar * 16.0f);
-        return FMath::Lerp(StandingFoot, SeatedFoot, SeatedBlend);
-    }
-
     struct FHarnessMeshBuf
     {
         TArray<FVector> V;
@@ -344,7 +322,7 @@ void UWindSimHarnessComponent::OnRegister()
     if (!bBuilt)
     {
         RebuildHarnessGeometry(1.0f, 0.0f, 0.0f);
-        RebuildPilotBodyGeometry(1.0f, 0.0f, 0.0f, FVector(12.0f, -34.0f, 18.0f), FVector(12.0f, 34.0f, 18.0f), 0.0f, 0.0f);
+        RebuildPilotBodyGeometry(1.0f, 0.0f, 0.0f, FVector(12.0f, -34.0f, 18.0f), FVector(12.0f, 34.0f, 18.0f), 0.0f, 0.0f, false);
         RebuildExternalHeadGeometry(0.0f);
     }
 }
@@ -599,7 +577,7 @@ void UWindSimHarnessComponent::SetPilotGender(EWindSimPilotGender NewGender)
         RebuildPilotBodyGeometry(SBlend, SBar, WShift,
                                  LastLeftHand.IsNearlyZero() ? FVector(12.0f, -34.0f, 18.0f) : LastLeftHand,
                                  LastRightHand.IsNearlyZero() ? FVector(12.0f, 34.0f, 18.0f) : LastRightHand,
-                                 0.0f, 0.0f);
+                                 0.0f, 0.0f, false);
         RebuildExternalHeadGeometry(WShift);
     }
 }
@@ -620,7 +598,7 @@ void UWindSimHarnessComponent::ApplyHarnessSpec(const FWindSimHarnessSpec& NewSp
         RebuildPilotBodyGeometry(SBlend, SBar, WShift,
                                  LastLeftHand.IsNearlyZero() ? FVector(12.0f, -34.0f, 18.0f) : LastLeftHand,
                                  LastRightHand.IsNearlyZero() ? FVector(12.0f, 34.0f, 18.0f) : LastRightHand,
-                                 0.0f, 0.0f);
+                                 0.0f, 0.0f, false);
     }
 }
 
@@ -650,6 +628,37 @@ void UWindSimHarnessComponent::SetHarnessVisible(bool bInVisible)
     ShowCustomPilot(bInVisible && bHasCustomPilotMesh, bLastExternalHead);
 }
 
+FVector UWindSimHarnessComponent::ComputeAnkleTargetCm(float SideF, bool bIsPod, bool bFemale, float SeatedBlend,
+                                                       float SpeedBar, float ShiftY, float SeatZ, float GroundspeedMs,
+                                                       float StridePhase, bool bCrashed)
+{
+    if (bCrashed)
+    {
+        // Relaxed, slightly bent legs on the ground when the pilot has fallen onto their side.
+        return (SideF < 0.0f)
+            ? FVector(24.0f, ShiftY - 18.0f, SeatZ - 58.0f)
+            : FVector(42.0f, ShiftY + 15.0f, SeatZ - 46.0f);
+    }
+
+    const float RunningWeight = (SeatedBlend < 0.15f)
+        ? FMath::Clamp((GroundspeedMs - 0.15f) / 0.65f, 0.0f, 1.0f)
+        : 0.0f;
+    const float StrideAmp = RunningWeight * FMath::Clamp(GroundspeedMs * 6.5f, 8.0f, 38.0f);
+
+    // Standing / running foot target: ankle at -157 cm so the boot sole (~7.9 cm below) rests flush on ground.
+    const float Phase = StridePhase + (SideF > 0.0f ? PI : 0.0f);
+    const float StrideX = FMath::Sin(Phase) * StrideAmp;
+    const float StrideLiftZ = FMath::Max(0.0f, FMath::Cos(Phase)) * (StrideAmp * 0.48f);
+    const FVector StandingFoot(6.0f + StrideX, ShiftY + SideF * (bFemale ? 12.2f : 13.5f), -157.0f + StrideLiftZ);
+
+    // Open harness: seated, boots move forward onto the speed bar. Pod: legs stretched in the cocoon.
+    const FVector SeatedFoot = bIsPod
+        ? FVector(86.0f + SpeedBar * 6.0f, ShiftY + SideF * 9.0f, SeatZ + 11.0f)
+        : FVector(54.0f + SpeedBar * 24.0f, ShiftY + SideF * (bFemale ? 13.0f : 14.5f),
+                  SeatZ - 24.0f + SpeedBar * 16.0f);
+    return FMath::Lerp(StandingFoot, SeatedFoot, SeatedBlend);
+}
+
 void UWindSimHarnessComponent::UpdateHarnessState(float AltitudeAglM, float SpeedBar, float WeightShift,
                                                   EWindSimFlightPhase Phase,
                                                   const FVector& LeftHandTargetPos, const FVector& RightHandTargetPos,
@@ -658,6 +667,7 @@ void UWindSimHarnessComponent::UpdateHarnessState(float AltitudeAglM, float Spee
                                                   float SimTimeS)
 {
     const bool bAirborne = (Phase == EWindSimFlightPhase::Airborne);
+    const bool bCrashed = (Phase == EWindSimFlightPhase::Crashed);
     const float SeatedBlend = bAirborne ? FMath::SmoothStep(1.0f, 5.0f, AltitudeAglM) : 0.0f;
     SpeedBar = FMath::Clamp(SpeedBar, 0.0f, 1.0f);
     WeightShift = FMath::Clamp(WeightShift, -1.0f, 1.0f);
@@ -672,15 +682,34 @@ void UWindSimHarnessComponent::UpdateHarnessState(float AltitudeAglM, float Spee
         RebuildHarnessGeometry(SeatedBlend, SpeedBar, WeightShift);
     }
 
-    // Pilot body (arms, hands, torso, legs, boots) is ALWAYS visible in both 1st-person and external camera!
-    const bool bRunning = !bAirborne && GroundspeedMs > 0.4f;
-    const float StridePhase = bRunning ? (SimTimeS * FMath::Clamp(GroundspeedMs * 2.2f, 2.5f, 9.5f)) : 0.0f;
+    // Integrate stride phase from delta time so decelerating after a long flight never aliases or runs backwards.
+    const bool bRunning = !bAirborne && !bCrashed && GroundspeedMs > 0.15f;
+    if (LastSimTimeS < 0.0f || SimTimeS < LastSimTimeS || bAirborne || bCrashed)
+    {
+        AccumulatedStridePhase = 0.0f;
+    }
+    else if (bRunning)
+    {
+        const float DtSim = FMath::Clamp(SimTimeS - LastSimTimeS, 0.0f, 0.2f);
+        const float StrideFreq = FMath::Clamp(GroundspeedMs * 2.1f, 3.2f, 11.0f);
+        AccumulatedStridePhase += DtSim * StrideFreq;
+        if (AccumulatedStridePhase > UE_TWO_PI * 1000.0f)
+        {
+            AccumulatedStridePhase = FMath::Fmod(AccumulatedStridePhase, UE_TWO_PI);
+        }
+    }
+    LastSimTimeS = SimTimeS;
+
+    const float RunningWeight = bRunning ? FMath::Clamp((GroundspeedMs - 0.15f) / 0.65f, 0.0f, 1.0f) : 0.0f;
+    const float BobAmp = RunningWeight * FMath::Clamp(GroundspeedMs * 0.7f, 1.0f, 4.2f);
+    LastRunningBobCm = BobAmp * FMath::Abs(FMath::Sin(AccumulatedStridePhase));
 
     const bool bGenderDirty = (PilotGender != LastBuiltPilotGender);
-    const bool bBodyDirty = bHarnessDirty || bGenderDirty ||
+    const bool bPhaseDirty = (Phase != LastPhase);
+    const bool bBodyDirty = bHarnessDirty || bGenderDirty || bPhaseDirty ||
         FVector::DistSquared(LeftHandTargetPos, LastLeftHand) > 0.25f ||
         FVector::DistSquared(RightHandTargetPos, LastRightHand) > 0.25f ||
-        FMath::Abs(StridePhase - LastStridePhase) > 0.08f;
+        FMath::Abs(AccumulatedStridePhase - LastStridePhase) > 0.04f;
 
     if (bBodyDirty)
     {
@@ -688,7 +717,7 @@ void UWindSimHarnessComponent::UpdateHarnessState(float AltitudeAglM, float Spee
         {
             RebuildPilotBodyGeometry(SeatedBlend, SpeedBar, WeightShift,
                                      LeftHandTargetPos, RightHandTargetPos,
-                                     GroundspeedMs, SimTimeS);
+                                     GroundspeedMs, AccumulatedStridePhase, bCrashed);
         }
     }
     if (CustomPilotMesh != nullptr && bHasCustomPilotMesh && (bBodyDirty || bExternalCameraActive != bLastExternalHead))
@@ -700,10 +729,10 @@ void UWindSimHarnessComponent::UpdateHarnessState(float AltitudeAglM, float Spee
         Pose.LeftHand = LeftHandTargetPos;
         Pose.RightHand = RightHandTargetPos;
         Pose.LateralShiftCm = WeightShift * 9.5f;
-        Pose.LeftAnkle = ComputeAnkleTarget(-1.0f, bIsPod, bFemale, SeatedBlend, SpeedBar, Pose.LateralShiftCm,
-                                            SeatZ, GroundspeedMs, SimTimeS);
-        Pose.RightAnkle = ComputeAnkleTarget(1.0f, bIsPod, bFemale, SeatedBlend, SpeedBar, Pose.LateralShiftCm,
-                                             SeatZ, GroundspeedMs, SimTimeS);
+        Pose.LeftAnkle = ComputeAnkleTargetCm(-1.0f, bIsPod, bFemale, SeatedBlend, SpeedBar, Pose.LateralShiftCm,
+                                              SeatZ, GroundspeedMs, AccumulatedStridePhase, bCrashed);
+        Pose.RightAnkle = ComputeAnkleTargetCm(1.0f, bIsPod, bFemale, SeatedBlend, SpeedBar, Pose.LateralShiftCm,
+                                               SeatZ, GroundspeedMs, AccumulatedStridePhase, bCrashed);
         Pose.bHideHead = !bExternalCameraActive;
         Pose.bHideShins = bIsPod && SeatedBlend >= 0.35f;
         Pose.bHideFeet = bCustomPilotNeedsGear;
@@ -714,8 +743,9 @@ void UWindSimHarnessComponent::UpdateHarnessState(float AltitudeAglM, float Spee
     {
         LastLeftHand = LeftHandTargetPos;
         LastRightHand = RightHandTargetPos;
-        LastStridePhase = StridePhase;
+        LastStridePhase = AccumulatedStridePhase;
         LastBuiltPilotGender = PilotGender;
+        LastPhase = Phase;
     }
 
     // External-camera-only helmet/head so it never clips the 1st-person camera
@@ -1031,7 +1061,7 @@ void UWindSimHarnessComponent::BuildHarnessShape(float SeatedBlend, float SpeedB
         const float HipX = FMath::Lerp(-6.5f, -1.5f, SeatedBlend);
         const FVector HipPoint = At(HipX, SideF * (bFemale ? 10.5f : 11.0f), 6.5f);
         const FVector Knee = SolveTwoBoneIK(HipPoint,
-            ComputeAnkleTarget(SideF, bIsPod, bFemale, SeatedBlend, SpeedBar, ShiftY, SeatZ, 0.0f, 0.0f), 43.0f, 42.0f,
+            ComputeAnkleTargetCm(SideF, bIsPod, bFemale, SeatedBlend, SpeedBar, ShiftY, SeatZ, 0.0f, 0.0f), 43.0f, 42.0f,
             FVector(34.0f, SideF * 8.0f, 18.0f));
         const FVector Thigh = (Knee - HipPoint).GetSafeNormal();
         const FVector Out = FVector::VectorPlaneProject(FVector(0, SideF, 0), Thigh).GetSafeNormal();
@@ -1125,7 +1155,7 @@ void UWindSimHarnessComponent::BuildHarnessShape(float SeatedBlend, float SpeedB
 
 void UWindSimHarnessComponent::RebuildPilotBodyGeometry(float SeatedBlend, float SpeedBar, float WeightShift,
                                                         const FVector& LeftHandPos, const FVector& RightHandPos,
-                                                        float GroundspeedMs, float SimTimeS)
+                                                        float GroundspeedMs, float StridePhase, bool bCrashed)
 {
     if (PilotBodyMesh == nullptr)
     {
@@ -1244,8 +1274,8 @@ void UWindSimHarnessComponent::RebuildPilotBodyGeometry(float SeatedBlend, float
         const float SideF = (SideIdx == 0) ? -1.0f : 1.0f;
         const FVector Hip(2.5f, ShiftY + SideF * (bFemale ? 11.8f : 11.5f), SeatZ + 6.5f);
 
-        const FVector Ankle = ComputeAnkleTarget(SideF, bIsPod, bFemale, SeatedBlend, SpeedBar, ShiftY, SeatZ,
-                                                 GroundspeedMs, SimTimeS);
+        const FVector Ankle = ComputeAnkleTargetCm(SideF, bIsPod, bFemale, SeatedBlend, SpeedBar, ShiftY, SeatZ,
+                                                   GroundspeedMs, StridePhase, bCrashed);
 
         // Forward knee pole hint
         const FVector KneePole(34.0f, SideF * 8.0f, 18.0f);

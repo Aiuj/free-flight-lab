@@ -1352,8 +1352,9 @@ void test_landing_run_and_crash() {
     check(flared.end.landing_outcome == LandingOutcome::Soft && flared.saw_run &&
               flared.end.flight_phase == FlightPhase::Landed && flared.end.touchdown,
           "A flared landing into wind is soft and ends the flight");
-    check(flared.end.inflation_progress == 0.0 && flared.ground_s > 1.5,
-          "The wing comes down before the flight ends");
+    check(flared.end.inflation_progress == 0.0 && flared.ground_s > 2.5,
+          "The wing stays overhead briefly, then comes down before the flight ends");
+    check(flared.end.canopy_pitch_rad < -1.55, "The wing lies flat on the ground once landed");
     check(flared.events == Names({"touchdown", "flight_ended"}), "Landing events in order");
     check(flared.replays, "A landing replays with identical state hashes");
 

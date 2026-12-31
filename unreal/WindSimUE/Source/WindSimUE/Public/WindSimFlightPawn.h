@@ -458,6 +458,7 @@ public:
     FString GetPilotGenderLabel() const;
     bool IsIntroGroundStartSelected() const { return bIntroGroundStart; }
     bool IsExternalCameraActive() const { return bExternalCamera; }
+    bool IsCrashDroneCameraActive() const { return bCrashDroneCamera; }
     const FWindSimControlInput& GetControlInput() const { return CurrentInput; }
     const FWindSimTrackingLossState& GetTrackingLossState() const { return TrackingLossState; }
     const FWindSimComfortSettings& GetComfortSettings() const { return ComfortSettings; }
@@ -757,12 +758,21 @@ private:
 
     // End of the flight: show the result for a moment, then the menu, once.
     static constexpr float EndMenuDelayS = 4.0f;
+    static constexpr float CrashEndMenuDelayS = 6.0f;
+    static constexpr float CrashDroneDelayDesktopS = 1.0f;
+    static constexpr float CrashDroneDelayVrS = 1.5f;
+    static constexpr float CrashDroneDistanceCm = 760.0f;
+    static constexpr float CrashDronePitchDeg = -22.0f;
+    static constexpr float CrashDroneOrbitRateDegS = 14.0f;
     double LiftoffS = -1.0;
     double ContactS = -1.0;
     double ContactGroundspeedMs = 0.0;
     float FlightEndedS = 0.0f;
     bool bEndMenuShown = false;
     float CrashFall = 0.0f; // [0, 1] pilot falling over after a crash
+    float CrashElapsedS = 0.0f;
+    bool bCrashDroneCamera = false;
+    bool bSavedExternalBeforeCrash = false;
 
     // Headset link (Quest over Link or Air Link): pause and wait instead of closing the program.
     static constexpr float HeadsetLostExitS = 180.0f;
