@@ -1,0 +1,104 @@
+{
+  "schema_version": 0,
+  "id": "saint-andre-chalvet-p3-calm-morning",
+  "description": "P3 calm morning: light breeze onto the launch, stable air, no turbulence. All values are estimates. Thermals come from the site file. \"conditions\" are the menu settings that give \"wind\"; WindSim.P3.ScenarioPresets checks that both agree.",
+  "sport_id": "paragliding",
+  "start_mode": "ground_launch",
+  "site": {
+    "id": "saint-andre-chalvet",
+    "manifest": "sites/saint-andre-chalvet/manifest.json"
+  },
+  "equipment": {
+    "id": "generic-en-b-p0",
+    "file": "equipment/paragliding/generic-en-b-p0.json",
+    "pilot_harness_mass_kg": 85.0
+  },
+  "simulation": {
+    "tick_rate_hz": 1000,
+    "integrator": "rk4",
+    "duration_s": 60,
+    "stop_on_touchdown": true,
+    "seed": 20261220
+  },
+  "atmosphere": {
+    "model": "isa",
+    "temperature_offset_c": 0.0
+  },
+  "conditions": {
+    "breeze_ms": 2.778,
+    "from_deg": 225.0,
+    "instability_level": 0,
+    "month": 6,
+    "hour": 8.0,
+    "weather": "clear",
+    "turbulence_mode": 0
+  },
+  "wind": {
+    "type": "synthetic_soaring",
+    "from_deg": 225.0,
+    "speed_ms": 2.778,
+    "intensity": "light",
+    "thermals": {
+      "file": "thermal/thermals.json",
+      "predictability": "living",
+      "month": 6,
+      "seed": 1
+    },
+    "airmass_instability": 0.0,
+    "time_of_day_hours": 8.0,
+    "diurnal_scaling_enabled": true,
+    "wind_coupled_thermal_lean": true,
+    "surface_layer": true,
+    "slope": {
+      "upwind_m": 100.0,
+      "downwind_m": 20.0,
+      "gain": 2.5,
+      "min": -0.35,
+      "max": 0.72,
+      "decay_height_m": 165.0
+    },
+    "thermal": {
+      "center_enu_m": [
+        -180.0,
+        -80.0
+      ],
+      "reference_alt_m": 250.0,
+      "radius_m": 88.0,
+      "mean_ms": 0.0,
+      "variation_ms": 0.0
+    }
+  },
+  "initial_state": {
+    "frame": "site_enu_m",
+    "position_m": [
+      -946.8,
+      855.6,
+      1548.5
+    ],
+    "heading_deg": 225.0,
+    "pitch_deg": 0.0,
+    "roll_deg": 0.0
+  },
+  "commands": [
+    {
+      "time_s": 0.0,
+      "brake_left": 0.1,
+      "brake_right": 0.1,
+      "weight_shift": 0.0,
+      "speed_bar": 0,
+      "riser_a": 1.0,
+      "run_throttle": 1,
+      "ground_yaw_rate": 0.0
+    },
+    {
+      "time_s": 6,
+      "brake_left": 0.1,
+      "brake_right": 0.1,
+      "weight_shift": 0.0,
+      "speed_bar": 0.0,
+      "riser_a": 0.0,
+      "run_throttle": 0.0,
+      "ground_yaw_rate": 0.0
+    }
+  ]
+}

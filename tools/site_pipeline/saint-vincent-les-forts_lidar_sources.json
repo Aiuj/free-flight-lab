@@ -1,0 +1,325 @@
+{
+  "schema_version": 0,
+  "site_id": "saint-vincent-les-forts",
+  "dataset": "IGN LiDAR HD 0.5 m (MNT + MNH)",
+  "edition": "Geoplateforme WMS-R (live)",
+  "layers": {
+    "mnt": "IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93",
+    "mnh": "IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93"
+  },
+  "source_url": "https://data.geopf.fr/wms-r/wms",
+  "crs": "EPSG:2154",
+  "vertical_datum": "EPSG:5720 (NGF-IGN69)",
+  "cell_size_m": 0.5,
+  "nodata": -9999.0,
+  "licence": "Licence Ouverte v2.0 (Etalab) \u2014 IGN LiDAR HD",
+  "acquired_utc": "2027-01-01T15:45:28Z",
+  "files": [
+    {
+      "name": "lidarhd_mnt_50cm_l93_965000_6375000.tif",
+      "product": "mnt",
+      "bbox_epsg2154": [
+        965000,
+        6375000,
+        967000,
+        6377000
+      ],
+      "size_bytes": 64000513,
+      "sha256": "976c8e9dcb249d1f8ae5ae6d58a8cdbddfd828fe446839e24b614811e9700d05",
+      "range_m": [
+        1012.042,
+        1396.487
+      ],
+      "nodata_fraction": 0.0
+    },
+    {
+      "name": "lidarhd_mnt_50cm_l93_967000_6375000.tif",
+      "product": "mnt",
+      "bbox_epsg2154": [
+        967000,
+        6375000,
+        969000,
+        6377000
+      ],
+      "size_bytes": 64000513,
+      "sha256": "b3f515d0eab9013d938fb8fa9af3fb6d1f86ce8ad4da75146cc096e9ce2b7ebc",
+      "range_m": [
+        1040.908,
+        1929.529
+      ],
+      "nodata_fraction": 0.0
+    },
+    {
+      "name": "lidarhd_mnt_50cm_l93_969000_6375000.tif",
+      "product": "mnt",
+      "bbox_epsg2154": [
+        969000,
+        6375000,
+        971000,
+        6377000
+      ],
+      "size_bytes": 64000513,
+      "sha256": "f6e8e947f24eee9650f7dd1ae77e5b506a73c0b11df1e6eb8c78a5668ba72d17",
+      "range_m": [
+        1143.57,
+        2174.146
+      ],
+      "nodata_fraction": 0.0
+    },
+    {
+      "name": "lidarhd_mnt_50cm_l93_965000_6377000.tif",
+      "product": "mnt",
+      "bbox_epsg2154": [
+        965000,
+        6377000,
+        967000,
+        6379000
+      ],
+      "size_bytes": 64000513,
+      "sha256": "66598378826fa2e71c3331804d63e135400230d11a1fcde9baaf5e0dc56bcf2f",
+      "range_m": [
+        778.507,
+        1071.792
+      ],
+      "nodata_fraction": 0.0
+    },
+    {
+      "name": "lidarhd_mnt_50cm_l93_967000_6377000.tif",
+      "product": "mnt",
+      "bbox_epsg2154": [
+        967000,
+        6377000,
+        969000,
+        6379000
+      ],
+      "size_bytes": 64000513,
+      "sha256": "1df471086b7ae3ace9497a695020cd158233fa9ddca1e21e802599da8bc9ce4e",
+      "range_m": [
+        778.457,
+        1318.32
+      ],
+      "nodata_fraction": 0.0
+    },
+    {
+      "name": "lidarhd_mnt_50cm_l93_969000_6377000.tif",
+      "product": "mnt",
+      "bbox_epsg2154": [
+        969000,
+        6377000,
+        971000,
+        6379000
+      ],
+      "size_bytes": 64000513,
+      "sha256": "2a739e10f0b47a4aaa25211593807596bed00c3cf7780f5c329bbc81b6d6ab85",
+      "range_m": [
+        778.467,
+        1423.79
+      ],
+      "nodata_fraction": 0.0
+    },
+    {
+      "name": "lidarhd_mnt_50cm_l93_965000_6379000.tif",
+      "product": "mnt",
+      "bbox_epsg2154": [
+        965000,
+        6379000,
+        967000,
+        6381000
+      ],
+      "size_bytes": 64000513,
+      "sha256": "d84fa5cb0786b82e0d1f51450834e8a4e964ba060ce91b16fa189429b32762d2",
+      "range_m": [
+        778.399,
+        1131.739
+      ],
+      "nodata_fraction": 0.0
+    },
+    {
+      "name": "lidarhd_mnt_50cm_l93_967000_6379000.tif",
+      "product": "mnt",
+      "bbox_epsg2154": [
+        967000,
+        6379000,
+        969000,
+        6381000
+      ],
+      "size_bytes": 64000513,
+      "sha256": "7260e1d4e1f72485d2171e6a13ef9fe7f6f7b496055eafdfec2776106e182564",
+      "range_m": [
+        778.41,
+        1259.108
+      ],
+      "nodata_fraction": 0.0
+    },
+    {
+      "name": "lidarhd_mnt_50cm_l93_969000_6379000.tif",
+      "product": "mnt",
+      "bbox_epsg2154": [
+        969000,
+        6379000,
+        971000,
+        6381000
+      ],
+      "size_bytes": 64000513,
+      "sha256": "b9c6a0a24ad1f680dd594d031bd40874b2e5d28e8f427ea704beda4e9850f64f",
+      "range_m": [
+        836.342,
+        2267.105
+      ],
+      "nodata_fraction": 0.0
+    },
+    {
+      "name": "lidarhd_mnh_50cm_l93_965000_6375000.tif",
+      "product": "mnh",
+      "bbox_epsg2154": [
+        965000,
+        6375000,
+        967000,
+        6377000
+      ],
+      "size_bytes": 64000513,
+      "sha256": "1134e2f9de4988683836143104adad89ab961c8d49465c6b5e41e4782213369c",
+      "range_m": [
+        -1.417,
+        38.007
+      ],
+      "nodata_fraction": 0.0
+    },
+    {
+      "name": "lidarhd_mnh_50cm_l93_967000_6375000.tif",
+      "product": "mnh",
+      "bbox_epsg2154": [
+        967000,
+        6375000,
+        969000,
+        6377000
+      ],
+      "size_bytes": 64000513,
+      "sha256": "aa82b22d367ab1bf9a9c8aa55ad92dc2a2f8bacbbb7c3e9970b95ea264e5c01d",
+      "range_m": [
+        -1.422,
+        41.479
+      ],
+      "nodata_fraction": 0.0
+    },
+    {
+      "name": "lidarhd_mnh_50cm_l93_969000_6375000.tif",
+      "product": "mnh",
+      "bbox_epsg2154": [
+        969000,
+        6375000,
+        971000,
+        6377000
+      ],
+      "size_bytes": 64000513,
+      "sha256": "d41e588ab6772a7794f77dd6a4eb4a78189ab533555c31fabf9aa3c599ee4011",
+      "range_m": [
+        -17.457,
+        40.735
+      ],
+      "nodata_fraction": 0.0
+    },
+    {
+      "name": "lidarhd_mnh_50cm_l93_965000_6377000.tif",
+      "product": "mnh",
+      "bbox_epsg2154": [
+        965000,
+        6377000,
+        967000,
+        6379000
+      ],
+      "size_bytes": 64000513,
+      "sha256": "7d58cb91018d106374769c8c9c28620701b32b356a92bae004b05885b0ed4395",
+      "range_m": [
+        -2.742,
+        35.645
+      ],
+      "nodata_fraction": 0.0
+    },
+    {
+      "name": "lidarhd_mnh_50cm_l93_967000_6377000.tif",
+      "product": "mnh",
+      "bbox_epsg2154": [
+        967000,
+        6377000,
+        969000,
+        6379000
+      ],
+      "size_bytes": 64000513,
+      "sha256": "78545a713a06da0fa1b92824f6942d85de31519236a9bcc2cca46b0cf7e37f81",
+      "range_m": [
+        -22.441,
+        42.358
+      ],
+      "nodata_fraction": 0.0
+    },
+    {
+      "name": "lidarhd_mnh_50cm_l93_969000_6377000.tif",
+      "product": "mnh",
+      "bbox_epsg2154": [
+        969000,
+        6377000,
+        971000,
+        6379000
+      ],
+      "size_bytes": 64000513,
+      "sha256": "bca3fc526dc66eb25292ad6eff014db687ba03c774b4bd3c45da8c7d196fd3a3",
+      "range_m": [
+        -42.162,
+        49.876
+      ],
+      "nodata_fraction": 0.0
+    },
+    {
+      "name": "lidarhd_mnh_50cm_l93_965000_6379000.tif",
+      "product": "mnh",
+      "bbox_epsg2154": [
+        965000,
+        6379000,
+        967000,
+        6381000
+      ],
+      "size_bytes": 64000513,
+      "sha256": "ed2d4e452f0bc64f9cfcc0fcce65411274130c5913b97ff42fd1176d6ca373ed",
+      "range_m": [
+        -11.924,
+        29.719
+      ],
+      "nodata_fraction": 0.0
+    },
+    {
+      "name": "lidarhd_mnh_50cm_l93_967000_6379000.tif",
+      "product": "mnh",
+      "bbox_epsg2154": [
+        967000,
+        6379000,
+        969000,
+        6381000
+      ],
+      "size_bytes": 64000513,
+      "sha256": "803b57b7f9a3206246cb8974e5f51e44d657976ddf99b48bc8c53ed2f3433d9a",
+      "range_m": [
+        -6.185,
+        30.478
+      ],
+      "nodata_fraction": 0.0
+    },
+    {
+      "name": "lidarhd_mnh_50cm_l93_969000_6379000.tif",
+      "product": "mnh",
+      "bbox_epsg2154": [
+        969000,
+        6379000,
+        971000,
+        6381000
+      ],
+      "size_bytes": 64000513,
+      "sha256": "66026ef50720be673d4baa107e9856d0809c3cc018a8ab25982a0c073380aa2b",
+      "range_m": [
+        -35.619,
+        63.127
+      ],
+      "nodata_fraction": 0.0
+    }
+  ]
+}

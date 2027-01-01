@@ -1,0 +1,129 @@
+{
+  "schema_version": 0,
+  "id": "dormillouse-montclar",
+  "place": { "id": "serre-poncon", "name": "Saint-Vincent - Dormillouse", "main": false },
+  "name": "Dormillouse - Montclar",
+  "region": "Serre-Poncon, Alpes-de-Haute-Provence, France",
+  "max_plant_height_m": 45.0,
+  "vegetation": "alpine",
+  "centre": {
+    "lat_deg": 44.4105,
+    "lon_deg": 6.3690
+  },
+  "launch": {
+    "name": "Montclar - Plateau de la Chau",
+    "short_name": "La Chau",
+    "lat_deg": 44.4030,
+    "lon_deg": 6.3705,
+    "elevation_ffvl_m": 1885.0,
+    "heading_deg": 245.0,
+    "wind_from_deg": 245.0,
+    "wind_sector_deg": [202.5, 315.0]
+  },
+  "landing": {
+    "name": "Col Saint-Jean (Montclar)",
+    "short_name": "Col Saint-Jean",
+    "lat_deg": 44.4175,
+    "lon_deg": 6.3515,
+    "elevation_ffvl_m": 1331.0
+  },
+  "launches": [
+    {
+      "name": "Sommet de Dormillouse",
+      "short_name": "Dormillouse",
+      "lat_deg": 44.409429,
+      "lon_deg": 6.386327,
+      "elevation_listed_m": 2500.0,
+      "heading_deg": 265.0,
+      "wind_from_deg": 265.0,
+      "wind_sector_deg": [225.0, 315.0]
+    },
+    {
+      "name": "Saint-Vincent-les-Forts (FFVL 1361)",
+      "short_name": "Saint-Vincent",
+      "ffvl_id": 1361,
+      "lat_deg": 44.4433,
+      "lon_deg": 6.3715,
+      "elevation_listed_m": 1275.0,
+      "heading_deg": 270.0,
+      "wind_from_deg": 270.0,
+      "wind_sector_deg": [225.0, 315.0]
+    }
+  ],
+  "landings": [
+    {
+      "name": "La Tyre - Lac de Serre-Poncon",
+      "short_name": "La Tyre",
+      "lat_deg": 44.4586,
+      "lon_deg": 6.3654,
+      "elevation_listed_m": 780.0
+    }
+  ],
+  "far": {
+    "blocks_west": 1,
+    "blocks_east": 2,
+    "blocks_south": 1,
+    "blocks_north": 2,
+    "lake": "Lac de Serre-Ponçon"
+  },
+  "thermal_top_m": 3500.0,
+  "thermal_places": [
+    {"id": "la-chau-face", "name": "Plateau de la Chau", "east_m": -190.0, "north_m": -830.0, "snap_m": 60.0},
+    {"id": "dormillouse-ouest", "name": "Dormillouse - face ouest", "east_m": 610.0, "north_m": -120.0, "snap_m": 200.0},
+    {"id": "col-bas", "name": "Col Bas", "east_m": 2070.0, "north_m": -830.0, "snap_m": 250.0},
+    {"id": "crete-de-la-blanche", "name": "Crete de la Blanche", "east_m": 2070.0, "north_m": -3390.0, "snap_m": 300.0},
+    {"id": "roche-close", "name": "Roche Close", "east_m": 3670.0, "north_m": -6170.0, "snap_m": 300.0},
+    {"id": "montagne-du-jouere", "name": "Montagne du Jouere", "east_m": 2860.0, "north_m": 2720.0, "snap_m": 250.0},
+    {"id": "saint-vincent-face", "name": "Saint-Vincent - face ouest", "east_m": -80.0, "north_m": 3645.0, "snap_m": 80.0},
+    {"id": "fort-joubert", "name": "Fort Joubert", "east_m": 360.0, "north_m": 4240.0, "snap_m": 120.0},
+    {"id": "pic-de-morgon", "name": "Pic de Morgon", "east_m": 2460.0, "north_m": 6890.0, "snap_m": 300.0},
+    {"id": "grand-morgon", "name": "Grand Morgon", "east_m": 4160.0, "north_m": 8390.0, "snap_m": 300.0},
+    {"id": "le-sauze", "name": "Le Sauze-du-Lac", "east_m": -400.0, "north_m": 7500.0, "snap_m": 250.0}
+  ],
+  "open_fields": [
+    {"name": "Le Lauzet-Ubaye", "east_m": 5015.0, "north_m": 2170.0},
+    {"name": "Selonnet", "east_m": -4545.0, "north_m": -4390.0},
+    {"name": "Seyne-les-Alpes", "east_m": -1115.0, "north_m": -6725.0},
+    {"name": "Vallee de l'Ubaye", "east_m": 5255.0, "north_m": 2725.0}
+  ],
+  "routes": [
+    {
+      "id": "dormillouse-serre-poncon",
+      "name": "De Dormillouse a Serre-Poncon",
+      "landing": "La Tyre",
+      "description": "Extraction devant la Chau, face ouest de Dormillouse, transition vers le Jouere et Saint-Vincent-les-Forts, pose au lac.",
+      "turnpoints": [
+        {"name": "Plateau de la Chau", "thermal": "la-chau-face", "radius_m": 250.0},
+        {"name": "Dormillouse ouest", "thermal": "dormillouse-ouest", "radius_m": 300.0},
+        {"name": "Montagne du Jouere", "thermal": "montagne-du-jouere", "radius_m": 300.0},
+        {"name": "Face de Saint-Vincent", "thermal": "saint-vincent-face", "radius_m": 300.0}
+      ]
+    },
+    {
+      "id": "cretes-de-la-blanche",
+      "name": "Les cretes de la Blanche",
+      "landing": "Col Saint-Jean",
+      "description": "Aller-retour d'ete sur les cretes : Plateau de la Chau, Dormillouse, Crete de la Blanche et Roche Close.",
+      "turnpoints": [
+        {"name": "Plateau de la Chau", "thermal": "la-chau-face", "radius_m": 250.0},
+        {"name": "Dormillouse ouest", "thermal": "dormillouse-ouest", "radius_m": 300.0},
+        {"name": "Col Bas", "thermal": "col-bas", "radius_m": 300.0},
+        {"name": "Crete de la Blanche", "thermal": "crete-de-la-blanche", "radius_m": 350.0},
+        {"name": "Roche Close", "thermal": "roche-close", "radius_m": 350.0}
+      ]
+    },
+    {
+      "id": "grand-tour-serre-poncon",
+      "name": "Dormillouse et Grand Morgon",
+      "landing": "La Tyre",
+      "description": "Grand cross d'ete : Plateau de la Chau, Dormillouse, Montagne du Jouere, Pic de Morgon et retour par Saint-Vincent.",
+      "turnpoints": [
+        {"name": "Plateau de la Chau", "thermal": "la-chau-face", "radius_m": 250.0},
+        {"name": "Dormillouse ouest", "thermal": "dormillouse-ouest", "radius_m": 300.0},
+        {"name": "Montagne du Jouere", "thermal": "montagne-du-jouere", "radius_m": 350.0},
+        {"name": "Pic de Morgon", "thermal": "pic-de-morgon", "radius_m": 350.0},
+        {"name": "Face de Saint-Vincent", "thermal": "saint-vincent-face", "radius_m": 300.0}
+      ]
+    }
+  ]
+}

@@ -53,6 +53,7 @@ The history of this repository starts on 2026-12-27. Commits and branches named 
 | P4-B19 | Bypass OpenXR Toolkit for the game | A→O | review | Codex, 2026-12-30 | `p4/B19-openxr-toolkit`, d86ace7. CI passed, Unreal slot released. Human step 34 |
 | P4-B20 | More realistic take-off and handling on the ground (owner request) | A→O | review | Claude, 2026-12-30 | Branch `p4/B20-launch-and-handling`. [ADR-0037](../../decisions/0037-take-off-as-a-swinging-wing.md). All values *estimates*. Unreal slot released. Human step 35 |
 | P4-B21 | Realistic landing run, leg ground height, canopy collapse, and crash drone view (owner request) | A→O | review | Antigravity, 2026-12-31 | Branch `p4/B21-landing-and-crash`. All values *estimates*. Unreal slot released. Human check below |
+| P4-B22 | Saint-André-les-Alpes (Le Chalvet) and Saint-Vincent-les-Forts / Dormillouse sites with IGN relief, vegetation, WindNinja, summer thermals and routes (owner request) | A→O | review | Antigravity, 2027-01-01 | Branch `p4/B22-chalvet-serre-poncon`. Three levels (`saint-andre-chalvet`, `saint-vincent-les-forts`, `dormillouse-montclar`), 48 WindNinja solves, 18 routes, 33 scenarios, Unreal 65/65, CI passed. All thermals/routes *estimates*. Unreal slot released. Human check below |
 
 ## Next step
 
@@ -342,6 +343,19 @@ Local verification with the rebuilt win-dev CLI opened all 21 scenarios of the e
 33. With `build\installer-b20\FreeFlightLab-0.2.0-alpha-win64-setup.exe`, install in VR mode with Steam open (P4-B18). The installer should offer to close Steam and open it again. Answer yes: is *Free Flight Lab* in the Steam library with its pictures, and does it start in the headset from there? Do it once more and answer no: the message should tell you to quit Steam and open it again.
 34. On the affected Quest 3 PC, enable OpenXR Toolkit for the game, install the local P4-B19 test build and start it from Steam in VR without extra flags. Check that the tablet stays visible at La Romanière for at least 60 seconds, try the controls and fly. Confirm the bypass log precedes OpenXR initialization and the Toolkit DLL is absent from the game process. Report any crash with the log and crash folder.
 35. Judge the take-off (P4-B20). Run `build\installer-b21\FreeFlightLab-0.2.0-alpha-win64-setup.exe` and follow the [checklist for the take-off](../../setup/flight-handling.md#checklist-for-the-take-off-owner), on the desktop and in the headset. Best with a pilot: the rise, the overshoot, the length of the run and the lift-off are *estimates*.
+36. Fly the new Southern Alps sites on desktop and in the headset (P4-B22): *Saint-Andre - Le Chalvet* (launches Chalvet Sud, Chalvet Ouest, Chalvet Est; landings Les Iscles and Moriez; Lac de Castillon) and *Saint-Vincent - Dormillouse* (launches Saint-Vincent, La Chau, Dormillouse; landings La Tyre and Col Saint-Jean; Lac de Serre-Ponçon). Confirm the launch/landing positions, relief, vegetation (`haute-provence` at Chalvet, `alpine` at Serre-Ponçon), summer thermals and routes with a local pilot. All thermals and routes are *estimates* until consented IGC tracks are placed in `%WINDSIM_PRIVATE%\tracks\<site>\`.
+
+## Checks for P4-B22 (2027-01-01, Ryzen 9 9950X, RTX 5080)
+
+- `tools.site_pipeline.build_site`: `Site detail check: PASS` on all three sites (`saint-andre-chalvet`, `saint-vincent-les-forts`, `dormillouse-montclar`). Full IGN LiDAR HD 0.5 m, BD ORTHO 20 cm, BD Forêt V2, BD TOPO (`Lac de Castillon`, `Lac de Serre-Ponçon` 20.75 km²), RGE ALTI horizon.
+- `tools.site_pipeline.places --check-only`: passed on all three sites (every launch runs downhill into its published wind sector).
+- `tools.windninja.library`: 16 directions solved for each of the three sites (48 solves total; w RMSE 0.021–0.105 m/s at Chalvet, 0.010–0.088 m/s at Saint-Vincent, 0.045–0.255 m/s at Dormillouse).
+- `tools.thermals.build` and `tools.routes.propose`: 41 terrain thermals (*estimates*) and 6 rated routes per site (18 of 18 routes passed, `exit=0`).
+- `windsim_test_site_air.exe`: `PASSED` for `saint-andre-chalvet` (1.91 solved vs 2.11 realistic) and `dormillouse-montclar` (2.60 solved vs 2.11 realistic). For `saint-vincent-les-forts`, launches/rotors/thermals pass and west-wind directions match WindNinja closely (`270°` r=0.70, 5.2 vs 5.4 m/s), while the all-direction mean realistic slope lift (1.56 vs 1.00 solved) exceeds the 25% threshold because of sheltered east/lee winds over the lake/cliff.
+- `scripts/unreal.ps1 generate-site`: all three levels generated (`Site_saint-andre-chalvet`, `Site_saint-vincent-les-forts`, `Site_dormillouse-montclar`). Registered in `tools/release/site_packs.json` (chunks 104–106) and translated in `WindSimLanguage.cpp`.
+- `scripts/unreal.ps1 test`: 65 of 65 passed (including new `WindSim.P4.ChalvetSerrePoncon`, `SceneryFaces`, `LanguageComplete`).
+- `scripts/ci.ps1`: passed in full (dependency rule, ruff check/format, 196 Python tests, clang-format, `win-debug`, `win-release` 21/21, `win-dev` 18/18, `win-release-core` 8/8).
+- Not checked by an agent: headset, visual inspection of the three levels, handling/aerology feel, local pilot confirmation of coordinates and summer thermals, packaging/site-pack publishing. Unreal slot released.
 
 ## Checks for P4-B16 (2026-12-30, Ryzen 9 9950X, RTX 5080)
 

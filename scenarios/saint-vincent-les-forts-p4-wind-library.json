@@ -1,0 +1,77 @@
+{
+  "schema_version": 0,
+  "id": "saint-vincent-les-forts-p4-wind-library",
+  "description": "P4 WindNinja library of Saint-Vincent-les-Forts with the breeze of the lake on top. The solved grids cover 2.4 km around Saint-Vincent; outside, the values of the edge go on. No thermals and no rotors. Needs sites/saint-vincent-les-forts/wind/library.json (tools.windninja.library). Estimate.",
+  "sport_id": "paragliding",
+  "start_mode": "ground_launch",
+  "site": {
+    "id": "saint-vincent-les-forts",
+    "manifest": "sites/saint-vincent-les-forts/manifest.json"
+  },
+  "equipment": {
+    "id": "generic-en-b-p0",
+    "file": "equipment/paragliding/generic-en-b-p0.json",
+    "pilot_harness_mass_kg": 85.0
+  },
+  "simulation": {
+    "tick_rate_hz": 1000,
+    "integrator": "rk4",
+    "duration_s": 60,
+    "stop_on_touchdown": true,
+    "seed": 20261220
+  },
+  "atmosphere": {
+    "model": "isa",
+    "temperature_offset_c": 0.0
+  },
+  "wind": {
+    "type": "directional_library",
+    "index": "wind/library.json",
+    "from_deg": 270.0,
+    "speed_ms": 4.0,
+    "direction_swing_deg": 20.0,
+    "direction_cycle_s": 600.0,
+    "speed_swing_ms": 0.6,
+    "speed_cycle_s": 240.0,
+    "breeze": {
+      "lake": "terrain/lake.json",
+      "hour": 15.0,
+      "month": 7,
+      "latitude_deg": 44.44,
+      "strength": 0.6
+    }
+  },
+  "initial_state": {
+    "frame": "site_enu_m",
+    "position_m": [
+      238.8,
+      -744.5,
+      1279.5
+    ],
+    "heading_deg": 270.0,
+    "pitch_deg": 0.0,
+    "roll_deg": 0.0
+  },
+  "commands": [
+    {
+      "time_s": 0.0,
+      "brake_left": 0.1,
+      "brake_right": 0.1,
+      "weight_shift": 0.0,
+      "speed_bar": 0,
+      "riser_a": 1.0,
+      "run_throttle": 1,
+      "ground_yaw_rate": 0.0
+    },
+    {
+      "time_s": 6,
+      "brake_left": 0.1,
+      "brake_right": 0.1,
+      "weight_shift": 0.0,
+      "speed_bar": 0.0,
+      "riser_a": 0.0,
+      "run_throttle": 0.0,
+      "ground_yaw_rate": 0.0
+    }
+  ]
+}

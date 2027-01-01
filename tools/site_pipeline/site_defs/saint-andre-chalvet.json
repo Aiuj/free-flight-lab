@@ -1,0 +1,129 @@
+{
+  "schema_version": 0,
+  "id": "saint-andre-chalvet",
+  "name": "Saint-Andre - Le Chalvet",
+  "region": "Haut-Verdon, Alpes-de-Haute-Provence, France",
+  "max_plant_height_m": 38.0,
+  "vegetation": "haute-provence",
+  "centre": {
+    "lat_deg": 43.9685,
+    "lon_deg": 6.4935
+  },
+  "launch": {
+    "name": "Le Chalvet Sud-Ouest (Saint-Andre-les-Alpes)",
+    "short_name": "Chalvet Sud",
+    "lat_deg": 43.9762,
+    "lon_deg": 6.4817,
+    "elevation_ffvl_m": 1548.0,
+    "heading_deg": 225.0,
+    "wind_from_deg": 225.0,
+    "wind_sector_deg": [180.0, 270.0]
+  },
+  "landing": {
+    "name": "Les Iscles - Lac de Castillon",
+    "short_name": "Les Iscles",
+    "lat_deg": 43.9586,
+    "lon_deg": 6.5106,
+    "elevation_ffvl_m": 885.0
+  },
+  "launches": [
+    {
+      "name": "Le Chalvet Ouest (FFVL 5072)",
+      "short_name": "Chalvet Ouest",
+      "ffvl_id": 5072,
+      "lat_deg": 43.974051,
+      "lon_deg": 6.485311,
+      "elevation_listed_m": 1603.0,
+      "heading_deg": 275.0,
+      "wind_from_deg": 275.0,
+      "wind_sector_deg": [225.0, 315.0]
+    },
+    {
+      "name": "Le Chalvet Sud-Est",
+      "short_name": "Chalvet Est",
+      "lat_deg": 43.973149,
+      "lon_deg": 6.486454,
+      "elevation_listed_m": 1608.0,
+      "heading_deg": 120.0,
+      "wind_from_deg": 120.0,
+      "wind_sector_deg": [90.0, 180.0]
+    }
+  ],
+  "landings": [
+    {
+      "name": "Moriez",
+      "short_name": "Moriez",
+      "lat_deg": 43.9611,
+      "lon_deg": 6.4769,
+      "elevation_listed_m": 935.0
+    }
+  ],
+  "far": {
+    "blocks_west": 2,
+    "blocks_east": 1,
+    "blocks_south": 1,
+    "blocks_north": 2,
+    "lake": "Lac de Castillon"
+  },
+  "thermal_top_m": 3400.0,
+  "thermal_places": [
+    {"id": "chalvet-face", "name": "Le Chalvet - face sud-ouest", "east_m": -1180.0, "north_m": 620.0, "snap_m": 60.0},
+    {"id": "cougulet", "name": "Le Cougulet", "east_m": -1250.0, "north_m": 1550.0, "snap_m": 200.0},
+    {"id": "chalvet-est", "name": "Le Chalvet - face est", "east_m": -250.0, "north_m": 420.0, "snap_m": 120.0},
+    {"id": "crete-des-serres", "name": "Crete des Serres", "east_m": -1900.0, "north_m": 4050.0, "snap_m": 250.0},
+    {"id": "pic-de-rent", "name": "Pic de Rent", "east_m": 1700.0, "north_m": 4050.0, "snap_m": 250.0},
+    {"id": "pic-de-chamatte", "name": "Pic de Chamatte", "east_m": 4900.0, "north_m": 2600.0, "snap_m": 300.0},
+    {"id": "montagne-de-cordeil", "name": "Montagne de Cordeil", "east_m": 1300.0, "north_m": 7400.0, "snap_m": 300.0},
+    {"id": "cheval-blanc-sud", "name": "Cheval Blanc - versant sud", "east_m": -2200.0, "north_m": 8200.0, "snap_m": 350.0},
+    {"id": "col-de-toutes-aures", "name": "Col de Toutes Aures", "east_m": 5600.0, "north_m": -1500.0, "snap_m": 250.0},
+    {"id": "montagne-de-maurel", "name": "Montagne de Maurel", "east_m": -5100.0, "north_m": -2600.0, "snap_m": 300.0},
+    {"id": "saint-julien", "name": "Saint-Julien-du-Verdon", "east_m": 3700.0, "north_m": -5800.0, "snap_m": 300.0}
+  ],
+  "open_fields": [
+    {"name": "La Mure-Argens", "east_m": 2120.0, "north_m": 1390.0},
+    {"name": "Barreme", "east_m": -10070.0, "north_m": -1490.0},
+    {"name": "Thorame-Basse", "east_m": 520.0, "north_m": 9610.0},
+    {"name": "Saint-Julien-du-Verdon", "east_m": 3730.0, "north_m": -6160.0}
+  ],
+  "routes": [
+    {
+      "id": "tour-de-castillon",
+      "name": "Tour du lac de Castillon",
+      "landing": "Les Iscles",
+      "description": "Face du Chalvet, Cougulet, Pic de Chamatte et Col de Toutes Aures au-dessus du lac de Castillon, retour sur Les Iscles.",
+      "turnpoints": [
+        {"name": "Face du Chalvet", "thermal": "chalvet-face", "radius_m": 250.0},
+        {"name": "Le Cougulet", "thermal": "cougulet", "radius_m": 300.0},
+        {"name": "Pic de Chamatte", "thermal": "pic-de-chamatte", "radius_m": 350.0},
+        {"name": "Col de Toutes Aures", "thermal": "col-de-toutes-aures", "radius_m": 350.0},
+        {"name": "Saint-Julien-du-Verdon", "thermal": "saint-julien", "radius_m": 350.0}
+      ]
+    },
+    {
+      "id": "cretes-du-cheval-blanc",
+      "name": "Vers le Cheval Blanc",
+      "landing": "Les Iscles",
+      "description": "Classique d'ete : extraction au Chalvet, Crete des Serres vers le massif du Cheval Blanc, retour par Cordeil.",
+      "turnpoints": [
+        {"name": "Face du Chalvet", "thermal": "chalvet-face", "radius_m": 250.0},
+        {"name": "Le Cougulet", "thermal": "cougulet", "radius_m": 300.0},
+        {"name": "Crete des Serres", "thermal": "crete-des-serres", "radius_m": 300.0},
+        {"name": "Cheval Blanc sud", "thermal": "cheval-blanc-sud", "radius_m": 400.0},
+        {"name": "Montagne de Cordeil", "thermal": "montagne-de-cordeil", "radius_m": 350.0}
+      ]
+    },
+    {
+      "id": "triangle-du-haut-verdon",
+      "name": "Triangle du Haut-Verdon",
+      "landing": "Les Iscles",
+      "description": "Face du Chalvet, Crete des Serres, Pic de Rent et Pic de Chamatte avant de rentrer sur Saint-Andre.",
+      "turnpoints": [
+        {"name": "Face du Chalvet", "thermal": "chalvet-face", "radius_m": 250.0},
+        {"name": "Le Cougulet", "thermal": "cougulet", "radius_m": 300.0},
+        {"name": "Crete des Serres", "thermal": "crete-des-serres", "radius_m": 300.0},
+        {"name": "Pic de Rent", "thermal": "pic-de-rent", "radius_m": 300.0},
+        {"name": "Pic de Chamatte", "thermal": "pic-de-chamatte", "radius_m": 350.0}
+      ]
+    }
+  ]
+}

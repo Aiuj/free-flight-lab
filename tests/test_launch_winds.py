@@ -16,7 +16,14 @@ from tools.site_pipeline.places import (
 from tools.site_pipeline.site_def import load_site
 from tools.site_pipeline.terrain import TerrainProvider
 
-FAR_SITES = ("annecy-planfait", "moustiers-verdon", "aiguines-verdon")
+FAR_SITES = (
+    "annecy-planfait",
+    "moustiers-verdon",
+    "aiguines-verdon",
+    "saint-andre-chalvet",
+    "saint-vincent-les-forts",
+    "dormillouse-montclar",
+)
 
 
 def test_angles_and_sectors_go_through_north() -> None:

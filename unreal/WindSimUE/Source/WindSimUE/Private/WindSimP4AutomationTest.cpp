@@ -249,6 +249,40 @@ bool FWindSimVerdonTest::RunTest(const FString& Parameters)
     return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWindSimChalvetSerrePonconTest, "WindSim.P4.ChalvetSerrePoncon", P4Flags)
+
+bool FWindSimChalvetSerrePonconTest::RunTest(const FString& Parameters)
+{
+    (void)Parameters;
+    const FSiteScope Scope;
+    if (OpenSite(*this, TEXT("saint-andre-chalvet")))
+    {
+        const FWindSimSiteOption& Site = FWindSimSiteOption::Active();
+        TestEqual(TEXT("Three launches at Chalvet"), Site.Launches.Num(), 3);
+        TestEqual(TEXT("Lake of Castillon"), Site.LakeName, FString(TEXT("Lac de Castillon")));
+        FWindSimSessionAdapter Adapter;
+        if (!CheckPlaces(*this, Adapter)) return false;
+        TestTrue(TEXT("Chalvet routes"), Adapter.GetRoutes().Num() >= 4);
+    }
+    for (const TCHAR* SiteId : {TEXT("saint-vincent-les-forts"), TEXT("dormillouse-montclar")})
+    {
+        if (!OpenSite(*this, SiteId)) continue;
+        const FWindSimSiteOption& Site = FWindSimSiteOption::Active();
+        TestEqual(TEXT("Three launches at Serre-Poncon"), Site.Launches.Num(), 3);
+        TestTrue(TEXT("Lake of Serre-Poncon"), Site.LakeName.StartsWith(TEXT("Lac de Serre-Pon")));
+        FWindSimSessionAdapter Adapter;
+        if (!CheckPlaces(*this, Adapter)) return false;
+        TestTrue(TEXT("Serre-Poncon routes"), Adapter.GetRoutes().Num() >= 4);
+    }
+    const TArray<FWindSimSiteOption> All = FWindSimSiteOption::FindAll();
+    const int32 StVincent = All.IndexOfByPredicate([](const FWindSimSiteOption& S) { return S.Id == TEXT("saint-vincent-les-forts"); });
+    const int32 Dormillouse = All.IndexOfByPredicate([](const FWindSimSiteOption& S) { return S.Id == TEXT("dormillouse-montclar"); });
+    if (!TestTrue(TEXT("Both Serre-Poncon levels"), StVincent != INDEX_NONE && Dormillouse != INDEX_NONE)) return false;
+    TestEqual(TEXT("One place in menu"), FWindSimSiteOption::PlaceHead(All, Dormillouse), StVincent);
+    TestEqual(TEXT("Stands for itself"), FWindSimSiteOption::PlaceHead(All, StVincent), StVincent);
+    return true;
+}
+
 #if WITH_EDITOR
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWindSimSceneryFacesTest, "WindSim.P4.SceneryFaces", P4Flags)
 
@@ -277,7 +311,8 @@ bool FWindSimSceneryFacesTest::RunTest(const FString& Parameters)
     if (!TestTrue(TEXT("Engine plane"), CountTurns(TEXT("/Engine/BasicShapes/Plane.Plane"), Up, Down))) return false;
     TestTrue(TEXT("The plane has one side"), (Up == 0) != (Down == 0));
     const bool bUpIsPositive = Up > 0;
-    for (const TCHAR* Site : {TEXT("annecy-planfait"), TEXT("moustiers-verdon"), TEXT("aiguines-verdon")})
+    for (const TCHAR* Site : {TEXT("annecy-planfait"), TEXT("moustiers-verdon"), TEXT("aiguines-verdon"),
+                              TEXT("saint-andre-chalvet"), TEXT("saint-vincent-les-forts"), TEXT("dormillouse-montclar")})
     for (const TCHAR* Name : {TEXT("SM_Lake"), TEXT("SM_Horizon_0_0")})
     {
         const FString Path = FString::Printf(TEXT("/Game/Generated/Sites/%s/Far/%s.%s"), Site, Name, Name);

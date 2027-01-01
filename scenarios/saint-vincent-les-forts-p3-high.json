@@ -1,0 +1,56 @@
+{
+  "schema_version": 0,
+  "id": "saint-vincent-les-forts-p3-high",
+  "description": "P3 airborne start 1000 m above Montdenier with a uniform 265 deg, 5 m/s wind: room for spiral dives, stalls and spins.",
+  "sport_id": "paragliding",
+  "start_mode": "airborne",
+  "site": {
+    "id": "saint-vincent-les-forts",
+    "manifest": "sites/saint-vincent-les-forts/manifest.json"
+  },
+  "equipment": {
+    "id": "generic-en-b-p0",
+    "file": "equipment/paragliding/generic-en-b-p0.json",
+    "pilot_harness_mass_kg": 85.0
+  },
+  "simulation": {
+    "tick_rate_hz": 1000,
+    "integrator": "rk4",
+    "duration_s": 60.0,
+    "stop_on_touchdown": true,
+    "seed": 20261220
+  },
+  "atmosphere": {
+    "model": "isa",
+    "temperature_offset_c": 0.0
+  },
+  "wind": {
+    "type": "uniform",
+    "from_deg": 270.0,
+    "speed_ms": 5.0,
+    "ref_height_agl_m": 10.0,
+    "stability": "neutral",
+    "generator": "uniform"
+  },
+  "initial_state": {
+    "frame": "site_enu_m",
+    "position_m": [
+      238.8,
+      -744.5,
+      2329.8
+    ],
+    "heading_deg": 270.0,
+    "pitch_deg": 0.0,
+    "roll_deg": 0.0,
+    "airspeed_ms": 10.5
+  },
+  "commands": [
+    {
+      "time_s": 0.0,
+      "brake_left": 0.15,
+      "brake_right": 0.15,
+      "weight_shift": 0.0,
+      "speed_bar": 0.0
+    }
+  ]
+}

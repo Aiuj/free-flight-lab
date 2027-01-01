@@ -6,6 +6,9 @@
   "packs": [
     {"site": "annecy-planfait", "chunk": 101},
     {"site": "moustiers-verdon", "chunk": 102},
-    {"site": "aiguines-verdon", "chunk": 103}
+    {"site": "aiguines-verdon", "chunk": 103},
+    {"site": "saint-andre-chalvet", "chunk": 104},
+    {"site": "saint-vincent-les-forts", "chunk": 105},
+    {"site": "dormillouse-montclar", "chunk": 106}
   ]
 }
